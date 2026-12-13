@@ -448,6 +448,139 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 
 .ndot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e0a52a;margin-inline-start:7px;
   vertical-align:middle;box-shadow:0 0 0 3px rgba(224,165,42,.18)}
+
+/* ================= v38 design system: flat cards, one accent ================= */
+
+/* ================= v38 design system: flat cards, one accent ================= */
+:root{ --acc:#cbf74a; --acc-ink:#0a1522; --card:#0f2337; --hair:#1e3550; }
+.big{font-size:42px;font-weight:900;line-height:.95;letter-spacing:-1px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.big i{font-size:13px;font-weight:700;color:var(--dim);font-style:normal;letter-spacing:0}
+.acc{color:var(--acc)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+/* header + tabs */
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 10px}
+.hclub{display:flex;align-items:center;gap:10px;min-width:0}
+.hclub b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hclub span{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+.hovr{text-align:center;flex:0 0 auto}
+.hovr span{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);
+  font:inherit;font-size:13px;font-weight:700;padding:6px 10px 8px;border-radius:0}
+.tab.on{color:var(--txt);border-bottom-color:var(--acc)}
+
+/* fixture strip */
+.fxstrip{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
+.fxstrip::-webkit-scrollbar{display:none}
+.fx{flex:0 0 auto;background:var(--card);border:1px solid var(--hair);border-radius:12px;
+  padding:8px 10px;min-width:78px;text-align:center}
+.fx b{display:block;font-size:13px;font-weight:800;margin:2px 0}
+.fx .fxr{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+.fx .fxh{font-size:10px;color:var(--dim)}
+.fx.on{border-color:var(--acc)}
+.fx.on b{color:var(--acc)}
+
+/* flat cards */
+.hcard{background:var(--card);border:1px solid var(--hair);border-radius:16px;box-shadow:none;
+  background-image:none;padding:14px;margin-top:12px}
+.hcard .ct{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hcard .ct b{font-size:14px;font-weight:800}
+.hcard .ct span{font-size:10px;color:var(--dim)}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:10px}
+.hrow b{color:var(--txt);font-size:15px;font-weight:800}
+.hrow b i{font-size:11px;color:var(--dim);font-style:normal;font-weight:600}
+.hbar{height:6px;border-radius:3px;background:#0a1826;overflow:hidden;margin-top:6px}
+.hbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.hgrid .hcard{margin-top:0}
+.kv{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.kv span{font-size:10px;color:var(--dim)}
+.sub{font-size:11px;color:var(--dim);margin-top:8px}
+.nrow{padding:9px 0;border-top:1px solid var(--hair)}
+.nrow:first-child{border-top:0;padding-top:0}
+.nrow b{display:block;font-size:12.5px;font-weight:700;line-height:1.5}
+.nrow span{display:block;font-size:10.5px;color:var(--dim);margin-top:3px}
+
+/* next match */
+.vs2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 14px}
+.vs2 .side{flex:1;text-align:center}
+.vs2 .side b{display:block;font-size:12px;font-weight:800;margin-top:6px}
+.vs2 .mid{text-align:center;flex:0 0 auto}
+.vs2 .mid b{display:block;font-size:18px;font-weight:900;color:var(--acc);direction:ltr}
+.vs2 .mid span{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+.cta2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;
+  background:var(--acc);color:var(--acc-ink);font:inherit;font-size:16px;font-weight:900;padding:15px;margin-top:4px}
+.cta2 .tri{width:0;height:0;border-left:9px solid var(--acc-ink);border-top:6px solid transparent;border-bottom:6px solid transparent;display:block}
+.cta2:active{opacity:.85}
+.warn{font-size:11.5px;color:#ff9b8a;text-align:center;margin-bottom:10px}
+.moreh{font-size:11px;color:var(--dim);margin:16px 2px 8px;letter-spacing:.5px}
+
+/* v38 refinements */
+.hcard .evfx{color:var(--dim) !important;border-color:var(--hair) !important}
+#screenRoot .grid2 .btn.ghost{border-color:var(--hair);background:#0d1e30}
+.hovr .big{font-size:34px}
+
+/* ---- v38 end-of-match ---- */
+#overlay.resfull{display:block;overflow-y:auto;align-items:stretch;background:rgba(6,14,24,.94)}
+#overlay.resfull .reswrap{max-width:430px;margin:0 auto;padding:18px 14px 28px}
+.rhdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:2px 2px 4px}
+.rhdr b{display:block;font-size:20px;font-weight:900}
+.rhdr span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.fttag{background:#16304a;color:var(--acc);font-weight:900;font-size:11px;letter-spacing:1px;
+  border-radius:6px;padding:3px 8px;direction:ltr}
+.reswrap .hcard{margin-top:12px}
+.rscore{padding:2px 0 6px}
+.rscore .mid b{font-size:34px;font-weight:900;color:var(--txt);letter-spacing:1px;display:block}
+.rscore .mid span{font-size:12px;color:var(--acc);font-weight:800;margin-top:4px}
+.rline{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--dim);
+  border-top:1px solid var(--hair);padding-top:10px;margin-top:4px}
+.rline b{color:var(--txt);font-weight:800}
+.rrtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sgrid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1px solid var(--hair);padding-top:12px}
+.sgrid4 div{text-align:center}
+.sgrid4 b{display:block;font-size:20px;font-weight:900}
+.sgrid4 span{display:block;font-size:9.5px;color:var(--dim);margin-top:3px}
+.scrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--hair)}
+.scrow:first-of-type{border-top:0;padding-top:2px}
+.scrow b{font-size:12.5px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scrow .min{background:#16304a;color:var(--txt);border-radius:6px;font-size:11px;font-weight:800;
+  padding:2px 6px;font-variant-numeric:tabular-nums}
+.scrow .scteam{font-size:10px;color:var(--dim)}
+.cta2.dark{background:#122b45;color:#fff;border:1px solid var(--acc);margin-top:12px}
+.reswrap .cta2{margin-top:12px}
+
+/* ---- v38 press conference ---- */
+.qcard{padding:16px 14px}
+.qwho{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.qout{background:var(--acc);color:var(--acc-ink);font-size:10px;font-weight:900;border-radius:6px;padding:2px 7px}
+.qname{font-size:10.5px;color:var(--dim)}
+.qbig{margin:0;font-size:19px;font-weight:900;line-height:1.55}
+.anslist{margin-top:12px;border-top:1px solid var(--hair)}
+.ansrow{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--hair);
+  color:var(--txt);font:inherit;padding:14px 2px}
+.ansrow b{display:block;font-size:15px;font-weight:800;line-height:1.5}
+.ansd{display:block;font-size:11px;color:var(--dim);margin-top:4px;line-height:1.5}
+.ansfx2{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap}
+.ansfx2 i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;
+  background:#16304a;color:var(--txt);display:inline-flex;gap:4px;align-items:baseline}
+.ansfx2 i em{font-style:normal;direction:ltr}
+.ansfx2 i.up em{color:var(--acc)}
+.ansfx2 i.dn em{color:#ff9b8a}
+.ansrow:active{background:#0d1e30}
+.fttag.live{background:#3a1620;color:#ff9b8a}
+
+/* ---- v38 flat header + bars ---- */
+.shead{border-radius:0 0 16px 16px;border:1px solid var(--hair);border-top:0;background:#0e2134;
+  box-shadow:none;background-image:none;margin-bottom:10px}
+.shead-ovr{color:var(--acc);background:#0a1826;border:1px solid var(--hair);border-radius:10px}
+.popbar{height:6px;border-radius:3px;background:#0a1826;border:0}
+.popbar i{background:var(--acc);border-radius:3px;background-image:none}
+.rhdract{display:flex;align-items:center;gap:8px}
+.ghostmini{background:#0a1826;border:1px solid var(--hair);color:var(--txt);font:inherit;font-size:11px;
+  font-weight:700;border-radius:8px;padding:6px 10px}
+.hbar,.popbar{direction:rtl}
 </style>
 </head>
 <body>
@@ -4690,6 +4823,80 @@ G.Screens = (function () {
       '</div>';
   }
 
+  function hubHeader(C) {
+    var club = G.Career.myClub(), lg = G.Career.myLeague();
+    var tabs = [['#hTop', 'الرئيسية'], ['#secGoal', 'الفريق'], ['#secTable', 'البطولة'], ['#secNews', 'الأخبار'], ['#hMore', 'المزيد']];
+    return '<div class="hdr" id="hTop">' +
+      '<div class="hclub">' + crest(club.name, club.colors, 'lg') +
+      '<div><b>' + club.name + '</b><span>' + lg.name + ' • موسم ' + C.season + '</span></div></div>' +
+      '<div class="hovr"><b class="big acc">' + G.Career.ovr() + '</b><span>التقييم</span></div>' +
+      '</div><div class="tabs">' + tabs.map(function (t, i) {
+        return '<button class="tab' + (i === 0 ? ' on' : '') + '" data-go="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>';
+  }
+
+  function fixtureStrip(C) {
+    var out = '', n = 0;
+    for (var i = 0; i < C.fixtures.length && n < 5; i++) {
+      var f = C.fixtures[i];
+      if (f.played) continue;
+      var o = G.Career.clubOf(C.leagueIdx, f.opp);
+      out += '<div class="fx' + (n === 0 ? ' on' : '') + '"><span class="fxr">ج' + (f.round + 1) + '</span>' +
+        '<b>' + o.short + '</b><span class="fxh">' + (f.home ? 'على أرضك' : 'بره الأرض') + '</span></div>';
+      n++;
+    }
+    return out ? '<div class="fxstrip">' + out + '</div>' : '';
+  }
+
+  function goalCard(C) {
+    var ss = C.seasonStats, total = C.fixtures.length || 1;
+    var gT = Math.max(4, Math.round(total * 0.35));
+    function bar(v, t) { return Math.min(100, Math.round(v / t * 100)); }
+    return '<div class="hcard" id="secGoal"><div class="ct"><b>هدف الموسم</b><span>من المدرب</span></div>' +
+      '<div class="hrow"><span>ماتشات لعبتها</span><b class="num">' + ss.apps + '<i> / ' + total + '</i></b></div>' +
+      '<div class="hbar"><i style="width:' + bar(ss.apps, total) + '%"></i></div>' +
+      '<div class="hrow"><span>أهداف</span><b class="num">' + ss.goals + '<i> / ' + gT + '</i></b></div>' +
+      '<div class="hbar"><i style="width:' + bar(ss.goals, gT) + '%"></i></div></div>';
+  }
+
+  function statCards(C) {
+    var st = G.Career.sortedTable(), pos = G.Career.myPosition(), avg = G.Career.seasonAvg();
+    var me = null;
+    for (var i = 0; i < st.length; i++) if (st[i].club === C.clubSlot) me = st[i];
+    return '<div class="hgrid">' +
+      '<div class="hcard"><div class="ct"><b>لاعبي</b><span>' + posName(C.position) + '</span></div>' +
+        '<div class="kv"><b class="big acc">' + (avg || G.Career.ovr()) + '</b><span>متوسط التقييم</span></div>' +
+        '<div class="sub">' + C.seasonStats.goals + ' هدف • ' + C.seasonStats.assists + ' صناعة</div></div>' +
+      '<div class="hcard" id="secTable"><div class="ct"><b>الترتيب</b><span>' + G.Career.myLeague().name + '</span></div>' +
+        '<div class="kv"><b class="big">' + (pos || '—') + '</b><span>من ' + st.length + ' فريق</span></div>' +
+        '<div class="sub">' + (me ? me.pts + ' نقطة' : '') + '</div></div>' +
+      '</div>';
+  }
+
+  function newsCard(C) {
+    if (!C.news || !C.news.length) return '';
+    return '<div class="hcard" id="secNews"><div class="ct"><b>آخر الأخبار</b><span>الملعب اليومي</span></div>' +
+      C.news.slice(0, 3).map(function (n) {
+        return '<div class="nrow"><b>' + n.t + '</b>' + (n.d ? '<span>' + n.d + '</span>' : '') + '</div>';
+      }).join('') + '</div>';
+  }
+
+  function nextMatchCard(C, fx, opp) {
+    var total = C.fixtures.length || 1;
+    var vs = '<div class="vs2">' +
+      '<div class="side">' + crest(C.club.name, C.club.colors, 'lg') + '<b>' + C.club.short + '</b></div>' +
+      '<div class="mid"><b>VS</b><span>' + (fx.home ? 'على أرضك' : 'بره الأرض') + '</span></div>' +
+      '<div class="side">' + crest(opp.name, opp.colors, 'lg') + '<b>' + opp.short + '</b></div></div>';
+    var head = '<div class="ct"><b>الماتش الجاي</b><span>الجولة ' + (fx.round + 1) + ' من ' + total + '</span></div>';
+    if (C.injury > 0) {
+      return '<div class="hcard">' + head + vs +
+        '<div class="warn">انت مصاب — الماتش هيتلعب من غيرك</div>' +
+        '<button class="cta2" id="btnPlay">عدّي الماتش</button></div>';
+    }
+    return '<div class="hcard">' + head + vs +
+      '<button class="cta2" id="btnPlay"><i class="tri"></i>العب الماتش</button></div>';
+  }
+
   function hub() {
     var C = G.Career.C;
     if (!C) { menu(); return; }
@@ -4697,70 +4904,49 @@ G.Screens = (function () {
     if (C.retired) { endCareer(); return; }
     var fx = G.Career.nextFixture();
     var opp = fx ? G.Career.clubOf(C.leagueIdx, fx.opp) : null;
-    var st = G.Career.sortedTable();
-    var rows = '';
-    st.slice(0, 4).forEach(function (r, i) {
-      rows += '<tr class="' + (r.club === C.clubSlot ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="nm">' + r.name + '</td><td>' + r.p + '</td><td>' + r.pts + '</td></tr>';
-    });
-    var myRow = -1;
-    for (var i = 0; i < st.length; i++) if (st[i].club === C.clubSlot) myRow = i;
-    if (myRow > 3) {
-      var r = st[myRow];
-      rows += '<tr><td class="dim">…</td><td class="dim">…</td><td></td><td></td></tr>';
-      rows += '<tr class="me"><td>' + (myRow + 1) + '</td><td class="nm">' + r.name + '</td><td>' + r.p + '</td><td>' + r.pts + '</td></tr>';
-    }
-    var newsHtml = C.news.slice(0, 3).map(function (n) { return '<div class="row"><span class="k" style="color:#cfe0f2">' + n.t + '</span></div>'; }).join('');
 
-    var matchBlock;
-    if (!fx) {
-      matchBlock = '<div class="card"><h3>خلص الموسم</h3><button class="btn" id="btnEndSeason">شوف نتيجة الموسم</button></div>';
-    } else if (C.injury > 0) {
-      matchBlock = '<div class="card"><h3>الماتش الجاي</h3>' +
-        '<div class="vs"><div class="t">' + crest(C.club.name, C.club.colors, 'lg') + '<b>' + C.club.short + '</b></div>' +
-        '<div class="x">' + (fx.home ? 'على أرضك' : 'بره الأرض') + '</div>' +
-        '<div class="t">' + crest(opp.name, opp.colors, 'lg') + '<b>' + opp.short + '</b></div></div>' +
-        '<div class="mini" style="text-align:center;margin-top:8px;color:#e05a5a">انت مصاب — الماتش هيتلعب من غيرك</div>' +
-        '<button class="btn" id="btnPlay">عدّي الماتش</button></div>';
-    } else {
-      matchBlock = '<div class="card"><h3>الماتش الجاي</h3>' +
-        '<div class="vs"><div class="t">' + crest(C.club.name, C.club.colors, 'lg') + '<b>' + C.club.short + '</b></div>' +
-        '<div class="x">' + (fx.home ? 'على أرضك' : 'بره الأرض') + '</div>' +
-        '<div class="t">' + crest(opp.name, opp.colors, 'lg') + '<b>' + opp.short + '</b></div></div>' +
-        '<div class="mini" style="text-align:center;margin-top:6px">الجولة ' + (C.week + 1) + ' من ' + C.fixtures.length + '</div>' +
-        '<button class="btn" id="btnPlay">العب الماتش</button></div>';
-    }
+    var matchBlock = fx ? nextMatchCard(C, fx, opp)
+      : '<div class="hcard"><div class="ct"><b>خلص الموسم</b><span></span></div>' +
+        '<button class="cta2" id="btnEndSeason">شوف نتيجة الموسم</button></div>';
 
-    var pressBlock = C.press ? '<button class="btn cta" id="btnPressNow">المؤتمر الصحفي بعد الماتش</button>' : '';
+    var pressBlock = C.press ? '<button class="cta2" id="btnPressNow" style="background:#122b45;color:#fff;border:1px solid var(--acc);margin-top:12px">المؤتمر الصحفي بعد الماتش</button>' : '';
     var ev = G.Career.pendingEvent();
     var evBlock = '';
     if (ev) {
-      var optHtml = ev.opts.map(function (o, i) {
-        return '<button class="btn ghost sm evopt" data-opt="' + i + '"><b>' + o.t + '</b><span class="evfx">' + o.d + '</span></button>';
-      }).join('');
-      evBlock = '<div class="card evcard">' +
-        '<h3>' + ev.title + '</h3><p class="mini" style="margin:0 0 10px">' + ev.text + '</p>' +
-        '<div class="evopts">' + optHtml + '</div></div>';
+      evBlock = '<div class="hcard evcard"><div class="ct"><b>' + ev.title + '</b><span>قرار</span></div>' +
+        '<p class="mini" style="margin:0 0 10px">' + ev.text + '</p>' +
+        '<div class="evopts">' + ev.opts.map(function (o, i) {
+          return '<button class="btn ghost sm evopt" data-opt="' + i + '"><b>' + o.t + '</b><span class="evfx">' + o.d + '</span></button>';
+        }).join('') + '</div></div>';
     }
-    G.UI.setScreen(
-      heroCard(C) +
-      pressBlock + evBlock + matchBlock + playerCard(C) +
-      '<div class="card"><h3>الجدول</h3><table class="tbl"><tr><th>#</th><th class="nm">الفريق</th><th>لعب</th><th>نقط</th></tr>' + rows + '</table>' +
-      '<div class="grid2" style="margin-top:10px">' +
+
+    var more = '<div class="moreh" id="hMore">المزيد</div><div class="grid2">' +
       '<button class="btn ghost sm" id="btnFixtures" style="margin-top:0">ماتشات الموسم</button>' +
-      '<button class="btn ghost sm" id="btnTable" style="margin-top:0">الجدول والهدافين</button></div></div>' +
-      '<div class="grid2">' +
+      '<button class="btn ghost sm" id="btnTable" style="margin-top:0">الجدول والهدافين</button>' +
       '<button class="btn ghost sm" id="btnTrain">التدريب' + (C.points > 0 ? ' (' + C.points + ')' : '') + '</button>' +
       '<button class="btn ghost sm" id="btnOffers">العروض' + (C.offers.length ? ' (' + C.offers.length + ')' : '') + '</button>' +
       '<button class="btn ghost sm" id="btnLook">تخصيص النجم</button>' +
       '<button class="btn ghost sm" id="btnProfile">ملفي</button>' +
       '<button class="btn ghost sm" id="btnClub">الفريق</button>' +
       '<button class="btn ghost sm" id="btnPhone">الموبايل' + (G.Career.unread() ? '<i class="ndot"></i>' + G.Career.unread() : '') + '</button>' +
+      '<button class="btn ghost sm" id="btnMedia">الإعلام</button>' +
       '<button class="btn ghost sm" id="btnSettings">الإعدادات</button>' +
-      '<button class="btn ghost sm" id="btnBD">🏆 الكرة الذهبية' + (C.ballonDor ? ' — ' + C.ballonDor.rank : '') + '</button>' +
-      '</div>' +
-      (newsHtml ? '<div class="card"><h3>آخر الأخبار</h3>' + newsHtml + '</div>' : ''),
-      'hub');
+      '<button class="btn ghost sm" id="btnBD" style="grid-column:span 2">🏆 الكرة الذهبية' + (C.ballonDor ? ' — ' + C.ballonDor.rank : '') + '</button>' +
+      '</div><div style="height:8px"></div>';
 
+    G.UI.setScreen(
+      hubHeader(C) + fixtureStrip(C) + goalCard(C) + statCards(C) + pressBlock + evBlock +
+      matchBlock + newsCard(C) + more, 'hub');
+
+    $$('#screenRoot .tab').forEach(function (b) {
+      b.onclick = function () {
+        G.Audio.click();
+        $$('#screenRoot .tab').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        var el = $(b.getAttribute('data-go'));
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
     $$('#screenRoot [data-opt]').forEach(function (b) {
       b.onclick = function () {
         var line = G.Career.resolveEvent(parseInt(b.getAttribute('data-opt'), 10));
@@ -4874,24 +5060,27 @@ G.Screens = (function () {
     var p = C.press;
     var body;
     if (!p) {
-      body = '<div class="card"><h3>مفيش مؤتمر صحفي</h3>' +
-        '<div class="news">الصحافة بتستناك بعد الماتش الجاي. لو عايز تشوف اللي اتكتب عنك، افتح الجريدة.</div>' +
-        '<button class="btn ghost sm" id="btnPaper" style="margin-top:10px">الجريدة</button></div>';
+      body = '<div class="rhdr"><div><b>المؤتمر الصحفي</b><span>مفيش مؤتمر دلوقتي</span></div><span class="fttag">—</span></div>' +
+        '<div class="hcard"><div class="ct"><b>الصحافة مستنياك</b><span></span></div>' +
+        '<div class="sub">بعد الماتش الجاي هيبقى فيه مؤتمر. لو عايز تشوف اللي اتكتب عنك، افتح الجريدة.</div>' +
+        '<button class="cta2 dark" id="btnPaper">الجريدة</button></div>';
     } else {
-      var opts = p.a.map(function (a, i) {
-        var fx = [];
-        fx.push('<span class="' + (a.pop >= 0 ? 'up' : 'dn') + '">الجمهور <i dir="ltr">' + (a.pop >= 0 ? '+' : '') + a.pop + '</i></span>');
-        fx.push('<span class="' + (a.mor >= 0 ? 'up' : 'dn') + '">غرفة الملابس <i dir="ltr">' + (a.mor >= 0 ? '+' : '') + a.mor + '</i></span>');
-        return '<button class="btn ghost sm evopt" data-a="' + i + '"><b>' + a.t + '</b>' +
-          '<span class="evfx">' + a.d + '</span></button>' +
-          '<div class="ansfx">' + fx.join('') + '</div>';
+      var rows = p.a.map(function (a, i) {
+        var pop = (a.pop >= 0 ? '+' : '') + a.pop, mor = (a.mor >= 0 ? '+' : '') + a.mor;
+        return '<button class="ansrow" data-a="' + i + '">' +
+          '<b>' + a.t + '</b>' +
+          '<span class="ansd">' + a.d + '</span>' +
+          '<span class="ansfx2"><i class="' + (a.pop >= 0 ? 'up' : 'dn') + '">الجمهور <em dir="ltr">' + pop + '</em></i>' +
+          '<i class="' + (a.mor >= 0 ? 'up' : 'dn') + '">غرفة الملابس <em dir="ltr">' + mor + '</em></i></span></button>';
       }).join('');
-      body = '<div class="card evcard"><h3>المؤتمر الصحفي</h3>' +
-        '<p class="mini" style="margin:0 0 4px">سؤال من الصحافة بعد الماتش:</p>' +
-        '<div class="pq">«' + p.q + '»</div>' +
-        '<div class="evopts">' + opts + '</div>' +
-        '<div class="mini" style="margin-top:10px;opacity:.75">كل إجابة بتتحسب على طول: الجمهور وغرفة الملابس، والجريدة هتكتب عنها بكرة.</div></div>' +
-        '<div class="card"><h3>الجماهير</h3>' + popBar() + '</div>';
+      body = '<div class="rhdr"><div><b>المؤتمر الصحفي</b><span>بعد الماتش • سؤال واحد</span></div>' +
+        '<div class="rhdract"><span class="fttag live">مباشر</span>' +
+        '<button class="ghostmini" id="btnBack">رجوع</button></div></div>' +
+        '<div class="hcard qcard">' +
+        '<div class="qwho"><span class="qout">الملعب اليومي</span><span class="qname">مراسلنا في القاعة</span></div>' +
+        '<p class="qbig">«' + p.q + '»</p></div>' +
+        '<div class="anslist">' + rows + '</div>' +
+        '<div class="hcard"><div class="ct"><b>الجماهير</b><span>بيتأثروا بكلامك</span></div>' + popBar() + '</div>';
     }
     G.UI.setScreen(body, 'press');
     $$('#screenRoot [data-a]').forEach(function (b) {
@@ -4903,6 +5092,7 @@ G.Screens = (function () {
       };
     });
     if ($('#btnPaper')) $('#btnPaper').onclick = mediaScreen;
+    if ($('#btnBack')) $('#btnBack').onclick = function () { G.Audio.click(); hub(); };
   }
   function mediaScreen() {
     var C = G.Career.C;
@@ -5435,36 +5625,71 @@ G.Screens = (function () {
     var C = G.Career.C;
     var rating = r.rating;
     var res = r.gf > r.ga ? 'فوز' : (r.gf < r.ga ? 'خسارة' : 'تعادل');
-    var cls = r.gf > r.ga ? 'win' : (r.gf < r.ga ? 'loss' : 'draw');
     var oppC = clubByName(r.opp);
-    var events = (M && M.events) ? M.events.filter(function (e) { return e.team === M.userTeam; }) : [];
-    var evHtml = events.length ? events.map(function (e) {
+    var mine = (C && C.club) ? C.club : { name: '', short: 'فريقي', colors: null };
+    var S = (M && M.stats) ? M.stats : null;
+    var ut = (M && typeof M.userTeam === 'number') ? M.userTeam : 0;
+    var og = 1 - ut;
+    var posTxt = '', shTxt = '';
+    if (S) {
+      var p0 = S.possession[0] || 0, p1 = S.possession[1] || 0, tot = p0 + p1;
+      if (tot > 0) posTxt = Math.round((S.possession[ut] / tot) * 100) + '%';
+      shTxt = S.shots[ut] + '-' + S.shots[og];
+    }
+    var goals = (M && M.events) ? M.events.filter(function (e) { return e.type === 'goal'; }) : [];
+    var scorers = goals.length ? goals.map(function (e) {
       var p = null;
       for (var i = 0; i < M.players.length; i++) if (M.players[i].id === e.player) p = M.players[i];
-      return '<div class="row"><span class="k">' + (e.type === 'goal' ? '⚽ هدف' : '🅰️ صناعة') + ' - د' + e.minute + '</span><span class="mini">' + (p ? p.name : '') + '</span></div>';
-    }).join('') : '<div class="mini">مفيش أحداث مسجلة</div>';
-    var mine = (C && C.club) ? C.club : { name: '', short: 'فريقي', colors: null };
+      var isMine = e.team === ut;
+      var nm = p ? p.name : '';
+      return '<div class="scrow"><span class="min">' + e.minute + "'" + '</span>' +
+        (isMine ? crest(mine.name, mine.colors) : crest(r.opp, oppC ? oppC.colors : null)) +
+        '<b>' + (nm || 'هدف') + '</b>' +
+        '<span class="scteam">' + (isMine ? (mine.short || 'فريقي') : r.opp) + '</span></div>';
+    }).join('') : '<div class="sub">مفيش أهداف في الماتش ده</div>';
+
+    var fx = null, roundTxt = '';
+    if (C && C.fixtures) for (var i = 0; i < C.fixtures.length; i++) if (C.fixtures[i].played && C.fixtures[i].opp === r.opp && C.fixtures[i].gf === r.gf && C.fixtures[i].ga === r.ga) { fx = C.fixtures[i]; }
+    if (fx) roundTxt = 'الجولة ' + (fx.round + 1) + ' من ' + C.fixtures.length;
+
     G.UI.overlay(
-      '<div class="card res-card">' +
-      '<div class="res-hero ' + cls + '">' +
-      '<span class="tag">' + res + '</span>' +
-      '<div class="res-score" dir="ltr"><b>' + r.gf + '</b><span class="sep">-</span><b>' + r.ga + '</b></div>' +
-      '<div class="res-teams"><span>' + crest(mine.name, mine.colors) + '<em>' + (mine.short || mine.name) + '</em></span>' +
-      '<span style="max-width:70px"><em class="mini" style="color:#93a5bb">' + (r.home ? 'على أرضك' : 'بره الأرض') + '</em></span>' +
-      '<span>' + crest(r.opp, oppC ? oppC.colors : null) + '<em>' + r.opp + '</em></span></div>' +
-      '<div class="res-rate"><b id="resultRating">' + rating.toFixed(1) + '</b><span class="stars" dir="ltr">' + stars(rating) + '</span></div>' +
-      '<div class="sgrid">' +
-      '<div><b>' + r.goals + '</b><span>أهدافك</span></div>' +
-      '<div><b>' + r.assists + '</b><span>صناعتك</span></div>' +
-      '<div><b>' + r.shots + '</b><span>تسديداتك</span></div>' +
-      '<div><b class="hl">+' + (rating >= 7.5 ? 2 : 1) + '</b><span>نقاط تدريب</span></div>' +
+      '<div class="reswrap">' +
+      '<div class="rhdr"><div><b>نهاية الماتش</b><span>' + (roundTxt || 'الماتش خلص') + '</span></div>' +
+      '<span class="fttag">FT</span></div>' +
+
+      '<div class="hcard rsc">' +
+      '<div class="vs2 rscore">' +
+      '<div class="side">' + crest(mine.name, mine.colors, 'lg') + '<b>' + (mine.short || mine.name) + '</b></div>' +
+      '<div class="mid"><b class="num" dir="ltr">' + r.gf + ' - ' + r.ga + '</b><span>' + res + '</span></div>' +
+      '<div class="side">' + crest(r.opp, oppC ? oppC.colors : null, 'lg') + '<b>' + r.opp + '</b></div>' +
+      '</div>' +
+      '<div class="rline">' +
+      (posTxt ? '<span>استحواذ <b class="num">' + posTxt + '</b></span>' : '') +
+      (shTxt ? '<span>تسديدات <b class="num" dir="ltr">' + shTxt + '</b></span>' : '') +
+      '<span>' + (r.home ? 'على أرضك' : 'بره الأرض') + '</span>' +
       '</div></div>' +
-      '<div class="card" style="margin:10px 12px"><h3>أحداثك</h3>' + evHtml + '</div>' +
-      (C && C.press ? '<button class="btn" id="ovPress" style="margin:0 12px 10px">روح المؤتمر الصحفي</button>' : '') +
-      '<button class="btn cta" id="ovNext">كمّل</button></div>'
+
+      '<div class="hcard rr">' +
+      '<div class="rrtop"><div class="kv"><b class="big acc">' + rating.toFixed(1) + '</b><span>تقييمك</span></div>' +
+      '<span class="stars" dir="ltr">' + stars(rating) + '</span></div>' +
+      '<div class="sgrid4">' +
+      '<div><b class="num">' + r.goals + '</b><span>أهدافك</span></div>' +
+      '<div><b class="num">' + r.assists + '</b><span>صناعتك</span></div>' +
+      '<div><b class="num">' + r.shots + '</b><span>تسديداتك</span></div>' +
+      '<div><b class="num acc">+' + (rating >= 7.5 ? 2 : 1) + '</b><span>نقاط تدريب</span></div>' +
+      '</div></div>' +
+
+      '<div class="hcard"><div class="ct"><b>الهدافين</b><span>' + goals.length + ' هدف</span></div>' + scorers + '</div>' +
+
+      (C && C.press ? '<button class="cta2 dark" id="ovPress">روح المؤتمر الصحفي</button>' : '') +
+      '<button class="cta2" id="ovNext">كمّل</button>' +
+      '</div>'
     );
-    $('#ovNext').onclick = function () { G.UI.closeOverlay(); hub(); };
-    if ($('#ovPress')) $('#ovPress').onclick = function () { G.UI.closeOverlay(); pressScreen(); };
+    var ov = $('#overlay');
+    ov.classList.add('resfull');
+    ov.scrollTop = 0;
+    $('#ovNext').onclick = function () { ov.classList.remove('resfull'); G.UI.closeOverlay(); hub(); };
+    if ($('#ovPress')) $('#ovPress').onclick = function () { ov.classList.remove('resfull'); G.UI.closeOverlay(); pressScreen(); };
   }
 
   // ---------------- season end ----------------
