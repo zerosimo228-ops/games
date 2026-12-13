@@ -950,6 +950,58 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
   45%{opacity:1;transform:translate(var(--bx,0),var(--by,-90px)) rotate(var(--br,140deg)) scale(1)}
   100%{opacity:0;transform:translate(calc(var(--bx,0) * 1.35),calc(var(--by,-90px) * 1.35)) rotate(var(--br,140deg)) scale(.9)}
 }
+
+/* ===== v46: signing screen summary beside the paper ===== */
+.signstage .signsum{margin:10px 0 0;padding:12px 14px}
+.signstage .signsum .ct{margin-bottom:8px}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot > .signstage .signsum{grid-column:2;grid-row:4;align-self:start;margin:8px 0 0}
+  #screenRoot > .signstage .sub{grid-row:3;margin-top:4px !important}
+}
+
+/* ===== v46b: signing screen fits one landscape frame, picker in the left column ===== */
+.signpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;padding:10px 12px;
+  border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(255,255,255,.03)}
+.signpick>span:first-child{font-size:11.5px;font-weight:700;color:#9fb3c9;white-space:nowrap}
+.signpick .nchips{display:flex;gap:6px;flex-wrap:wrap}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot > .signstage{grid-template-columns:1fr 292px;grid-template-rows:auto auto auto auto;
+    align-content:start;align-items:start;gap:8px 16px}
+  .signstage .paper{grid-column:1;grid-row:2/span 3;max-height:none;overflow:visible;margin:0;padding:14px 16px}
+  .paper .pph .pttl{font-size:18px}
+  .paper .prow{padding:7px 0}
+  .paper .psig{margin-top:4px}
+  .paper .psig svg{height:34px}
+  .signstage .signsum{grid-column:2;grid-row:2;margin:0;padding:11px 13px}
+  .signstage .signsum .ct{margin-bottom:6px}
+  .signstage .signpick{grid-column:2;grid-row:3;margin:0}
+  .signstage .cta2{grid-column:2;grid-row:4;margin-top:0}
+  .signstage .sub{display:none}
+}
+
+/* ===== v46c: one block in the signing screen's left column, whole screen fits ===== */
+.signside{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.signside .signsum,.signside .signpick,.signside .cta2,.signside .sub{margin:0}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot > .signstage{grid-template-columns:1fr 288px;grid-template-rows:auto 1fr;
+    align-content:start;align-items:start;gap:8px 16px;overflow:hidden}
+  .signstage .paper{grid-column:1;grid-row:2;max-height:none;overflow:visible;margin:0;padding:12px 15px;align-self:start}
+  .signstage .signside{grid-column:2;grid-row:2;margin:0;gap:8px;align-self:start}
+  .paper .pph .pttl{font-size:17px}
+  .paper .pph .psub{font-size:11px;margin-top:2px}
+  .paper .prow{padding:5px 0}
+  .paper .psig{display:none}
+  .paper .pline{margin-top:2px}
+  .signside .signsum{padding:9px 12px}
+  .signside .signsum .ct{margin-bottom:5px}
+  .signside .signsum .negostats b{font-size:16px}
+  .signside .signsum .negostats span{font-size:10px}
+  .signside .signpick{padding:8px 10px;gap:8px}
+  .signside .sub{font-size:10.5px !important;line-height:1.5;text-align:right !important}
+}
+@media (min-aspect-ratio: 1/1){
+  .signside .signsum,.signside .signpick{width:100%;box-sizing:border-box}
+}
 </style>
 </head>
 <body>
@@ -5297,7 +5349,7 @@ G.Screens = (function () {
       row('النادي', club.name) +
       row('مدة العقد', C.contract.seasons + ' مواسم') +
       row('الأجر الأسبوعي', moneyExact(C.contract.wage)) +
-      '<div class="prow"><span class="pk">رقم القميص</span><span class="pv"><span class="nchips">' + chips + '</span></span></div>' +
+      row('رقم القميص', '<span id="paperNum" dir="ltr">' + num + '</span>') +
       '<div class="psig"><svg viewBox="0 0 200 60" aria-hidden="true">' +
       '<path d="M6 46 C22 18 34 14 40 26 C46 38 34 52 30 44 C26 34 44 20 58 30 C72 40 66 50 78 44 ' +
       'C92 37 96 16 108 22 C120 28 112 48 126 44 C140 40 150 18 166 26 C178 32 176 44 194 34" ' +
@@ -5316,14 +5368,25 @@ G.Screens = (function () {
       '<span class="signhdrt">توقيع العقد</span></div>' +
       '<div class="wm">أسطورة الملعب</div>' +
       signPaper(C, num) +
+      '<div class="signside">' +
+      '<div class="hcard signsum"><div class="ct"><b>' + club.name + '</b><span>أول عقد</span></div>' +
+      '<div class="row"><span class="k">الأجر</span><span class="v" dir="ltr">' + moneyExact(C.contract.wage) + ' / أسبوع</span></div>' +
+      '<div class="row"><span class="k">المدة</span><span class="v">' + C.contract.seasons + ' مواسم</span></div>' +
+      '</div>' +
+      '<div class="signpick"><span>رقم القميص</span><span class="nchips">' +
+      (NUMBERS[C.position] || NUMBERS.FW).map(function (n) {
+        return '<button class="nchip' + (n === num ? ' on' : '') + '" data-n="' + n + '">' + n + '</button>';
+      }).join('') + '</span></div>' +
       '<button class="cta2" id="btnSign"><i class="tri"></i>وقّع العقد</button>' +
-      '<div class="sub" style="text-align:center;margin-top:10px">اختر رقمك، وبصمتك على العقد تبدأ مسيرتك مع ' + club.short + '</div>' +
+      '<div class="sub" style="text-align:center;margin-top:2px">بصمتك على العقد تبدأ مسيرتك مع ' + club.short + '</div>' +
+      '</div>' +
       '</div>', 'signing');
     $$('#screenRoot .nchip').forEach(function (b) {
       b.onclick = function () {
         num = parseInt(b.getAttribute('data-n'), 10);
         $$('#screenRoot .nchip').forEach(function (x) { x.classList.remove('on'); });
         b.classList.add('on');
+        var pn = $('#paperNum'); if (pn) pn.textContent = num;
         G.Audio.click();
       };
     });
