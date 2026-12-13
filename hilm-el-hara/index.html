@@ -1468,7 +1468,7 @@ function inWalk(x,z){
   if(x>=33.2&&x<=45&&Math.abs(z)<=6.2)return true;         /* souk square */
   if(Math.abs(x)<=4.35&&z<=-39.5&&z>=-46.8)return true;    /* the gate down to the pitch */
   if(Math.abs(x)<=9.9&&z<=-45.6&&z>=-63.8)return true;     /* the pitch, a little past both goal lines */
-  if(Math.abs(x)<=10.4&&z>=111.0&&z<=129.0)return true;     /* the school yard, a place of its own */
+  if(Math.abs(x)<=9.4&&z>=113.2&&z<=126.8)return true;      /* the school yard, inside its walls */
   return false;
 }
 window.__inWalk=inWalk;
@@ -1939,28 +1939,28 @@ window.__WALKERS=WALKERS;
   floor.rotation.x=-Math.PI/2;floor.position.set(CX,0.015,CZ);floor.receiveShadow=true;scene.add(floor);
 
   /* --- the school: three floors of windows looking down on the yard --- */
-  var schH=10.6,schW=24;
+  var schH=10.6,schW=24,SX=CX+5;
   var schSt={base:'#b7a78c',band:'58,64,72',shutter:'#3c6274',door:'#5c4632',shop:false};
   var schFace=makeFacade(schW,schH,schSt);
   var body=new THREE.Mesh(new THREE.BoxGeometry(schW,schH,9),
     new THREE.MeshStandardMaterial({map:tex(plasterTex('#b7a78c'),3,2),roughness:0.96}));
-  body.position.set(CX,schH/2,CZ-HZ-4.5);body.castShadow=true;body.receiveShadow=true;scene.add(body);
+  body.position.set(SX,schH/2,CZ-HZ-4.5);body.castShadow=true;body.receiveShadow=true;scene.add(body);
   var fplane=new THREE.Mesh(new THREE.PlaneGeometry(schW,schH),schFace);
-  fplane.position.set(CX,schH/2,CZ-HZ+0.03);fplane.receiveShadow=true;scene.add(fplane);
+  fplane.position.set(SX,schH/2,CZ-HZ+0.03);fplane.receiveShadow=true;scene.add(fplane);
   /* stone sills under the painted windows */
   (makeFacade.lastWins||[]).forEach(function(w){
-    box('plinth',w.wm+0.12,0.055,0.09,CX+(w.u-0.5)*schW,w.v*schH-w.hm/2-0.035,CZ-HZ+0.06);
+    box('plinth',w.wm+0.12,0.055,0.09,SX+(w.u-0.5)*schW,w.v*schH-w.hm/2-0.035,CZ-HZ+0.06);
   });
   /* the school door, a step and a lamp */
-  box('wood',2.2,2.6,0.16,CX-4.2,1.3,CZ-HZ+0.1);
-  box('plinth',3.0,0.16,1.1,CX-4.2,0.08,CZ-HZ+0.6);
-  box('iron',0.1,0.1,0.4,CX-4.2,3.0,CZ-HZ+0.3);
+  box('wood',2.2,2.6,0.16,SX-9.2,1.3,CZ-HZ+0.1);
+  box('plinth',3.0,0.16,1.1,SX-9.2,0.08,CZ-HZ+0.6);
+  box('iron',0.1,0.1,0.4,SX-9.2,3.0,CZ-HZ+0.3);
   /* water tanks and a dish on the school roof */
-  cyl('metal',1.05,1.05,1.7,12,CX-7,schH+0.85,CZ-HZ-5);
-  cyl('metal',1.1,1.1,0.1,12,CX-7,schH+1.75,CZ-HZ-5);
-  cyl('metal',0.9,0.9,1.4,12,CX+6.5,schH+0.7,CZ-HZ-6);
-  cyl('white',1.25,1.25,0.12,14,CX+2.4,schH+1.1,CZ-HZ-4.2,0.9,0.4,0);
-  box('iron',0.08,1.1,0.08,CX+2.4,schH+0.55,CZ-HZ-4.2);
+  cyl('metal',1.05,1.05,1.7,12,SX-7,schH+0.85,CZ-HZ-5);
+  cyl('metal',1.1,1.1,0.1,12,SX-7,schH+1.75,CZ-HZ-5);
+  cyl('metal',0.9,0.9,1.4,12,SX+6.5,schH+0.7,CZ-HZ-6);
+  cyl('white',1.25,1.25,0.12,14,SX+2.4,schH+1.1,CZ-HZ-4.2,0.9,0.4,0);
+  box('iron',0.08,1.1,0.08,SX+2.4,schH+0.55,CZ-HZ-4.2);
 
   /* --- the backs of the shops, east and west --- */
   [-1,1].forEach(function(s){
@@ -2019,18 +2019,32 @@ window.__WALKERS=WALKERS;
   cyl('rubber',0.4,0.4,0.12,12,CX+5.6,0.4,CZ-HZ+0.9,0,0,Math.PI/2);
   cyl('rubber',0.4,0.4,0.12,12,CX+7.2,0.4,CZ-HZ+0.9,0,0,Math.PI/2);
 
-  /* --- chalk on the concrete: touchlines, goal lines, centre circle, spots --- */
-  var L=0.07;
-  box('white',18.0,L,0.09,CX,0.035,CZ+7.5);
-  box('white',18.0,L,0.09,CX,0.035,CZ-7.5);
-  box('white',0.09,L,15.0,CX-9.0,0.035,CZ);
-  box('white',0.09,L,15.0,CX+9.0,0.035,CZ);
-  box('white',0.09,L,15.0,CX,0.035,CZ);
-  for(var a=0;a<24;a++){
-    var ang=a/24*Math.PI*2;
-    box('white',0.5,L,0.09,CX+Math.cos(ang)*2.4,0.035,CZ+Math.sin(ang)*2.4,ang,0,0);
-  }
-  sph('white',0.11,CX,0.04,CZ);
+  /* --- chalk on the concrete: painted flat, no height and no shadow --- */
+  (function(){
+    var W=18.0,D=11.0,px=1024,py=Math.round(1024*D/W);
+    var c=document.createElement('canvas');c.width=px;c.height=py;
+    var x=c.getContext('2d');
+    x.clearRect(0,0,px,py);
+    x.strokeStyle='rgba(248,246,236,0.82)';x.lineCap='round';
+    var m=8;                                   /* a little inset from the edge */
+    x.lineWidth=7;
+    x.strokeRect(m,m,px-m*2,py-m*2);
+    x.lineWidth=6;
+    x.beginPath();x.moveTo(m,py/2);x.lineTo(px-m,py/2);x.stroke();
+    x.beginPath();x.arc(px/2,py/2,py*0.155,0,6.284);x.stroke();
+    x.beginPath();x.arc(px/2,py/2,5,0,6.284);x.fillStyle='rgba(248,246,236,0.82)';x.fill();
+    /* the goal boxes */
+    var bw=px*0.28,bd=py*0.14;
+    x.strokeRect(px/2-bw/2,m,bw,bd);
+    x.strokeRect(px/2-bw/2,py-m-bd,bw,bd);
+    var t=new THREE.CanvasTexture(c);t.anisotropy=4;
+    var dec=new THREE.Mesh(new THREE.PlaneGeometry(W,D),
+      new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:1,
+        polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
+    dec.rotation.x=-Math.PI/2;dec.position.set(CX,0.035,CZ);
+    dec.receiveShadow=true;dec.castShadow=false;
+    scene.add(dec);
+  })();
 
   /* --- the neighbourhood standing around it: rooftops, tanks, a minaret --- */
   var pal=['#b9a68a','#c6b598','#a8977e','#cdbfa2','#b0a184','#9c8f7a'];
@@ -3248,7 +3262,7 @@ var VENS=[
  {id:0,n:'ملعب الحارة',cx:0,cz:-54.8,hx:10.5,hz:8.4,gh:-46.6,gf:-63.0,half:1.9,own:true},
  {id:1,n:'شارع المدرسة',cx:0,cz:-20,hx:4.0,hz:6.5,gh:-13.5,gf:-26.5,own:false},
  {id:2,n:'شارع السوق',cx:0,cz:18,hx:4.0,hz:6.5,gh:24.5,gf:11.5,own:false},
- {id:3,n:'فسحة المدرسة',cx:0,cz:120,hx:9.0,hz:7.5,gh:127.5,gf:112.5,half:1.8,own:false}
+ {id:3,n:'فسحة المدرسة',cx:0,cz:120,hx:9.0,hz:5.5,gh:125.5,gf:114.5,half:1.8,own:false}
 ];
 var VEN=VENS[0];
 var GO=VEN.gf,GH=VEN.gh,HALF=1.8;
@@ -3384,10 +3398,10 @@ function makeOpp(i){
 var vGoals=null;
 function netTex(){
   var c=document.createElement('canvas');c.width=64;c.height=64;var x=c.getContext('2d');
-  x.clearRect(0,0,64,64);x.strokeStyle='rgba(238,240,235,0.55)';x.lineWidth=1.4;
+  x.clearRect(0,0,64,64);x.strokeStyle='rgba(245,246,240,0.8)';x.lineWidth=2.4;
   for(var i=0;i<=8;i++){x.beginPath();x.moveTo(i*8,0);x.lineTo(i*8,64);x.stroke();
     x.beginPath();x.moveTo(0,i*8);x.lineTo(64,i*8);x.stroke();}
-  var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);return t;
+  var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1.2);return t;
 }
 function buildGoals(){
   if(vGoals)return;
@@ -3448,9 +3462,13 @@ function buildSide(){
   opps.forEach(function(o){o.root.visible=true;});
 }
 function placeAll(){
-  g.setPos(VEN.cx,GH-7);g.face(Math.PI);g.setCam(0,0.16,4.5);g.setBall(VEN.cx,GH-9.4);
-  S.prevZ=GH-9.4;S.cool=0.22;
-  opps.forEach(function(o,i){o.x=VEN.cx+[-1.1,3.9,-4.6][i];o.z=GH-13.0-i*1.6;o.root.position.set(o.x,0,o.z);o.root.rotation.y=Math.PI;o.cool=0;});
+  /* the kick-off has to fit the pitch: a short street pitch cannot use the big
+     ground's fixed 7 and 9.4 m offsets or the ball lands on the far keeper */
+  var span=Math.abs(GH-GO);
+  var pOff=Math.min(7,span*0.45),bOff=Math.min(9.4,span*0.62),oOff=bOff+1.7,camD=Math.min(4.5,span*0.34);
+  g.setPos(VEN.cx,GH-pOff);g.face(Math.PI);g.setCam(0,0.16,camD);g.setBall(VEN.cx,GH-bOff);
+  S.prevZ=GH-bOff;S.cool=0.22;
+  opps.forEach(function(o,i){o.x=VEN.cx+[-1.1,3.9,-4.6][i];o.z=GH-oOff-i*1.6;o.root.position.set(o.x,0,o.z);o.root.rotation.y=Math.PI;o.cool=1.1;});
   keep.forEach(function(k){k.x=VEN.cx;k.root.position.set(VEN.cx,0,k.z);k.cool=0;k.dive=0;k.commit=0;k.see=0;k.aim=0;k.root.rotation.z=0;});
 }
 function hud(){
