@@ -938,6 +938,18 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .menu-hero h1{color:#fff !important;-webkit-text-fill-color:#fff !important;letter-spacing:0}
 .menu-emblem{background:#c8ff3d !important}
 .menu-emblem:after{color:#0a1826 !important}
+
+/* ===== v45: kit detail + confetti bursting from behind the shirt ===== */
+.shirtwrap{position:relative}
+.shirtwrap .confetti{position:absolute;inset:0;height:auto;overflow:visible;pointer-events:none;z-index:0}
+.shirtwrap .confetti i{top:auto;left:50%;top:54%;border-radius:2px;opacity:0;
+  animation-name:welburst;animation-duration:3.4s;animation-timing-function:ease-out;animation-iteration-count:infinite}
+.shirtwrap svg{position:relative;z-index:1}
+@keyframes welburst{
+  0%{opacity:1;transform:translate(calc(var(--bx,0) * .88),calc(var(--by,-90px) * .88)) rotate(0deg) scale(.8)}
+  45%{opacity:1;transform:translate(var(--bx,0),var(--by,-90px)) rotate(var(--br,140deg)) scale(1)}
+  100%{opacity:0;transform:translate(calc(var(--bx,0) * 1.35),calc(var(--by,-90px) * 1.35)) rotate(var(--br,140deg)) scale(.9)}
+}
 </style>
 </head>
 <body>
@@ -1245,7 +1257,7 @@ var LEAGUES = [
       ['نادي القرين', 'القرين', 0xb03a2e, 0xf2f2f2, 44],
       ['سكة حديد الزقازيق', 'حديد', 0x2c3e50, 0xf2c53d, 42],
       ['شباب الإبراهيمية', 'الإبراهيمية', 0x16a085, 0xffffff, 40],
-      ['نادي أولاد صقر', 'صقر', 0x7f8c8d, 0x1b1b1b, 41]
+      ['نادي أولاد صقر', 'صقر', 0x9c2b3f, 0x12202e, 41]
     ]
   },
   {
@@ -5328,14 +5340,20 @@ G.Screens = (function () {
     var shirtC = club.colors && club.colors.shirt != null ? club.colors.shirt : 0x16304a;
     var bg = '#' + hex6(shirtC);
     var ink = lum(shirtC) > 0.55 ? '#0d1824' : '#ffffff';
+    var shortsC = club.colors && club.colors.shorts != null ? club.colors.shorts : 0x101a24;
+    var trim = '#' + hex6(shortsC);
     var conf = '';
-    for (var i = 0; i < 26; i++) {
-      var l = (i * 37) % 100, d = (i % 7) * 0.35, w = 4 + (i % 4) * 2, h = 8 + (i % 3) * 4;
-      var col = i % 3 === 0 ? 'var(--acc)' : (i % 3 === 1 ? '#ffffff' : bg);
-      conf += '<i style="left:' + l + '%;width:' + w + 'px;height:' + h + 'px;background:' + col + ';animation-delay:' + d + 's"></i>';
+    for (var i = 0; i < 22; i++) {
+      var ang = (-174 + (i * 168 / 21)) * Math.PI / 180;
+      var rad = 104 + ((i * 17) % 66);
+      var bx = Math.round(Math.cos(ang) * rad), by = Math.round(Math.sin(ang) * rad);
+      var w = 4 + (i % 3) * 2, h = 7 + (i % 4) * 3;
+      var col = i % 3 === 0 ? 'var(--acc)' : (i % 3 === 1 ? '#ffffff' : trim);
+      var br = (i % 2 ? 170 : -150) + 'deg';
+      conf += '<i style="--bx:' + bx + 'px;--by:' + by + 'px;--br:' + br + ';width:' + w + 'px;height:' + h + 'px;background:' + col + ';animation-delay:' + ((i % 7) * 0.24).toFixed(2) + 's"></i>';
     }
     G.UI.setScreen(
-      '<div class="welstage"><div class="confetti">' + conf + '</div>' +
+      '<div class="welstage">' +
       '<div class="signhdr"><span class="rec"><i></i>أسطورة الملعب</span>' +
       '<span class="signhdrt">أول عقد</span></div>' +
       '<div class="welbig">أهلاً بيك</div>' +
@@ -5345,11 +5363,18 @@ G.Screens = (function () {
       '<span>' + moneyExact(C.contract.wage) + ' / أسبوع</span>' +
       '<span>رقم ' + (C.number || 9) + '</span>' +
       '</div>' +
-      '<div class="shirtwrap"><svg viewBox="0 0 200 172" aria-hidden="true">' +
+      '<div class="shirtwrap"><div class="confetti">' + conf + '</div>' +
+      '<svg viewBox="0 0 200 172" aria-hidden="true">' +
       '<path d="M62 24 L30 44 L40 78 L56 72 L56 150 L144 150 L144 72 L160 78 L170 44 L138 24 ' +
-      'C132 40 68 40 62 24 Z" fill="' + bg + '" stroke="rgba(255,255,255,.28)" stroke-width="2"/>' +
-      '<text x="100" y="92" text-anchor="middle" fill="' + ink + '" font-size="15" font-weight="900">' + C.name + '</text>' +
-      '<text x="100" y="142" text-anchor="middle" fill="' + ink + '" font-size="46" font-weight="900">' + (C.number || 9) + '</text>' +
+      'C132 40 68 40 62 24 Z" fill="' + bg + '" stroke="rgba(255,255,255,.30)" stroke-width="2"/>' +
+      '<path d="M30 44 L40 78 L49 75 L39 41 Z" fill="' + trim + '"/>' +
+      '<path d="M170 44 L160 78 L151 75 L161 41 Z" fill="' + trim + '"/>' +
+      '<path d="M66 27 C76 41 124 41 134 27" fill="none" stroke="' + trim + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<rect x="56" y="141" width="88" height="9" fill="' + trim + '"/>' +
+      '<path d="M112 56 h22 v13 l-11 9 -11 -9 Z" fill="' + trim + '" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>' +
+      '<text x="123" y="69" text-anchor="middle" fill="' + ink + '" font-size="9" font-weight="900">★</text>' +
+      '<text x="100" y="100" text-anchor="middle" fill="' + ink + '" font-size="15" font-weight="900">' + C.name + '</text>' +
+      '<text x="100" y="140" text-anchor="middle" fill="' + ink + '" font-size="44" font-weight="900">' + (C.number || 9) + '</text>' +
       '</svg></div>' +
       '<button class="cta2" id="btnWel">كمّل</button>' +
       '</div>', 'welcome');
