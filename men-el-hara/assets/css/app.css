@@ -139,22 +139,26 @@ button:disabled{cursor:default}
 .cover h1 span{color:var(--gold)}
 .cover .tag{color:#c6dbcd;font-size:15px;margin-top:10px;line-height:1.7}
 .pitch-art{
-  position:relative;height:150px;margin:18px 0 6px;border-radius:20px;overflow:hidden;
+  position:relative;width:100%;max-width:440px;aspect-ratio:340/200;
+  margin:16px auto 0;border-radius:18px;overflow:hidden;
   border:1px solid var(--line);
   background:
     radial-gradient(circle at 50% 130%,#1d5537 0%,#0e2a1c 70%),
     #0e2a1c;
 }
-.pitch-art .lines{position:absolute;inset:0;opacity:.5}
+.pitch-art .lines{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pitch-art .ball{
-  position:absolute;left:50%;bottom:26px;transform:translateX(-50%);
-  width:26px;height:26px;border-radius:50%;
+  position:absolute;left:50%;top:50%;
+  width:22px;height:22px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#fff,#d9d2c2 70%,#b3ab98);
-  box-shadow:0 10px 20px rgba(0,0,0,.5);
-  animation:bounce 2.6s ease-in-out infinite;
+  box-shadow:0 8px 16px rgba(0,0,0,.5);
+  animation:bounce 2.8s ease-in-out infinite;
 }
-@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-46px)}}
-.cover .facts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+@keyframes bounce{
+  0%,100%{transform:translate(-50%,-50%) translateY(0)}
+  50%{transform:translate(-50%,-50%) translateY(-16px)}
+}
+.cover .facts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px;position:relative;z-index:1}
 .chip{font-size:12px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#cfe3d6}
 .chip.gold{border-color:rgba(240,194,77,.35);color:var(--gold);background:rgba(240,194,77,.08)}
 
@@ -431,6 +435,9 @@ button:disabled{cursor:default}
     max-width:1180px;display:grid;grid-template-columns:340px minmax(0,1fr);
     gap:28px;align-items:start;padding:24px 28px 48px;
   }
+  .app.no-rail{grid-template-columns:minmax(0,780px);justify-content:center}
+  .app.no-rail .stage{max-width:780px}
+  .rail:empty{display:none}
   .rail{
     display:block;position:sticky;top:24px;
     border-radius:22px;border:1px solid var(--line);
