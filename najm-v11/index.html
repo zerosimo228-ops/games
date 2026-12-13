@@ -275,7 +275,7 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .hero-ovr span{font-size:9px;font-weight:800;letter-spacing:.2px}
 .hero-name{margin-top:12px;font-size:19px;font-weight:900;color:#fff}
 .hero-name span{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:#9fb3c9}
-.hero-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px;
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);row-gap:10px;gap:6px;margin-top:12px;
   border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
 .hero-stats div{text-align:center}
 .hero-stats b{display:block;font-size:16px;font-weight:900;color:#fff}
@@ -373,6 +373,35 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
   padding:7px 6px;text-align:center;font-size:13px;font-weight:900;color:#fff}
 .offer-meta span i{display:block;font-style:normal;font-size:9.5px;font-weight:600;color:var(--dim);margin-top:2px}
 .offer .btn{margin-top:8px}
+
+/* ---- press, paper, fans ---- */
+.popwrap{margin:2px 0 0}
+.popbar{height:10px;border-radius:6px;background:#16202d;overflow:hidden;border:1px solid #223044}
+.popbar i{display:block;height:100%;background:linear-gradient(90deg,#f7c948,#39d98a);border-radius:6px}
+.popline{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:#93a5bb}
+.popline b{color:#e9f1fa;font-size:13px}
+.pq{font-size:16px;font-weight:800;line-height:1.7;color:#e9f1fa;margin:6px 0 12px;padding:10px 12px;
+  border-radius:12px;background:#141d29;border:1px solid #223044}
+.ansfx{display:flex;gap:6px;margin:-2px 0 6px;padding-inline-start:4px;flex-wrap:wrap}
+.ansfx span{display:inline-flex;gap:4px;align-items:center;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#16202d;border:1px solid #223044}
+.ansfx .up{color:#39d98a}
+.ansfx .dn{color:#e05a5a}
+.paper{padding:0;overflow:hidden}
+.paper .mast{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 10px 10px;
+  border-bottom:2px solid #223044;background:linear-gradient(180deg,#16202d,#101823)}
+.paper .mast b{font-size:21px;font-weight:900;color:var(--gold);letter-spacing:1px}
+.paper .mast span{font-size:11px;color:#93a5bb}
+.hlrow{display:flex;gap:9px;align-items:flex-start;padding:9px 13px;border-bottom:1px solid #1b2634;font-size:13.5px;line-height:1.65}
+.hlrow:last-child{border-bottom:0}
+.hlrow i{flex:0 0 auto;width:6px;height:6px;border-radius:50%;margin-top:7px}
+.hlrow span{color:#dbe7f3}
+.msgrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #1b2634}
+.msgrow:last-child{border-bottom:0}
+.msgic{flex:0 0 auto;width:32px;height:32px;border-radius:10px;background:#16202d;border:1px solid #223044;
+  display:flex;align-items:center;justify-content:center;font-size:15px}
+.msgrow b{display:block;font-size:12.5px;color:var(--gold)}
+.msgrow span{display:block;font-size:13px;line-height:1.55;color:#dbe7f3}
+.msgrow em{flex:0 0 auto;font-style:normal;color:#93a5bb;font-size:10.5px}
 </style>
 </head>
 <body>
@@ -3285,7 +3314,7 @@ G.Career = (function () {
       position: pos,
       foot: opts.foot || 'right',
       age: 18,
-      season: 1,
+      season: 1, pop: 40, media: [], press: null,
       leagueIdx: 0,
       clubSlot: slot,
       club: { name: c[0], short: c[1], colors: { shirt: c[2], shorts: c[3] }, strength: c[4] },
@@ -3707,6 +3736,8 @@ G.Career = (function () {
     applyMatch(fx, gf, ga, us, rating, false);
     var result = { gf: gf, ga: ga, rating: rating, goals: us.goals, assists: us.assists, shots: us.shots, opp: matchCtx.opp.name, home: fx.home };
     C.lastResult = result;
+    fansReact(result);
+    queuePress();
     save();
     G.Screens.showResult(result, M);
   }
@@ -4033,6 +4064,105 @@ G.Career = (function () {
     return true;
   }
 
+  // ---------- media: press, paper, fans ----------
+  function pop() { return C ? clamp(C.pop == null ? 40 : C.pop, 0, 100) : 40; }
+  function addPop(n) { C.pop = clamp(pop() + n, 0, 100); }
+  function popWord() {
+    var v = pop();
+    if (v >= 85) return 'نجم الجماهير';
+    if (v >= 65) return 'محبوب';
+    if (v >= 45) return 'مقبول';
+    if (v >= 25) return 'مش محل ثقة';
+    return 'الجمهور زعلان';
+  }
+  function mediaLog() { if (!C.media) C.media = []; return C.media; }
+  function addHeadline(h, tone) {
+    mediaLog().unshift({ h: h, tone: tone || 'flat', s: C.season || 1, w: C.week || 0 });
+    if (C.media.length > 40) C.media.length = 40;
+  }
+  // the fans react to the result itself, before anyone is asked a question
+  function fansReact(r) {
+    if (!C || !r) return;
+    var d = 0;
+    if (r.gf > r.ga) d += 3; else if (r.gf < r.ga) d -= 4;
+    d += Math.min(3, (r.goals || 0) * 2);
+    if (r.rating >= 8) d += 2; else if (r.rating < 6) d -= 2;
+    addPop(d);
+    if (d >= 5) addHeadline('جمهور ' + C.club.name + ' بيهتف لـ' + C.name, 'good');
+    if (d <= -5) addHeadline('صيحات استهجان في المدرجات.. ' + C.name + ' تحت الضغط', 'bad');
+  }
+  function queuePress() {
+    if (!C || C.press) return;
+    var r = C.lastResult || {};
+    var won = r.gf > r.ga, lost = r.gf < r.ga, scored = (r.goals || 0) > 0;
+    var q;
+    if (won && scored) q = { q: 'سجلت في مباراة كسبتوها. إيه رسالتك للناس؟',
+      a: [{ t: 'ده مجهود الفريق كله', d: 'تواضع', pop: 4, mor: 5 },
+          { t: 'أنا جاهز للأكبر من كده', d: 'ثقة', pop: 8, mor: -4 },
+          { t: 'لسه محتاجين شغل', d: 'واقعية', pop: 1, mor: 2 }] };
+    else if (won) q = { q: 'كسبتوها من غير ما تسجل. راضي عن أدائك؟',
+      a: [{ t: 'المهم التلات نقاط', d: 'فريق', pop: 5, mor: 4 },
+          { t: 'كنت لازم أسجل', d: 'طموح', pop: 2, mor: -3 },
+          { t: 'الحظ كان معانا', d: 'صراحة', pop: -2, mor: 1 }] };
+    else if (lost && scored) q = { q: 'سجلت وخسرتوا. مين المسؤول؟',
+      a: [{ t: 'أنا جزء من الفريق والغلط غلطنا', d: 'مسؤولية', pop: 6, mor: 4 },
+          { t: 'الدفاع سابنا لوحدنا', d: 'هجوم على الزملاء', pop: 2, mor: -8 },
+          { t: 'مش هتكلم عن حد', d: 'هدوء', pop: -1, mor: 2 }] };
+    else if (lost) q = { q: 'خسارة تقيلة من غير ما تسجل. الناس زعلانة.',
+      a: [{ t: 'أتحمل مسؤوليتي وأوعدهم بالأحسن', d: 'وعد', pop: 5, mor: 2 },
+          { t: 'الفريق مش بيساعدني', d: 'شكوى', pop: -5, mor: -7 },
+          { t: 'المدرب هو اللي بيختار', d: 'مراوغة', pop: -2, mor: -2 }] };
+    else q = { q: 'تعادل. إيه اللي ناقص؟',
+      a: [{ t: 'فروق صغيرة وهنعديها', d: 'تفاؤل', pop: 3, mor: 3 },
+          { t: 'محتاجين لاعبين أحسن', d: 'مطلب', pop: -2, mor: -4 },
+          { t: 'أنا مش في أفضل حال', d: 'صراحة', pop: -1, mor: 1 }] };
+    C.press = q;
+    save();
+  }
+  function answerPress(i) {
+    if (!C || !C.press) return null;
+    var a = C.press.a[i];
+    if (!a) return null;
+    addPop(a.pop); addMorale(a.mor);
+    addHeadline('«' + a.t + '» — تصريح ' + C.name + ' بعد المباراة', a.pop >= 4 ? 'good' : (a.pop <= 0 ? 'bad' : 'flat'));
+    if (a.mor <= -6) addHeadline('كلام عن خلاف في غرفة ملابس ' + C.club.name, 'bad');
+    C.press = null;
+    save();
+    return a;
+  }
+  // messages the agent and the manager send him
+  function inbox() {
+    if (!C) return [];
+    var out = [];
+    if (C.press) out.push({ from: 'المدير الإعلامي', who: 'press', h: 'المؤتمر الصحفي مستنيك بعد الماتش. الصحافة عايزة تسمع منك.', tag: 'النهاردة' });
+    if (C.offers && C.offers.length) out.push({ from: 'وكيلك', who: 'agent', h: 'فيه عرض من ' + C.offers[0].club.name + '. كلمني قبل ما ترد على أي حد.', tag: 'عرض' });
+    var lr = C.lastResult;
+    if (lr) {
+      if (lr.gf > lr.ga) out.push({ from: 'المدرب', who: 'coach', h: 'أداء يفرح. كمّل بنفس الروح في الماتش الجاي.', tag: 'بعد الماتش' });
+      else if (lr.gf < lr.ga) out.push({ from: 'المدرب', who: 'coach', h: 'الخسارة دي مش مقبولة. عايز رد فعل في التدريب.', tag: 'بعد الماتش' });
+      else out.push({ from: 'المدرب', who: 'coach', h: 'تعادل مش هنبني عليه. فيه حاجات ناقصة.', tag: 'بعد الماتش' });
+    }
+    var f = formAvg();
+    if (f && f < 6.2) out.push({ from: 'المدرب', who: 'coach', h: 'مستواك في آخر ماتشات مش عاجبني. عايز أشوفك في التدريب بدري.', tag: 'تحذير' });
+    if (morale() < 40) out.push({ from: 'المدرب', who: 'coach', h: 'شكلك مش مرتاح. اتكلم معايا لو فيه حاجة.', tag: 'غرفة الملابس' });
+    if (pop() > 72) out.push({ from: 'وكيلك', who: 'agent', h: 'الأندية الكبيرة بقت بتسأل عليك. كمّل كده.', tag: 'سمعة' });
+    if (C.points > 0) out.push({ from: 'مدرب اللياقة', who: 'coach', h: 'عندك ' + C.points + ' نقطة تدريب متاحة. استخدمها.', tag: 'تدريب' });
+    if (!out.length) out.push({ from: 'المدرب', who: 'coach', h: 'ركّز في الماتش الجاي.', tag: 'عام' });
+    return out;
+  }
+  function paperHeadlines() {
+    var out = [];
+    var st = C.seasonStats;
+    if (st.goals >= 3) out.push({ h: C.name + ' بيلاحق صدارة الهدافين بـ' + st.goals + ' أهداف', tone: 'good' });
+    var f = formAvg();
+    if (f && f >= 7.6) out.push({ h: '«' + C.name + ' في أفضل فورمة» — تقييم ' + f.toFixed(1), tone: 'good' });
+    if (f && f < 6) out.push({ h: 'صحافة: ' + C.name + ' بعيد عن مستواه', tone: 'bad' });
+    if (C.offers && C.offers.length) out.push({ h: 'شائعة انتقال: ' + C.offers[0].club.name + ' بيراقب ' + C.name, tone: 'flat' });
+    if (morale() < 40) out.push({ h: 'غرفة الملابس مش مرتاحة.. ومصادر بتتكلم عن ' + C.name, tone: 'bad' });
+    if (pop() > 70) out.push({ h: 'الجماهير بتهتف باسم ' + C.name + ' في المدرجات', tone: 'good' });
+    return out.concat(mediaLog()).slice(0, 14);
+  }
+
   // ---------- ballon d'or ----------
   function ballonDorScore(stats) {
     var s = stats || C.seasonStats;
@@ -4129,6 +4259,8 @@ G.Career = (function () {
     formAvg: formAvg, seasonAvg: seasonAvg, simulateMatch: simulateMatch,
     canRetire: canRetire, retire: retire, oppStar: oppStar, startSeason: startSeason,
     morale: morale, moraleWord: moraleWord, pendingEvent: pendingEvent,
+    pop: pop, addPop: addPop, popWord: popWord, queuePress: queuePress, answerPress: answerPress,
+    paperHeadlines: paperHeadlines, inbox: inbox, addHeadline: addHeadline,
     setLook: function (l) { if (!C) return; C.look = { skin: l.skin, hair: l.hair }; save(); },
     setKit: function (k) { if (!C) return; C.club.colors = { shirt: k.shirt, shorts: k.shorts }; save(); },
     setName: function (n) { if (!C) return; C.name = n; save(); },
@@ -4197,7 +4329,7 @@ G.Screens = (function () {
   var HEAD_TITLE = {
     training: 'التدريب', club: 'الفريق', profile: 'ملفي', table: 'الجدول',
     settings: 'الإعدادات', offers: 'العروض', customize: 'تخصيص النجم',
-    howto: 'إزاي تلعب', ballondor: 'الكرة الذهبية'
+    howto: 'إزاي تلعب', ballondor: 'الكرة الذهبية', press: 'الصحافة والجمهور'
   };
   function headFor(name) {
     var t = HEAD_TITLE[name];
@@ -4341,6 +4473,7 @@ G.Screens = (function () {
         '<div><b>' + ss.assists + '</b><span>صناعة</span></div>' +
         '<div><b>' + (avg || '—') + '</b><span>التقييم</span></div>' +
         '<div><b>' + Math.round(G.Career.morale()) + '</b><span>المعنويات</span></div>' +
+        '<div><b>' + Math.round(G.Career.pop()) + '</b><span>الجمهور</span></div>' +
       '</div>' +
       '</div>';
   }
@@ -4384,6 +4517,7 @@ G.Screens = (function () {
         '<button class="btn" id="btnPlay">العب الماتش</button></div>';
     }
 
+    var pressBlock = C.press ? '<button class="btn cta" id="btnPressNow">🎙️ المؤتمر الصحفي بعد الماتش</button>' : '';
     var ev = G.Career.pendingEvent();
     var evBlock = '';
     if (ev) {
@@ -4396,7 +4530,7 @@ G.Screens = (function () {
     }
     G.UI.setScreen(
       heroCard(C) +
-      evBlock + matchBlock + playerCard(C) +
+      pressBlock + evBlock + matchBlock + playerCard(C) +
       '<div class="card"><h3>الجدول</h3><table class="tbl"><tr><th>#</th><th class="nm">الفريق</th><th>لعب</th><th>نقط</th></tr>' + rows + '</table>' +
       '<div class="grid2" style="margin-top:10px">' +
       '<button class="btn ghost sm" id="btnFixtures" style="margin-top:0">ماتشات الموسم</button>' +
@@ -4407,6 +4541,7 @@ G.Screens = (function () {
       '<button class="btn ghost sm" id="btnLook">تخصيص النجم</button>' +
       '<button class="btn ghost sm" id="btnProfile">ملفي</button>' +
       '<button class="btn ghost sm" id="btnClub">الفريق</button>' +
+      '<button class="btn ghost sm" id="btnMedia">الصحافة' + (C.press ? ' • مؤتمر' : '') + '</button>' +
       '<button class="btn ghost sm" id="btnSettings">الإعدادات</button>' +
       '<button class="btn ghost sm" id="btnBD">🏆 الكرة الذهبية' + (C.ballonDor ? ' — ' + C.ballonDor.rank : '') + '</button>' +
       '</div>' +
@@ -4431,7 +4566,79 @@ G.Screens = (function () {
     $('#btnProfile').onclick = profile;
     $('#btnClub').onclick = clubScreen;
     $('#btnSettings').onclick = settingsScreen;
+    $('#btnMedia').onclick = function () { G.Audio.click(); mediaScreen(); };
+    if ($('#btnPressNow')) $('#btnPressNow').onclick = function () { G.Audio.click(); pressScreen(); };
     $('#btnBD').onclick = ballondor;
+  }
+
+
+  // ---------------- press + paper + fans ----------------
+  function popBar() {
+    var v = Math.round(G.Career.pop());
+    return '<div class="popwrap"><div class="popbar"><i style="width:' + v + '%"></i></div>' +
+      '<div class="popline"><b>' + v + '/100</b><span>' + G.Career.popWord() + '</span></div></div>';
+  }
+  function pressScreen() {
+    var C = G.Career.C;
+    if (!C) { menu(); return; }
+    var p = C.press;
+    var body;
+    if (!p) {
+      body = '<div class="card"><h3>مفيش مؤتمر صحفي</h3>' +
+        '<div class="news">الصحافة بتستناك بعد الماتش الجاي. لو عايز تشوف اللي اتكتب عنك، افتح الجريدة.</div>' +
+        '<button class="btn ghost sm" id="btnPaper" style="margin-top:10px">الجريدة</button></div>';
+    } else {
+      var opts = p.a.map(function (a, i) {
+        var fx = [];
+        fx.push('<span class="' + (a.pop >= 0 ? 'up' : 'dn') + '">الجمهور <i dir="ltr">' + (a.pop >= 0 ? '+' : '') + a.pop + '</i></span>');
+        fx.push('<span class="' + (a.mor >= 0 ? 'up' : 'dn') + '">غرفة الملابس <i dir="ltr">' + (a.mor >= 0 ? '+' : '') + a.mor + '</i></span>');
+        return '<button class="btn ghost sm evopt" data-a="' + i + '"><b>' + a.t + '</b>' +
+          '<span class="evfx">' + a.d + '</span></button>' +
+          '<div class="ansfx">' + fx.join('') + '</div>';
+      }).join('');
+      body = '<div class="card evcard"><h3>المؤتمر الصحفي</h3>' +
+        '<p class="mini" style="margin:0 0 4px">سؤال من الصحافة بعد الماتش:</p>' +
+        '<div class="pq">«' + p.q + '»</div>' +
+        '<div class="evopts">' + opts + '</div>' +
+        '<div class="mini" style="margin-top:10px;opacity:.75">كل إجابة بتتحسب على طول: الجمهور وغرفة الملابس، والجريدة هتكتب عنها بكرة.</div></div>' +
+        '<div class="card"><h3>الجماهير</h3>' + popBar() + '</div>';
+    }
+    G.UI.setScreen(body, 'press');
+    $$('#screenRoot [data-a]').forEach(function (b) {
+      b.onclick = function () {
+        var a = G.Career.answerPress(parseInt(b.getAttribute('data-a'), 10));
+        G.Audio.click();
+        if (a) G.toast('الجمهور ' + (a.pop >= 0 ? 'زاد ' : 'قل ') + Math.abs(a.pop) + ' • غرفة الملابس ' + (a.mor >= 0 ? 'زادت ' : 'قلت ') + Math.abs(a.mor));
+        mediaScreen();
+      };
+    });
+    if ($('#btnPaper')) $('#btnPaper').onclick = mediaScreen;
+  }
+  function mediaScreen() {
+    var C = G.Career.C;
+    if (!C) { menu(); return; }
+    var hl = G.Career.paperHeadlines();
+    var rows = hl.length ? hl.map(function (h) {
+      var c = h.tone === 'good' ? '#39d98a' : h.tone === 'bad' ? '#e05a5a' : '#cfe0f2';
+      return '<div class="hlrow"><i style="background:' + c + '"></i><span>' + h.h + '</span></div>';
+    }).join('') : '<div class="mini">لسه مفيش حاجة اتكتبت. العب ماتش.</div>';
+    var msgs = G.Career.inbox().map(function (m) {
+      var ic = m.who === 'agent' ? '📞' : m.who === 'press' ? '🎙️' : '📋';
+      return '<div class="msgrow"><div class="msgic">' + ic + '</div><div style="min-width:0">' +
+        '<b>' + m.from + '</b><span>' + m.h + '</span></div>' +
+        '<em class="mini">' + m.tag + '</em></div>';
+    }).join('');
+    G.UI.setScreen(
+      '<div class="card"><h3>الجماهير</h3>' + popBar() +
+        '<div class="mini" style="margin-top:6px">الجمهور بيفرح مع كل فوز وهدف، وبيرجع فيك بعد الخسارة والتصريحات الغلط.</div></div>' +
+      (C.press ? '<button class="btn cta" id="btnGoPress">المؤتمر الصحفي مستنيك</button>' : '') +
+      '<div class="card paper"><div class="mast"><b>الملعب اليومي</b><span>صفحة ' + C.name + ' • موسم ' + (C.season || 1) + '</span></div>' +
+        rows + '</div>' +
+      '<div class="card"><h3>رسايل</h3>' + msgs + '</div>' +
+      '<button class="btn ghost sm" id="btnBack">رجوع</button>',
+      'press');
+    if ($('#btnGoPress')) $('#btnGoPress').onclick = pressScreen;
+    $('#btnBack').onclick = hub;
   }
 
   // ---------------- table + scorers ----------------
@@ -4951,9 +5158,11 @@ G.Screens = (function () {
       '<div><b class="hl">+' + (rating >= 7.5 ? 2 : 1) + '</b><span>نقاط تدريب</span></div>' +
       '</div></div>' +
       '<div class="card" style="margin:10px 12px"><h3>أحداثك</h3>' + evHtml + '</div>' +
+      (C && C.press ? '<button class="btn" id="ovPress" style="margin:0 12px 10px">🎙️ روح المؤتمر الصحفي</button>' : '') +
       '<button class="btn cta" id="ovNext">كمّل</button></div>'
     );
     $('#ovNext').onclick = function () { G.UI.closeOverlay(); hub(); };
+    if ($('#ovPress')) $('#ovPress').onclick = function () { G.UI.closeOverlay(); pressScreen(); };
   }
 
   // ---------------- season end ----------------
