@@ -261,6 +261,78 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
   border:1px solid rgba(240,198,107,.35);border-radius:999px;padding:4px 11px}
 .btn.cta{background:linear-gradient(180deg,#ffd873,#f0b429 65%,#d99a1c);color:#1a1206;font-size:16px;font-weight:900;
   box-shadow:0 12px 26px rgba(240,180,41,.32),inset 0 1px 0 rgba(255,255,255,.55)}
+
+/* ---------- create screen ---------- */
+.sheet-head{position:relative;margin:4px 0 6px;padding:16px;border-radius:20px;overflow:hidden;
+  background:radial-gradient(120% 140% at 88% -30%,rgba(247,201,72,.20),rgba(247,201,72,0) 60%),
+             linear-gradient(160deg,#12253c,#0b1626);
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 16px 34px rgba(0,0,0,.4)}
+.sheet-head .eyebrow{font-size:10.5px;font-weight:900;letter-spacing:.8px;color:#f0c66b}
+.sheet-head h1{margin:5px 0 0;font-size:clamp(22px,6.4vw,32px);font-weight:900;color:#fff;letter-spacing:-.5px}
+.sheet-head p{margin:6px 0 0;font-size:12.5px;color:#9fb3c9}
+.step{display:flex;align-items:center;gap:8px;margin:14px 0 8px}
+.step b{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;color:#1a1206;background:linear-gradient(180deg,#ffe9a8,#e0a92a)}
+.step span{font-size:13.5px;font-weight:800;color:#fff}
+.step i{flex:1;height:1px;background:linear-gradient(90deg,rgba(247,201,72,.45),rgba(247,201,72,0))}
+.stickybar{position:sticky;bottom:0;margin-top:14px;padding:10px 0 calc(4px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(7,13,22,0),rgba(7,13,22,.94) 45%)}
+.stickybar .btn{margin-top:0}
+.stickybar .btn+.btn{margin-top:8px}
+
+/* ---------- match result ---------- */
+.res-card{padding:0 !important;overflow:hidden}
+.res-hero{position:relative;padding:18px 14px 15px;text-align:center;
+  background:radial-gradient(120% 130% at 50% -20%,rgba(247,201,72,.18),rgba(247,201,72,0) 60%),
+             linear-gradient(160deg,#132741,#0b1626)}
+.res-hero.win{background:radial-gradient(120% 130% at 50% -20%,rgba(57,217,138,.32),rgba(57,217,138,0) 62%),
+  linear-gradient(160deg,#12301f,#0a1a14)}
+.res-hero.loss{background:radial-gradient(120% 130% at 50% -20%,rgba(224,90,90,.30),rgba(224,90,90,0) 62%),
+  linear-gradient(160deg,#2b1418,#180b0e)}
+.res-hero.draw{background:radial-gradient(120% 130% at 50% -20%,rgba(61,139,253,.26),rgba(61,139,253,0) 62%),
+  linear-gradient(160deg,#12243c,#0a1421)}
+.res-hero .tag{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.5px;padding:5px 16px;border-radius:999px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#fff}
+.res-hero.win .tag{background:rgba(57,217,138,.20);border-color:rgba(57,217,138,.45);color:#8ef0bb}
+.res-hero.loss .tag{background:rgba(224,90,90,.20);border-color:rgba(224,90,90,.45);color:#ffb3b3}
+.res-score{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 2px}
+.res-score b{font-size:46px;font-weight:900;line-height:1;color:#fff;text-shadow:0 6px 20px rgba(0,0,0,.45)}
+.res-score .sep{color:#5c7085;font-size:22px;font-weight:700}
+.res-teams{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
+.res-teams span{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;max-width:112px}
+.res-teams em{font-style:normal;font-size:11px;color:#9fb3c9;max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res-rate{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.res-rate b{font-size:40px;font-weight:900;line-height:1;
+  background:linear-gradient(180deg,#fff,#f0c66b 75%,#c9962f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.res-rate .stars{font-size:13px;letter-spacing:2px;color:var(--gold)}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.sgrid div{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 4px;text-align:center}
+.sgrid b{display:block;font-size:17px;font-weight:900;color:#fff;line-height:1.1}
+.sgrid span{display:block;font-size:10px;color:var(--dim);margin-top:3px}
+.res-card .btn{margin:0 12px 12px}
+
+/* ---------- season end ---------- */
+.season-hero{position:relative;margin:6px 0 4px;padding:18px 14px 14px;border-radius:22px;text-align:center;overflow:hidden;
+  background:radial-gradient(120% 130% at 50% -12%,rgba(247,201,72,.26),rgba(247,201,72,0) 62%),
+             linear-gradient(165deg,#132741,#0a1421);
+  border:1px solid rgba(255,255,255,.10);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.season-hero .eyebrow{font-size:10.5px;font-weight:900;letter-spacing:.8px;color:#f0c66b}
+.season-hero .pos{font-size:56px;font-weight:900;line-height:1.05;margin-top:4px;
+  background:linear-gradient(180deg,#fff,#f0c66b 72%,#c9962f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ribbon{display:inline-block;margin-top:10px;font-size:11.5px;font-weight:900;color:#1a1206;
+  background:linear-gradient(180deg,#ffe9a8,#e0a92a);border-radius:999px;padding:5px 14px}
+.ribbon.bad{background:linear-gradient(180deg,#ff9d9d,#d94a4a);color:#2b0b0b}
+.ribbon.good{background:linear-gradient(180deg,#a9f2c8,#35c47c);color:#062015}
+.offer{position:relative;border-radius:16px;padding:12px;margin:10px 0;overflow:hidden;
+  background:linear-gradient(160deg,#16273c,#0e1a2a);border:1px solid rgba(255,255,255,.09)}
+.offer.up{border-color:rgba(57,217,138,.42);box-shadow:0 10px 26px rgba(57,217,138,.12)}
+.offer .top{display:flex;align-items:center;gap:10px}
+.offer .top b{display:block;font-size:14px;color:#fff}
+.offer-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+.offer-meta span{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);border-radius:10px;
+  padding:7px 6px;text-align:center;font-size:13px;font-weight:900;color:#fff}
+.offer-meta span i{display:block;font-style:normal;font-size:9.5px;font-weight:600;color:var(--dim);margin-top:2px}
+.offer .btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -3735,17 +3807,21 @@ G.Screens = (function () {
   // ---------------- create ----------------
   function create() {
     G.UI.setScreen(
-      '<div class="brand" style="padding-top:8px"><h1 style="font-size:clamp(24px,6vw,36px)">اعمل نجمك</h1>' +
-      '<p>اكتب اسمك واختار مركزك</p></div>' +
-      '<div class="card">' +
-      '<label class="fld">اسم اللاعب<input type="text" id="inName" maxlength="16" value="إسلام"></label>' +
+      '<div class="sheet-head"><div class="eyebrow">بداية المسيرة</div>' +
+      '<h1>اعمل نجمك</h1><p>اسمك ومركزك، والباقي عليك في الملعب</p></div>' +
+      '<div class="step"><b>1</b><span>بياناتك</span><i></i></div>' +
+      '<div class="card" style="margin-top:0">' +
+      '<label class="fld" style="margin-top:0">اسم اللاعب<input type="text" id="inName" maxlength="16" value="إسلام"></label>' +
       '<label class="fld">المركز</label>' +
       '<div class="grid3" id="posPick">' +
       '<div class="chip on" data-p="FW">مهاجم</div><div class="chip" data-p="MF">وسط</div><div class="chip" data-p="DF">مدافع</div>' +
       '</div>' +
       '<label class="fld">الرجل القوية</label>' +
       '<div class="grid2" id="footPick"><div class="chip on" data-f="right">يمين</div><div class="chip" data-f="left">شمال</div></div>' +
-      '<label class="fld">طول الماتش</label>' +
+      '</div>' +
+      '<div class="step"><b>2</b><span>إعدادات الماتش</span><i></i></div>' +
+      '<div class="card" style="margin-top:0">' +
+      '<label class="fld" style="margin-top:0">طول الماتش</label>' +
       '<div class="grid3" id="lenPick"><div class="chip" data-m="3">٣ دقايق</div><div class="chip on" data-m="4">٤ دقايق</div><div class="chip" data-m="6">٦ دقايق</div></div>' +
       '<label class="fld">التحكم</label>' +
       '<div class="grid2" id="modePick"><div class="chip on" data-c="team">الفريق كله</div><div class="chip" data-c="player">لاعبي بس</div></div>' +
@@ -3753,8 +3829,8 @@ G.Screens = (function () {
       '<div class="grid3" id="diffPick"><div class="chip" data-d="0">سهل</div><div class="chip on" data-d="1">عادي</div><div class="chip" data-d="2">صعب</div></div>' +
       '<div class="mini" style="margin-top:6px">سهل: الخصم أضعف في التسجيل وحارسه أضعف وفريقه أهدى. صعب: الخصم بيسجل أكتر وحارسه بيوصل أكتر وفريقه أقوى.</div>' +
       '</div>' +
-      '<button class="btn" id="btnGo">يلا نبدأ</button>' +
-      '<button class="btn ghost sm" id="btnBack" style="margin-top:10px">رجوع</button>',
+      '<div class="stickybar"><button class="btn cta" id="btnGo">يلا نبدأ</button>' +
+      '<button class="btn ghost sm" id="btnBack">رجوع</button></div>',
       'create');
     var pos = 'FW', foot = 'right', mins = 4, mode = 'team', diff = 1;
     function pickGroup(sel, attr, cb) {
@@ -4308,27 +4384,46 @@ G.Screens = (function () {
   }
 
   // ---------------- result overlay ----------------
+  function clubByName(nm) {
+    for (var i = 0; i < LEAGUES.length; i++) {
+      var cs = LEAGUES[i].clubs;
+      for (var j = 0; j < cs.length; j++) {
+        if (cs[j][0] === nm) return { name: cs[j][0], short: cs[j][1], colors: { shirt: cs[j][2], shorts: cs[j][3] }, strength: cs[j][4] };
+      }
+    }
+    return null;
+  }
+
   function showResult(r, M) {
+    var C = G.Career.C;
     var rating = r.rating;
     var res = r.gf > r.ga ? 'فوز' : (r.gf < r.ga ? 'خسارة' : 'تعادل');
+    var cls = r.gf > r.ga ? 'win' : (r.gf < r.ga ? 'loss' : 'draw');
+    var oppC = clubByName(r.opp);
     var events = (M && M.events) ? M.events.filter(function (e) { return e.team === M.userTeam; }) : [];
     var evHtml = events.length ? events.map(function (e) {
       var p = null;
       for (var i = 0; i < M.players.length; i++) if (M.players[i].id === e.player) p = M.players[i];
       return '<div class="row"><span class="k">' + (e.type === 'goal' ? '⚽ هدف' : '🅰️ صناعة') + ' - د' + e.minute + '</span><span class="mini">' + (p ? p.name : '') + '</span></div>';
     }).join('') : '<div class="mini">مفيش أحداث مسجلة</div>';
+    var mine = (C && C.club) ? C.club : { name: '', short: 'فريقي', colors: null };
     G.UI.overlay(
-      '<div class="card"><h3 style="text-align:center">' + res + '</h3>' +
-      '<div class="big-score" dir="ltr"><span>' + r.gf + '</span> - <span>' + r.ga + '</span></div>' +
-      '<div class="mini" style="text-align:center">' + (r.home ? 'على أرضك' : 'بره الأرض') + ' ضد ' + r.opp + '</div>' +
-      '<div id="resultRating" style="margin-top:14px">' + rating.toFixed(1) + '</div>' +
-      '<div class="stars" style="text-align:center">' + stars(rating) + '</div>' +
-      '<div class="row"><span class="k">أهدافك</span><span class="v">' + r.goals + '</span></div>' +
-      '<div class="row"><span class="k">صناعتك</span><span class="v">' + r.assists + '</span></div>' +
-      '<div class="row"><span class="k">تسديداتك</span><span class="v">' + r.shots + '</span></div>' +
-      '<div class="row"><span class="k">نقاط تدريب</span><span class="v hl">+' + (rating >= 7.5 ? 2 : 1) + '</span></div>' +
-      '<div class="card" style="margin:10px 0"><h3>أحداثك</h3>' + evHtml + '</div>' +
-      '<button class="btn" id="ovNext">كمّل</button></div>'
+      '<div class="card res-card">' +
+      '<div class="res-hero ' + cls + '">' +
+      '<span class="tag">' + res + '</span>' +
+      '<div class="res-score" dir="ltr"><b>' + r.gf + '</b><span class="sep">-</span><b>' + r.ga + '</b></div>' +
+      '<div class="res-teams"><span>' + crest(mine.name, mine.colors) + '<em>' + (mine.short || mine.name) + '</em></span>' +
+      '<span style="max-width:70px"><em class="mini" style="color:#93a5bb">' + (r.home ? 'على أرضك' : 'بره الأرض') + '</em></span>' +
+      '<span>' + crest(r.opp, oppC ? oppC.colors : null) + '<em>' + r.opp + '</em></span></div>' +
+      '<div class="res-rate"><b id="resultRating">' + rating.toFixed(1) + '</b><span class="stars" dir="ltr">' + stars(rating) + '</span></div>' +
+      '<div class="sgrid">' +
+      '<div><b>' + r.goals + '</b><span>أهدافك</span></div>' +
+      '<div><b>' + r.assists + '</b><span>صناعتك</span></div>' +
+      '<div><b>' + r.shots + '</b><span>تسديداتك</span></div>' +
+      '<div><b class="hl">+' + (rating >= 7.5 ? 2 : 1) + '</b><span>نقاط تدريب</span></div>' +
+      '</div></div>' +
+      '<div class="card" style="margin:10px 12px"><h3>أحداثك</h3>' + evHtml + '</div>' +
+      '<button class="btn cta" id="ovNext">كمّل</button></div>'
     );
     $('#ovNext').onclick = function () { G.UI.closeOverlay(); hub(); };
   }
@@ -4338,28 +4433,40 @@ G.Screens = (function () {
     var C = G.Career.C;
     var bd = G.Career.ballonDorScore();
     var offersHtml = C.offers.length ? C.offers.map(function (o, i) {
-      return '<div class="card" style="margin:8px 0"><div class="row"><span class="v">' + crest(o.club.name, o.club.colors) + ' ' + o.club.name + '</span>' +
-        '<span class="pill ' + (o.leagueIdx > C.leagueIdx ? 'win' : 'draw') + '">' + G.Career.leagueByIdx(o.leagueIdx).name + '</span></div>' +
-        '<div class="row"><span class="k">' + money(o.wage) + '/أسبوع • ' + o.seasons + ' مواسم</span><span class="v">قوة ' + o.club.strength + '</span></div>' +
-        '<button class="btn sm" data-o="' + i + '">اقبل</button></div>';
+      var up = o.leagueIdx > C.leagueIdx;
+      return '<div class="offer' + (up ? ' up' : '') + '">' +
+        '<div class="top">' + crest(o.club.name, o.club.colors, 'lg') +
+        '<div style="min-width:0;flex:1"><b>' + o.club.name + '</b>' +
+        '<span class="mini">' + G.Career.leagueByIdx(o.leagueIdx).name + '</span></div>' +
+        '<span class="pill ' + (up ? 'win' : 'draw') + '">قوة ' + o.club.strength + '</span></div>' +
+        '<div class="offer-meta"><span>' + money(o.wage) + '<i>في الأسبوع</i></span>' +
+        '<span>' + o.seasons + '<i>مواسم</i></span></div>' +
+        '<button class="btn sm" data-o="' + i + '">اقبل العرض</button></div>';
     }).join('') : '<div class="mini">مفيش عروض جديدة</div>';
     var renewalHtml = C.renewal ? '<div class="card" style="border-color:#f7c948"><h3>عقدك خلص</h3>' +
       '<div class="news">' + C.club.name + ' عارض تجديد ' + C.renewal.seasons + ' مواسم بـ' + money(C.renewal.wage) + ' في الأسبوع.</div>' +
       '<button class="btn sm" id="btnRenew2">جدد</button></div>' : '';
+    var ribbon = '';
+    if (hist.trophy) ribbon = '<div class="ribbon">★ ' + hist.trophy + '</div>';
+    else if (hist.moved) ribbon = '<div class="ribbon ' + (hist.moved.indexOf('صعود') === 0 ? 'good' : 'bad') + '">' + hist.moved + '</div>';
+    else if (hist.topScorer) ribbon = '<div class="ribbon">هدّاف الدوري</div>';
     G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(22px,6vw,32px)">نهاية الموسم ' + hist.season + '</h1>' +
-      '<p>' + hist.club + ' • ' + hist.league + '</p></div>' +
-      (hist.moved ? '<div class="card" style="border-color:' + (hist.moved.indexOf('صعود') === 0 ? '#39d98a' : '#e05a5a') + '"><h3>' + hist.moved + '</h3></div>' : '') +
-      '<div class="card"><div class="row"><span class="k">مركزك</span><span class="v hl">' + pos + ' من ' + C.table.length + '</span></div>' +
-      '<div class="row"><span class="k">ماتشات</span><span class="v">' + hist.apps + '</span></div>' +
-      '<div class="row"><span class="k">أهدافك</span><span class="v">' + hist.goals + (hist.topScorer ? ' <span class="mini" style="color:#f7c948">(هدّاف الدوري)</span>' : '') + '</span></div>' +
-      '<div class="row"><span class="k">صناعتك</span><span class="v">' + hist.assists + '</span></div>' +
-      '<div class="row"><span class="k">متوسط التقييم</span><span class="v">' + hist.rating + '</span></div>' +
-      '<div class="row"><span class="k">نقاط الكرة الذهبية</span><span class="v">' + bd + '</span></div>' +
+      '<div class="season-hero"><div class="eyebrow">نهاية الموسم ' + hist.season + '</div>' +
+      '<div class="pos">' + pos + '</div>' +
+      '<div class="mini">من ' + C.table.length + ' في ' + hist.league + '</div>' +
+      '<div class="mini" style="margin-top:3px;color:#cfe0f2">' + hist.club + '</div>' +
+      ribbon +
+      '<div class="sgrid">' +
+      '<div><b>' + hist.apps + '</b><span>ماتشات</span></div>' +
+      '<div><b>' + hist.goals + '</b><span>أهداف</span></div>' +
+      '<div><b>' + hist.assists + '</b><span>صناعة</span></div>' +
+      '<div><b>' + hist.rating + '</b><span>تقييم</span></div>' +
+      '</div></div>' +
+      '<div class="card"><div class="row"><span class="k">نقاط الكرة الذهبية</span><span class="v">' + bd + '</span></div>' +
       (C.ballonDor ? '<div class="row"><span class="k">ترتيب الكرة الذهبية</span><span class="v hl">المركز ' + C.ballonDor.rank + '</span></div>' : '') +
       '</div>' + renewalHtml +
       '<div class="card"><h3>العروض</h3>' + offersHtml + '</div>' +
-      '<button class="btn" id="btnNextSeason">ابدأ الموسم الجديد</button>', 'season');
+      '<button class="btn cta" id="btnNextSeason">ابدأ الموسم الجديد</button>', 'season');
     $$('#screenRoot [data-o]').forEach(function (b) {
       b.onclick = function () {
         G.Career.acceptOffer(parseInt(b.getAttribute('data-o'), 10));
