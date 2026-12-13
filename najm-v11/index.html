@@ -206,6 +206,13 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 /* --- graphics quality picker --- */
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .grid4 .chip{font-size:12px;padding:9px 4px;text-align:center}
+
+/* --- button-side picker preview --- */
+.handchip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;font-size:12px;line-height:1.25}
+.handprev{position:relative;display:block;width:100%;height:30px;border-radius:7px;background:rgba(255,255,255,.06)}
+.handprev i{position:absolute;bottom:5px;display:block}
+.handprev .hp-stick{width:18px;height:18px;border-radius:50%;background:#9fc2e6;box-shadow:inset 0 -2px 4px rgba(0,0,0,.4)}
+.handprev .hp-btns{width:24px;height:15px;border-radius:4px;background:#e05a5a;box-shadow:inset 0 -2px 4px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -2043,8 +2050,9 @@ G.Control = (function () {
   var charge = 0, charging = false, tackleT = 0, switchCd = 0;
 
   function camWorld(jx, jy) {
+    // screen right for a camera looking along f is (-f.z, f.x); the old (+f.z, -f.x) mirrored the stick
     var f = G.Cam.fwd();
-    var rx = f.z, rz = -f.x;
+    var rx = -f.z, rz = f.x;
     return [f.x * jy + rx * jx, f.z * jy + rz * jx];
   }
 
@@ -3937,10 +3945,12 @@ G.Screens = (function () {
       }).join('') + '</div>' +
       '<div class="mini" style="margin-top:6px">جهازك اتقرأ كـ<b class="hl">' + ({ low: 'جهاز ضعيف', mid: 'جهاز متوسط', high: 'جهاز قوي' }[G.Perf.detected()]) + '</b> — ' +
       'الخفيف بيقلل دقة الرسم وتفاصيل اللاعبين، والعالي بيطلع أحسن شكل. التغيير الكامل بيبان من أول ماتش جديد.</div>' +
-      '<h3 style="margin-top:14px">إيدك</h3><div class="grid2" id="handPick">' +
-      '<div class="chip ' + (!s.lefty ? 'on' : '') + '" data-l="0">يمين (الزراير يمين)</div>' +
-      '<div class="chip ' + (s.lefty ? 'on' : '') + '" data-l="1">شمال (الزراير شمال)</div></div>' +
-      '<div class="mini" style="margin-top:6px">العصاية في ناحية والزراير في الناحية التانية، عشان تلعب بإيد واحدة.</div>' +
+      '<h3 style="margin-top:14px">مكان الأزرار</h3><div class="grid2" id="handPick">' +
+      '<div class="chip handchip ' + (!s.lefty ? 'on' : '') + '" data-l="0">' +
+      '<span class="handprev"><i class="hp-stick" style="left:6px"></i><i class="hp-btns" style="right:6px"></i></span>الأزرار على اليمين</div>' +
+      '<div class="chip handchip ' + (s.lefty ? 'on' : '') + '" data-l="1">' +
+      '<span class="handprev"><i class="hp-btns" style="left:6px"></i><i class="hp-stick" style="right:6px"></i></span>الأزرار على الشمال</div></div>' +
+      '<div class="mini" style="margin-top:6px">الشكل الصغير ده هو مكان العصاية (الدائرة) والزراير (المستطيل) على الشاشة. العصاية دايمًا في الناحية التانية للأزرار.</div>' +
       '<h3 style="margin-top:14px">الصوت</h3><div class="grid2" id="sndPick">' +
       '<div class="chip ' + (s.sound ? 'on' : '') + '" data-s="1">شغال</div>' +
       '<div class="chip ' + (!s.sound ? 'on' : '') + '" data-s="0">مقفول</div></div></div>' +
