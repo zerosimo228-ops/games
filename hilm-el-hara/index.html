@@ -1468,6 +1468,7 @@ function inWalk(x,z){
   if(x>=33.2&&x<=45&&Math.abs(z)<=6.2)return true;         /* souk square */
   if(Math.abs(x)<=4.35&&z<=-39.5&&z>=-46.8)return true;    /* the gate down to the pitch */
   if(Math.abs(x)<=9.9&&z<=-45.6&&z>=-63.8)return true;     /* the pitch, a little past both goal lines */
+  if(Math.abs(x)<=10.4&&z>=111.0&&z<=129.0)return true;     /* the school yard, a place of its own */
   return false;
 }
 window.__inWalk=inWalk;
@@ -1921,6 +1922,151 @@ function updateWalkers(dt){
 }
 window.__frames.push(updateWalkers);
 window.__WALKERS=WALKERS;
+/* ============ فسحة المدرسة: a place of its own, built from scratch ============
+   The yard behind the school: a walled concrete pitch, the school looking down on
+   one side, the backs of the shops on the other two, and the rooftops of the
+   neighbourhood standing around it. Nothing here is reused from the street. */
+(function(){
+  var CX=0,CZ=120,HX=9.5,HZ=7.5;
+
+  /* --- ground: a wide apron so the horizon is not an empty edge --- */
+  var apron=new THREE.Mesh(new THREE.PlaneGeometry(130,130),
+    new THREE.MeshStandardMaterial({color:0xa79a86,roughness:0.99}));
+  apron.rotation.x=-Math.PI/2;apron.position.set(CX,-0.03,CZ);apron.receiveShadow=true;scene.add(apron);
+
+  var floor=new THREE.Mesh(new THREE.PlaneGeometry(HX*2+3,HZ*2+3),
+    new THREE.MeshStandardMaterial({map:tex(walkTex(),3,3),roughness:0.97}));
+  floor.rotation.x=-Math.PI/2;floor.position.set(CX,0.015,CZ);floor.receiveShadow=true;scene.add(floor);
+
+  /* --- the school: three floors of windows looking down on the yard --- */
+  var schH=10.6,schW=24;
+  var schSt={base:'#b7a78c',band:'58,64,72',shutter:'#3c6274',door:'#5c4632',shop:false};
+  var schFace=makeFacade(schW,schH,schSt);
+  var body=new THREE.Mesh(new THREE.BoxGeometry(schW,schH,9),
+    new THREE.MeshStandardMaterial({map:tex(plasterTex('#b7a78c'),3,2),roughness:0.96}));
+  body.position.set(CX,schH/2,CZ-HZ-4.5);body.castShadow=true;body.receiveShadow=true;scene.add(body);
+  var fplane=new THREE.Mesh(new THREE.PlaneGeometry(schW,schH),schFace);
+  fplane.position.set(CX,schH/2,CZ-HZ+0.03);fplane.receiveShadow=true;scene.add(fplane);
+  /* stone sills under the painted windows */
+  (makeFacade.lastWins||[]).forEach(function(w){
+    box('plinth',w.wm+0.12,0.055,0.09,CX+(w.u-0.5)*schW,w.v*schH-w.hm/2-0.035,CZ-HZ+0.06);
+  });
+  /* the school door, a step and a lamp */
+  box('wood',2.2,2.6,0.16,CX-4.2,1.3,CZ-HZ+0.1);
+  box('plinth',3.0,0.16,1.1,CX-4.2,0.08,CZ-HZ+0.6);
+  box('iron',0.1,0.1,0.4,CX-4.2,3.0,CZ-HZ+0.3);
+  /* water tanks and a dish on the school roof */
+  cyl('metal',1.05,1.05,1.7,12,CX-7,schH+0.85,CZ-HZ-5);
+  cyl('metal',1.1,1.1,0.1,12,CX-7,schH+1.75,CZ-HZ-5);
+  cyl('metal',0.9,0.9,1.4,12,CX+6.5,schH+0.7,CZ-HZ-6);
+  cyl('white',1.25,1.25,0.12,14,CX+2.4,schH+1.1,CZ-HZ-4.2,0.9,0.4,0);
+  box('iron',0.08,1.1,0.08,CX+2.4,schH+0.55,CZ-HZ-4.2);
+
+  /* --- the backs of the shops, east and west --- */
+  [-1,1].forEach(function(s){
+    var bw=5.5,bh=(s<0?8.2:9.4);
+    var bst={base:(s<0?'#a8926f':'#c0ae92'),band:'64,60,58',shutter:'#4b5c66',door:'#4a3a2a',shop:false};
+    var bf=makeFacade(HZ*2+4,bh,bst);
+    var b=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,HZ*2+4),
+      new THREE.MeshStandardMaterial({map:tex(plasterTex(s<0?'#a8926f':'#c0ae92'),2,2),roughness:0.96}));
+    b.position.set(CX+s*(HX+bw/2),bh/2,CZ);b.castShadow=true;b.receiveShadow=true;scene.add(b);
+    var p=new THREE.Mesh(new THREE.PlaneGeometry(HZ*2+4,bh),bf);
+    p.position.set(CX+s*(HX-0.03),bh/2,CZ);p.rotation.y=(s<0?Math.PI/2:-Math.PI/2);p.receiveShadow=true;scene.add(p);
+    (makeFacade.lastWins||[]).forEach(function(w){
+      box('plinth',0.09,0.055,w.wm+0.12,CX+s*(HX-0.06),w.v*bh-w.hm/2-0.035,CZ+(w.u-0.5)*(HZ*2+4));
+    });
+    /* a shop awning and a crate stack on the yard side */
+    box(s<0?'fabric2':'fabric4',0.06,0.1,3.0,CX+s*(HX-0.5),2.6,CZ+s*2.4);
+    box('sack',0.9,0.5,0.9,CX+s*(HX-0.9),0.25,CZ-s*3.2);
+    box('sack',0.8,0.45,0.8,CX+s*(HX-1.0),0.72,CZ-s*3.3);
+    box('iron',0.08,1.4,0.08,CX+s*(HX-0.35),0.7,CZ-s*4.4);
+    cyl('rust',0.34,0.34,0.9,10,CX+s*(HX-1.2),0.45,CZ+s*5.2);
+  });
+
+  /* --- the wall and the yard gate on the street side --- */
+  var wallZ=CZ+HZ+0.35;
+  box('stone',HX*2+3,2.7,0.5,CX,1.35,wallZ);
+  box('plinth',HX*2+3.2,0.18,0.62,CX,2.76,wallZ);
+  box('iron',2.4,2.1,0.12,CX-3.6,1.05,wallZ-0.02);
+  box('iron',2.4,2.1,0.12,CX+3.6,1.05,wallZ-0.02);
+  box('iron',0.16,2.5,0.16,CX-3.6,1.25,wallZ-0.1);
+  box('iron',0.16,2.5,0.16,CX+3.6,1.25,wallZ-0.1);
+  /* a lamp on the wall, and the school bell on a bracket */
+  box('iron',0.1,0.1,0.5,CX-7.4,3.4,wallZ+0.3);
+  sph('white',0.22,CX-7.4,3.3,wallZ+0.55);
+  cyl('metal',0.34,0.34,0.3,10,CX+7.2,3.5,CZ+HZ+0.4,1.4,0,0);
+
+  /* --- laundry across the yard, and a tree in the corner --- */
+  [[-6.2,1.4],[6.4,-2.2]].forEach(function(pp,i){
+    var lx=CX+pp[0],lz=CZ+pp[1];
+    box('iron',0.07,4.2,0.07,lx,2.1,lz-3.0);
+    box('iron',0.07,4.2,0.07,lx,2.1,lz+3.0);
+    box('iron',0.05,0.05,6.0,lx,4.15,lz,0,0,0);
+    [0,1,2].forEach(function(k){
+      var fk=['fabric1','fabric2','fabric3','fabric5'][(k+i)%4];
+      box(fk,0.05,0.9,1.0,lx,3.6,lz-1.8+k*1.8);
+    });
+  });
+  cyl('wood',0.22,0.3,3.4,8,CX+HX-1.6,1.7,CZ-HZ+1.4);
+  sph('leaf',1.5,CX+HX-1.6,3.9,CZ-HZ+1.4);
+  sph('leaf',1.05,CX+HX-2.6,3.3,CZ-HZ+2.3);
+  sph('leaf',1.0,CX+HX-0.7,3.2,CZ-HZ+0.6);
+  /* a bench and a handcart by the wall */
+  box('wood',1.9,0.1,0.45,CX-6.8,0.5,CZ-HZ+0.7);
+  box('iron',0.08,0.5,0.4,CX-7.6,0.25,CZ-HZ+0.7);
+  box('iron',0.08,0.5,0.4,CX-6.0,0.25,CZ-HZ+0.7);
+  box('wood',1.9,0.18,1.3,CX+6.4,0.62,CZ-HZ+0.9);
+  cyl('rubber',0.4,0.4,0.12,12,CX+5.6,0.4,CZ-HZ+0.9,0,0,Math.PI/2);
+  cyl('rubber',0.4,0.4,0.12,12,CX+7.2,0.4,CZ-HZ+0.9,0,0,Math.PI/2);
+
+  /* --- chalk on the concrete: touchlines, goal lines, centre circle, spots --- */
+  var L=0.07;
+  box('white',18.0,L,0.09,CX,0.035,CZ+7.5);
+  box('white',18.0,L,0.09,CX,0.035,CZ-7.5);
+  box('white',0.09,L,15.0,CX-9.0,0.035,CZ);
+  box('white',0.09,L,15.0,CX+9.0,0.035,CZ);
+  box('white',0.09,L,15.0,CX,0.035,CZ);
+  for(var a=0;a<24;a++){
+    var ang=a/24*Math.PI*2;
+    box('white',0.5,L,0.09,CX+Math.cos(ang)*2.4,0.035,CZ+Math.sin(ang)*2.4,ang,0,0);
+  }
+  sph('white',0.11,CX,0.04,CZ);
+
+  /* --- the neighbourhood standing around it: rooftops, tanks, a minaret --- */
+  var pal=['#b9a68a','#c6b598','#a8977e','#cdbfa2','#b0a184','#9c8f7a'];
+  for(var i=0;i<22;i++){
+    var ang2=i/22*Math.PI*2+0.15;
+    var rad=24+((i*7)%14);
+    var bw2=6+((i*5)%7),bh2=7+((i*11)%9),bd2=6+((i*3)%8);
+    var bx=CX+Math.cos(ang2)*rad,bz=CZ+Math.sin(ang2)*rad*1.05;
+    box('plinth',bw2,bh2,bd2,bx,bh2/2,bz,ang2);
+    box('concrete',bw2+0.3,0.4,bd2+0.3,bx,bh2+0.2,bz,ang2);
+    if(i%3===0)cyl('metal',0.8,0.8,1.2,10,bx+1.2,bh2+1.0,bz);
+    if(i%4===0)box('iron',0.08,1.6,0.08,bx-1.5,bh2+0.8,bz+1.0);
+  }
+  /* two minarets over the rooftops */
+  [[-26,26],[30,-24]].forEach(function(mp){
+    var mx=CX+mp[0],mz=CZ+mp[1];
+    cyl('stone',0.95,1.15,17,10,mx,8.5,mz);
+    cyl('stone',0.8,0.9,3,10,mx,18.5,mz);
+    pushGeo('stone',new THREE.ConeGeometry(1.0,3.4,10),mat4(mx,21.7,mz));
+    pushGeo('iron',new THREE.BoxGeometry(1.4,0.14,1.4),mat4(mx,14.2,mz));
+  });
+
+  /* a floodlight on a pole at the corner: the yard sits in the shade of the school
+     for most of the afternoon, so it needs its own light to read at all */
+  cyl('iron',0.11,0.14,7.2,8,CX+HX-0.8,3.6,CZ+HZ-0.8);
+  box('iron',0.5,0.2,0.5,CX+HX-0.8,7.25,CZ+HZ-0.8);
+  box('white',0.42,0.1,0.42,CX+HX-0.8,7.14,CZ+HZ-0.8);
+  var yardLight=new THREE.PointLight(0xffd9a4,0.9,38,2);
+  yardLight.position.set(CX+HX-0.8,7.1,CZ+HZ-0.8);
+  scene.add(yardLight);
+  var yardFill=new THREE.PointLight(0xcfe0ff,0.35,30,2);
+  yardFill.position.set(CX-2,5.2,CZ-4);
+  scene.add(yardFill);
+
+  flushBatches();
+})();
 /* ---------- input ---------- */
 var input={sx:0,sy:0,run:false};
 var stickEl=$('#stick'),knobEl=$('#knob'),runEl=$('#run'),lookEl=$('#look');
@@ -2135,8 +2281,9 @@ function step(dt){
     player.position.y+1.34+camDist*sp,
     player.position.z+Math.cos(camYaw)*camDist*cp
   );
-  desired.x=clamp(desired.x,-40,40);
-  desired.z=clamp(desired.z,-63.2,40);
+  var cb=window.__camBounds||{x0:-40,x1:40,z0:-63.2,z1:40};
+  desired.x=clamp(desired.x,cb.x0,cb.x1);
+  desired.z=clamp(desired.z,cb.z0,cb.z1);
   /* keep the camera inside the walkable street: if the spot lands behind a wall or the pitch fence, pull it in */
   if(typeof inWalk==='function'&&!inWalk(desired.x,desired.z)){
     for(var ct=0.85;ct>0.15;ct-=0.12){
@@ -3098,9 +3245,10 @@ var BAR=1.95,HALF_LEN=45;
 /* three street pitches in the same neighbourhood. goalNear is the goal you defend,
    goalFar the one you attack; cx/cz is the middle of the patch of street. */
 var VENS=[
- {id:0,n:'ملعب الحارة',cx:0,cz:-54.8,hx:10.5,hz:8.4,gh:-46.6,gf:-63.0,own:true},
+ {id:0,n:'ملعب الحارة',cx:0,cz:-54.8,hx:10.5,hz:8.4,gh:-46.6,gf:-63.0,half:1.9,own:true},
  {id:1,n:'شارع المدرسة',cx:0,cz:-20,hx:4.0,hz:6.5,gh:-13.5,gf:-26.5,own:false},
- {id:2,n:'شارع السوق',cx:0,cz:18,hx:4.0,hz:6.5,gh:24.5,gf:11.5,own:false}
+ {id:2,n:'شارع السوق',cx:0,cz:18,hx:4.0,hz:6.5,gh:24.5,gf:11.5,own:false},
+ {id:3,n:'فسحة المدرسة',cx:0,cz:120,hx:9.0,hz:7.5,gh:127.5,gf:112.5,half:1.8,own:false}
 ];
 var VEN=VENS[0];
 var GO=VEN.gf,GH=VEN.gh,HALF=1.8;
@@ -3272,7 +3420,7 @@ function buildGoals(){
 }
 function setVenue(i){
   VEN=VENS[i]||VENS[0];
-  GO=VEN.gf;GH=VEN.gh;
+  GO=VEN.gf;GH=VEN.gh;HALF=VEN.half||1.8;
   PTCH={cx:VEN.cx,cz:VEN.cz,halfX:VEN.hx,halfZ:VEN.hz,goalNear:VEN.gh,goalFar:VEN.gf};
   buildGoals();
   if(vGoals){
@@ -3285,6 +3433,7 @@ function setVenue(i){
   keep.forEach(function(k){k.z=(k.dir===0?GO+0.85:GH-0.85);k.x=VEN.cx;k.root.position.set(VEN.cx,0,k.z);});
   opps.forEach(function(o){o.x=VEN.cx;o.z=GH-14;o.root.position.set(VEN.cx,0,o.z);});
   window.__VENUE=VEN;
+  window.__camBounds={x0:VEN.cx-26,x1:VEN.cx+26,z0:VEN.cz-26,z1:VEN.cz+26};
   return VEN;
 }
 window.__venues=VENS;
