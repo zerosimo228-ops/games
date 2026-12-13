@@ -546,35 +546,35 @@ var LEAGUES = [
   {
     id: 'eg2', name: 'دوري القسم الثاني', sub: 'المحترفين', country: 'مصر', tier: 2,
     clubs: [
-      ['نادي المحلة', 'المحلة', 0xf1c40f, 0x1b1b1b, 64],
-      ['نادي أسوان', 'أسوان', 0x1a6bb5, 0xffffff, 63],
-      ['نادي السكة', 'السكة', 0xc0392b, 0xffffff, 61],
-      ['نادي دمنهور', 'دمنهور', 0x27ae60, 0xffffff, 62],
-      ['نادي بتروجت', 'بتروجت', 0xe67e22, 0x1b1b1b, 66],
-      ['نادي غزل شبين', 'شبين', 0x8e44ad, 0xffffff, 60],
-      ['نادي المنيا', 'المنيا', 0x2980b9, 0xffffff, 63],
-      ['نادي بورفؤاد', 'بورفؤاد', 0x16a085, 0xffffff, 65],
-      ['نادي الحوامدية', 'الحوامدية', 0x7f8c8d, 0xffffff, 59],
-      ['نادي الشمس', 'الشمس', 0xd35400, 0xffffff, 64],
-      ['نادي بني سويف', 'بني سويف', 0x2c3e50, 0xf2c53d, 61],
-      ['نادي أسيوط', 'أسيوط', 0x1f8a4c, 0xffffff, 62]
+      ['حرس الحدود', 'حرس الحدود', 0x2f6fd0, 0xffffff, 64],
+      ['وادي دجلة', 'دجلة', 0xd0021b, 0xffffff, 63],
+      ['النجوم', 'النجوم', 0x1b1b1b, 0xf2c53d, 61],
+      ['بتروجت', 'بتروجت', 0xe67e22, 0x1b1b1b, 66],
+      ['الأوليمبي', 'الأوليمبي', 0xf2c53d, 0x1b1b1b, 62],
+      ['الداخلية', 'الداخلية', 0x1f8a52, 0xffffff, 60],
+      ['منتخب السويس', 'السويس', 0x16a085, 0xffffff, 63],
+      ['بروكسي', 'بروكسي', 0x7d3c98, 0xffffff, 65],
+      ['لافيينا', 'لافيينا', 0x2980b9, 0xffffff, 59],
+      ['سبورتنج', 'سبورتنج', 0xc0392b, 0xffffff, 64],
+      ['المنصورة', 'المنصورة', 0x2c3e50, 0xf2c53d, 61],
+      ['أسوان', 'أسوان', 0x1a6bb5, 0xffffff, 62]
     ]
   },
   {
     id: 'eg1', name: 'الدوري المصري الممتاز', sub: 'دوري الأضواء', country: 'مصر', tier: 3,
     clubs: [
       ['الأهلي', 'الأهلي', 0xd0021b, 0xffffff, 76],
-      ['الزمالك', 'الزمالك', 0xffffff, 0xd0021b, 75],
+      ['الزمالك', 'الزمالك', 0xf4f4f4, 0xf4f4f4, 75],
       ['بيراميدز', 'بيراميدز', 0x1b4f9c, 0xffffff, 74],
       ['الإسماعيلي', 'الإسماعيلي', 0xf5c518, 0x1b1b1b, 71],
       ['المصري', 'المصري', 0x1e8449, 0xffffff, 72],
-      ['سيراميكا', 'سيراميكا', 0x7d3c98, 0xffffff, 70],
+      ['سيراميكا كليوباترا', 'سيراميكا', 0x1b4f9c, 0xffffff, 70],
       ['المقاولون العرب', 'المقاولون', 0xf2c53d, 0x1b1b1b, 69],
       ['طلائع الجيش', 'الطلائع', 0x2e4053, 0xffffff, 68],
       ['الاتحاد السكندري', 'الاتحاد', 0x27ae60, 0xffffff, 70],
       ['البنك الأهلي', 'البنك', 0x154360, 0xf2c53d, 69],
-      ['زد', 'زد', 0xe74c3c, 0xffffff, 68],
-      ['فاركو', 'فاركو', 0x16a085, 0x1b1b1b, 67]
+      ['سموحة', 'سموحة', 0x2f6fd0, 0xffffff, 68],
+      ['إنبي', 'إنبي', 0x1f4fa0, 0xffffff, 67]
     ]
   },
   {
@@ -1114,19 +1114,26 @@ G.Scene = (function () {
     renderer.setPixelRatio(G.Perf.pixelRatio());
     renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    if (THREE.ACESFilmicToneMapping !== undefined) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+    }
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0a1622);
     scene.fog = new THREE.Fog(0x0a1622, 120, 260);
     camera = new THREE.PerspectiveCamera(58, (canvas.clientWidth || 1) / (canvas.clientHeight || 1), 0.1, 500);
 
-    var hemi = new THREE.HemisphereLight(0xdfefff, 0x2c4a2c, 1.15);
+    var hemi = new THREE.HemisphereLight(0xdff0ff, 0x2f5a2f, 1.05);
     scene.add(hemi);
-    var dir = new THREE.DirectionalLight(0xffffff, 1.35);
-    dir.position.set(40, 70, 30);
+    var dir = new THREE.DirectionalLight(0xfff2dd, 1.55);
+    dir.position.set(46, 78, 26);
     scene.add(dir);
-    var fill = new THREE.DirectionalLight(0xbfd8ff, 0.35);
-    fill.position.set(-50, 40, -30);
+    var fill = new THREE.DirectionalLight(0xb9d4ff, 0.42);
+    fill.position.set(-54, 38, -34);
     scene.add(fill);
+    var bounce = new THREE.DirectionalLight(0x9fd28a, 0.22);
+    bounce.position.set(0, -30, 12);
+    scene.add(bounce);
 
     // sky dome
     var skyCanvas = document.createElement('canvas'); skyCanvas.width = 8; skyCanvas.height = 256;
@@ -2330,6 +2337,11 @@ G.Loop = (function () {
         p.mesh.rotation.z = 0;
         p.mesh.position.y = 0;
         var sw = Math.sin(p.anim) * Math.min(0.85, sp * 0.16);
+        // lean into the run and a small bob, so it stops looking like a sliding mannequin
+        var lean = Math.min(0.22, sp * 0.035);
+        p.mesh.position.y = Math.abs(Math.sin(p.anim)) * Math.min(0.045, sp * 0.008);
+        if (u.torso) u.torso.rotation.x = -lean;
+        if (u.head) u.head.rotation.x = lean * 0.6;
         if (u.legL) { u.legL.rotation.x = sw; u.legR.rotation.x = -sw; }
         if (u.armL) { u.armL.rotation.x = -sw * 0.7; u.armR.rotation.x = sw * 0.7; }
         if (u.kneeL) {
@@ -2705,6 +2717,8 @@ G.Career = (function () {
       for (var k = 0; k < n; k++) {
         // Egyptian leagues are peopled with real Egyptian players; world stars live in the Ballon d'Or race
         var pool = REAL_PLAYERS.filter(function (x) { return x.eg; });
+        var home = pool.filter(function (x) { return x.c === c[0]; });
+        if (home.length) pool = home;
         var rp = pool[(i * 3 + k * 7 + league.clubs.length) % pool.length];
         list.push({ name: rp.n, club: c[0], goals: 0, me: false, real: true });
       }
@@ -3575,7 +3589,7 @@ G.Career = (function () {
     ballonDorScore: ballonDorScore, togglePause: togglePause, endSeason: endSeason,
     clubOf: clubOf, leagueByIdx: leagueByIdx, emptyUserStats: emptyUserStats,
     formAvg: formAvg, seasonAvg: seasonAvg, simulateMatch: simulateMatch,
-    canRetire: canRetire, retire: retire, oppStar: oppStar,
+    canRetire: canRetire, retire: retire, oppStar: oppStar, startSeason: startSeason,
     morale: morale, moraleWord: moraleWord, pendingEvent: pendingEvent,
     setLook: function (l) { if (!C) return; C.look = { skin: l.skin, hair: l.hair }; save(); },
     setKit: function (k) { if (!C) return; C.club.colors = { shirt: k.shirt, shorts: k.shorts }; save(); },
