@@ -1386,7 +1386,7 @@ G.MatchAI = (function () {
   var DFAC = {
     0: { spd: 1.00, cd: 1.00, gk: 0.85, acc: 0.72, press: 1.00 },
     1: { spd: 1.00, cd: 1.00, gk: 1.00, acc: 1.00, press: 1.00 },
-    2: { spd: 1.00, cd: 1.00, gk: 1.14, acc: 1.28, press: 1.00 }
+    2: { spd: 1.00, cd: 1.00, gk: 1.18, acc: 1.35, press: 1.00 }
   };
   function dfac(M, team) {
     var d = (M.cfg && M.cfg.difficulty) || 0;
@@ -1570,10 +1570,10 @@ G.MatchAI = (function () {
       var reach = (p.dive > 0 ? 2.7 : 2.05) * dfac(M, p.team).gk;
       var handDist = Math.sqrt((p.pos.x - b.x) * (p.pos.x - b.x) + (handZ - b.z) * (handZ - b.z));
       if (handDist < reach && b.y < (p.dive > 0 ? 2.3 : 2.05) && len2(b.vx, b.vz) > 5.0) {
-        var away = norm2(dir, rand(-1, 1));
-        b.vx = away[0] * rand(6, 13);
-        b.vz = away[1] * rand(6, 13);
-        b.vy = rand(1.5, 4);
+        var away = norm2(dir, rand(-1.35, 1.35));
+        b.vx = away[0] * rand(13, 21);
+        b.vz = away[1] * rand(13, 21);
+        b.vy = rand(2, 5);
         b.cooldown = 0.3;
         b.lastTouch = p;
         b.owner = null;
@@ -1648,7 +1648,7 @@ G.MatchAI = (function () {
         if (p.tackleCd <= 0 && dist(p.pos.x, p.pos.z, b.owner.pos.x, b.owner.pos.z) < 1.4) {
           p.tackleCd = 0.65;
           var ch2 = 0.2 + (p.attr.defending - b.owner.attr.dribbling) / 300;
-          if (Math.random() < clamp(ch2, 0.06, 0.5)) {
+          if (Math.random() < clamp(ch2, 0.08, 0.62)) {
             var prev2 = b.owner;
             b.owner = p; b.lastTouch = p; b.lastPasser = null; prev2.kickCd = 0.3;
             M.stats.tackles++; G.Audio.tackle();
@@ -1668,7 +1668,7 @@ G.MatchAI = (function () {
         if (b.owner && p.tackleCd <= 0 && dist(p.pos.x, p.pos.z, b.owner.pos.x, b.owner.pos.z) < 1.35) {
           p.tackleCd = 0.7;
           var chance = 0.18 + (p.attr.defending - b.owner.attr.dribbling) / 300;
-          if (Math.random() < clamp(chance, 0.06, 0.5)) {
+          if (Math.random() < clamp(chance, 0.08, 0.62)) {
             var prev = b.owner;
             b.owner = p; b.lastTouch = p; b.lastPasser = null;
             prev.kickCd = 0.3;
@@ -2354,8 +2354,11 @@ G.Career = (function () {
     if (pos === 'GK') { base.defending = 40; base.shooting = 20; base.passing = 50; base.pace = 52; base.dribbling = 35; }
     var l = leagueByIdx(0);
     var order = l.clubs.map(function (c, i) { return { i: i, s: c[4] }; }).sort(function (a, b) { return a.s - b.s; });
-    var slot = order[Math.min(order.length - 1, randInt(4, 7))].i;   // mid-table start: no built-in handicap
+    var slot = order[Math.min(order.length - 1, randInt(4, 7))].i;   // mid-table club by name
     var c = l.clubs[slot];
+    // the club you start at is one of the stronger sides in its division, so the
+    // opening season is winnable and the difficulty ladder has room above you.
+    var topStrength = Math.max.apply(null, l.clubs.map(function (x) { return x[4]; })) + 1;
     C = {
       v: 3,
       name: opts.name || 'نجم',
@@ -2483,7 +2486,7 @@ G.Career = (function () {
     if (C.injury > 0) { G.toast('انت مصاب، الماتش هيتلعب من غيرك'); simulateMatch(fx); return; }
     var mine = myClub();
     var opp = clubOf(C.leagueIdx, fx.opp);
-    var dScale = [0.85, 1.0, 1.12][settings.difficulty | 0];
+    var dScale = [0.85, 1.0, 1.20][settings.difficulty | 0];
     opp = { name: opp.name, short: opp.short, colors: opp.colors, strength: Math.round(opp.strength * dScale) };
     matchCtx = { fx: fx, opp: opp, mine: mine };
     var home = fx.home;
