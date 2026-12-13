@@ -1360,7 +1360,7 @@ G.Match = (function () {
       }
       b.owner = best;
       b.lastTouch = best;
-      if (best.team === M.userTeam && M.cfg.mode === 'team') M.ctrl = best;
+      if (best.team === M.userTeam && M.cfg.mode === 'team' && !best.isGK) M.ctrl = best;   // never hand control to the keeper
     }
   }
 
@@ -1380,6 +1380,19 @@ G.Match = (function () {
 G.MatchAI = (function () {
 
   function speedOf(p) { return 5.3 + (p.attr.pace / 100) * 3.1; }
+
+  // difficulty only touches the OPPOSITION. our own teammates and keeper
+  // always play at the base level, whatever the setting.
+  var DFAC = {
+    0: { spd: 1.00, cd: 1.00, gk: 0.85, acc: 0.72, press: 1.00 },
+    1: { spd: 1.00, cd: 1.00, gk: 1.00, acc: 1.00, press: 1.00 },
+    2: { spd: 1.00, cd: 1.00, gk: 1.14, acc: 1.28, press: 1.00 }
+  };
+  function dfac(M, team) {
+    var d = (M.cfg && M.cfg.difficulty) || 0;
+    if (team === M.userTeam) return DFAC[1];
+    return DFAC[d] || DFAC[1];
+  }
 
   function steer(p, tx, tz, mul, dt, M) {
     var dx = tx - p.pos.x, dz = tz - p.pos.z;
@@ -1439,6 +1452,7 @@ G.MatchAI = (function () {
   }
 
   function shootAt(p, M, power, accuracy) {
+    if (p && p.team != null && M.cfg) accuracy = (accuracy || 0.5) * dfac(M, p.team).acc;
     var dir = G.Match.dirOf(p.team);
     var gx = dir * PITCH.L / 2;
     var d = dist(p.pos.x, p.pos.z, gx, 0);
@@ -1499,11 +1513,11 @@ G.MatchAI = (function () {
     p.holdT = 0;
     if (b.owner && b.owner.team !== p.team) {
       var dToGoal = dist(b.x, b.z, dir * PITCH.L / 2, 0);
-      if (dToGoal < 6.5) {
+      if (dToGoal < 7.5) {
         // rush the shooter: a keeper diving at the feet wins it almost every time
         steer(p, b.x, b.z, 1.15, dt, M);
         p.dive = 0;
-        if (dist(p.pos.x, p.pos.z, b.x, b.z) < 2.2 && Math.random() < 0.85) {
+        if (dist(p.pos.x, p.pos.z, b.x, b.z) < 2.3 && Math.random() < 0.9) {
           b.owner = p; b.lastTouch = p; b.lastPasser = null;
           M.stats.saves[p.team]++;
           G.Audio.save();
@@ -1553,9 +1567,9 @@ G.MatchAI = (function () {
     // parry
     if (!b.owner && b.cooldown <= 0) {
       var handZ = p.pos.z + (p.dive > 0 ? (p.diveDir || 0) * 0.85 : 0);
-      var reach = p.dive > 0 ? 2.1 : 1.6;
+      var reach = (p.dive > 0 ? 2.7 : 2.05) * dfac(M, p.team).gk;
       var handDist = Math.sqrt((p.pos.x - b.x) * (p.pos.x - b.x) + (handZ - b.z) * (handZ - b.z));
-      if (handDist < reach && b.y < (p.dive > 0 ? 2.2 : 1.95) && len2(b.vx, b.vz) > 6) {
+      if (handDist < reach && b.y < (p.dive > 0 ? 2.3 : 2.05) && len2(b.vx, b.vz) > 5.0) {
         var away = norm2(dir, rand(-1, 1));
         b.vx = away[0] * rand(6, 13);
         b.vz = away[1] * rand(6, 13);
@@ -1582,11 +1596,12 @@ G.MatchAI = (function () {
       var gx = dir * PITCH.L / 2;
       var dGoal = dist(p.pos.x, p.pos.z, gx, 0);
       var opp = nearestOpp(p, M);
+      var F = dfac(M, p.team);
       p.aiCd = (p.aiCd || 0) - dt;
       if (p.aiCd <= 0) {
-        p.aiCd = rand(0.28, 0.55);
+        p.aiCd = rand(0.28, 0.55) * F.cd;
         var ownHalf = (p.pos.x * dir) < 0;
-        if (dGoal < 17 && Math.abs(p.pos.z) < 17 && Math.random() < (ownHalf ? 0.02 : 0.06)) {
+        if (dGoal < 15 && Math.abs(p.pos.z) < 15 && Math.random() < (ownHalf ? 0.010 : 0.036) * F.acc) {
           shootAt(p, M, clamp(18 + (26 - dGoal) * 0.5, 17, 30), p.attr.shooting / 100);
           return;
         }
@@ -1602,7 +1617,7 @@ G.MatchAI = (function () {
         tz = clamp(tz + (opp.p.pos.z > p.pos.z ? -1 : 1) * 6, -PITCH.W / 2 + 2.5, PITCH.W / 2 - 2.5);
         tx = clamp(tx, -PITCH.L / 2 + 2, PITCH.L / 2 - 2);
       }
-      steer(p, tx, tz, 0.98, dt, M);
+      steer(p, tx, tz, 0.98 * F.spd, dt, M);
       return;
     }
 
@@ -1612,7 +1627,7 @@ G.MatchAI = (function () {
         // run into the box: attack the space between the posts
         var rx = dir * (PITCH.L / 2 - rand(6, 16));
         var rz = clamp(p.homeZ * 0.55 + rand(-4, 4), -13, 13);
-        steer(p, rx, rz, 0.95, dt, M);
+        steer(p, rx, rz, 0.95 * dfac(M, p.team).spd, dt, M);
         return;
       }
       var tx2 = p.homeX + dir * 7 + (b.x - p.homeX) * 0.2;
@@ -1625,10 +1640,10 @@ G.MatchAI = (function () {
       // pressing assignment
       var mine = M._presser && M._presser[p.team];
       var second = M._chasers && M._chasers[p.team] && M._chasers[p.team][1];
-      var inOurThird = dist(b.x, b.z, -dir * PITCH.L / 2, 0) < 34;
+      var inOurThird = dist(b.x, b.z, -dir * PITCH.L / 2, 0) < 42;
       var rank = (M._chasers[p.team] || []).indexOf(p);
       if (inOurThird && rank >= 0 && rank < 3) {
-        steer(p, b.x + (b.vx || 0) * 0.18, b.z + (b.vz || 0) * 0.18, 1.0, dt, M);
+        steer(p, b.x + (b.vx || 0) * 0.18, b.z + (b.vz || 0) * 0.18, 1.04 * dfac(M, p.team).press, dt, M);
         p.tackleCd = (p.tackleCd || 0) - dt;
         if (p.tackleCd <= 0 && dist(p.pos.x, p.pos.z, b.owner.pos.x, b.owner.pos.z) < 1.4) {
           p.tackleCd = 0.65;
@@ -1671,9 +1686,9 @@ G.MatchAI = (function () {
         });
         var tx3 = p.homeX - dir * 2 + (b.x - p.homeX) * 0.28;
         var tz3 = p.homeZ + (b.z - p.homeZ) * 0.22;
-        var danger = dist(b.x, b.z, -dir * PITCH.L / 2, 0) < 45;
+        var danger = dist(b.x, b.z, -dir * PITCH.L / 2, 0) < 55;
         if (mark) {
-          var w = danger ? 0.78 : 0.5;
+          var w = danger ? 0.85 : 0.55;
           // stand between the attacker and our goal
           tx3 = lerp(tx3, mark.pos.x - dir * 1.6, w);
           tz3 = lerp(tz3, mark.pos.z, w);
@@ -2339,7 +2354,7 @@ G.Career = (function () {
     if (pos === 'GK') { base.defending = 40; base.shooting = 20; base.passing = 50; base.pace = 52; base.dribbling = 35; }
     var l = leagueByIdx(0);
     var order = l.clubs.map(function (c, i) { return { i: i, s: c[4] }; }).sort(function (a, b) { return a.s - b.s; });
-    var slot = order[Math.min(order.length - 1, randInt(0, 3))].i;
+    var slot = order[Math.min(order.length - 1, randInt(4, 7))].i;   // mid-table start: no built-in handicap
     var c = l.clubs[slot];
     C = {
       v: 3,
@@ -2468,6 +2483,8 @@ G.Career = (function () {
     if (C.injury > 0) { G.toast('انت مصاب، الماتش هيتلعب من غيرك'); simulateMatch(fx); return; }
     var mine = myClub();
     var opp = clubOf(C.leagueIdx, fx.opp);
+    var dScale = [0.85, 1.0, 1.12][settings.difficulty | 0];
+    opp = { name: opp.name, short: opp.short, colors: opp.colors, strength: Math.round(opp.strength * dScale) };
     matchCtx = { fx: fx, opp: opp, mine: mine };
     var home = fx.home;
     var slot = C.position === 'GK' ? 0 : (C.position === 'DF' ? 3 : (C.position === 'MF' ? 6 : 9));
@@ -3014,11 +3031,14 @@ G.Screens = (function () {
       '<div class="grid3" id="lenPick"><div class="chip" data-m="3">٣ دقايق</div><div class="chip on" data-m="4">٤ دقايق</div><div class="chip" data-m="6">٦ دقايق</div></div>' +
       '<label class="fld">التحكم</label>' +
       '<div class="grid2" id="modePick"><div class="chip on" data-c="team">الفريق كله</div><div class="chip" data-c="player">لاعبي بس</div></div>' +
+      '<label class="fld">الصعوبة</label>' +
+      '<div class="grid3" id="diffPick"><div class="chip" data-d="0">سهل</div><div class="chip on" data-d="1">عادي</div><div class="chip" data-d="2">صعب</div></div>' +
+      '<div class="mini" style="margin-top:6px">سهل: الخصم أضعف في التسجيل وحارسه أضعف وفريقه أهدى. صعب: الخصم بيسجل أكتر وحارسه بيوصل أكتر وفريقه أقوى.</div>' +
       '</div>' +
       '<button class="btn" id="btnGo">يلا نبدأ</button>' +
       '<button class="btn ghost sm" id="btnBack" style="margin-top:10px">رجوع</button>',
       'create');
-    var pos = 'FW', foot = 'right', mins = 4, mode = 'team';
+    var pos = 'FW', foot = 'right', mins = 4, mode = 'team', diff = 1;
     function pickGroup(sel, attr, cb) {
       $$(sel + ' .chip').forEach(function (c) {
         c.onclick = function () {
@@ -3031,10 +3051,11 @@ G.Screens = (function () {
     pickGroup('#footPick', 'data-f', function (v) { foot = v; });
     pickGroup('#lenPick', 'data-m', function (v) { mins = parseInt(v, 10); });
     pickGroup('#modePick', 'data-c', function (v) { mode = v; });
+    pickGroup('#diffPick', 'data-d', function (v) { diff = parseInt(v, 10); });
     $('#btnBack').onclick = menu;
     $('#btnGo').onclick = function () {
       var nm = ($('#inName').value || '').trim() || 'نجم';
-      G.Career.setSettings({ matchMinutes: mins, controlMode: mode });
+      G.Career.setSettings({ matchMinutes: mins, controlMode: mode, difficulty: diff });
       G.Career.newCareer({ name: nm, position: pos, foot: foot });
       G.Audio.click();
       hub();
@@ -3314,6 +3335,10 @@ G.Screens = (function () {
       '</div><h3 style="margin-top:14px">التحكم</h3><div class="grid2" id="modePick">' +
       '<div class="chip ' + (s.controlMode === 'team' ? 'on' : '') + '" data-c="team">الفريق كله</div>' +
       '<div class="chip ' + (s.controlMode === 'player' ? 'on' : '') + '" data-c="player">لاعبي بس</div></div>' +
+      '<h3 style="margin-top:14px">الصعوبة</h3><div class="grid3" id="diffPick">' +
+      '<div class="chip ' + (s.difficulty === 0 ? 'on' : '') + '" data-d="0">سهل</div>' +
+      '<div class="chip ' + (s.difficulty === 1 ? 'on' : '') + '" data-d="1">عادي</div>' +
+      '<div class="chip ' + (s.difficulty === 2 ? 'on' : '') + '" data-d="2">صعب</div></div>' +
       '<h3 style="margin-top:14px">الصوت</h3><div class="grid2" id="sndPick">' +
       '<div class="chip ' + (s.sound ? 'on' : '') + '" data-s="1">شغال</div>' +
       '<div class="chip ' + (!s.sound ? 'on' : '') + '" data-s="0">مقفول</div></div></div>' +
@@ -3329,6 +3354,9 @@ G.Screens = (function () {
     });
     $$('#modePick .chip').forEach(function (c) {
       c.onclick = function () { G.Career.setSettings({ controlMode: c.getAttribute('data-c') }); settingsScreen(); };
+    });
+    $$('#diffPick .chip').forEach(function (c) {
+      c.onclick = function () { G.Career.setSettings({ difficulty: parseInt(c.getAttribute('data-d'), 10) }); settingsScreen(); };
     });
     $$('#sndPick .chip').forEach(function (c) {
       c.onclick = function () {
