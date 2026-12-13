@@ -83,6 +83,37 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .big{font-size:34px;font-weight:900;letter-spacing:-1px}
 .mini{font-size:11px;color:var(--dim)}
 
+
+/* ---------- shared sub-screen header ---------- */
+.shead{display:flex;align-items:center;gap:11px;margin:0 0 6px;padding:11px 13px;
+  border-radius:0 0 18px 18px;border:1px solid var(--line);border-top:0;
+  background:linear-gradient(180deg,rgba(247,201,72,.13),rgba(21,36,55,.9) 62%,rgba(15,26,41,.9));
+  box-shadow:0 12px 26px rgba(0,0,0,.34)}
+.shead-crest{flex:0 0 auto;display:flex;align-items:center}
+.shead-txt{flex:1 1 auto;min-width:0}
+.shead-txt b{display:block;font-size:16px;font-weight:800;letter-spacing:-.2px}
+.shead-txt span{display:block;margin-top:2px;font-size:11px;color:var(--dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shead-ovr{flex:0 0 auto;min-width:42px;text-align:center;font-weight:900;font-size:19px;color:var(--gold);
+  background:rgba(247,201,72,.12);border:1px solid rgba(247,201,72,.32);border-radius:12px;padding:5px 8px}
+
+
+/* ---------- fixtures list ---------- */
+.statrow{display:flex;gap:6px;justify-content:space-between}
+.statrow>div{flex:1 1 0;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:12px;padding:8px 2px}
+.statrow b{display:block;font-size:17px;font-weight:900;letter-spacing:-.3px}
+.statrow span{display:block;margin-top:2px;font-size:10px;color:var(--dim)}
+.fx-row{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+.fx-row:last-child{border-bottom:0}
+.fx-row.next{background:rgba(247,201,72,.09);border-radius:10px;padding:9px 6px;margin:0 -4px}
+.fx-rd{flex:0 0 20px;text-align:center;font-size:11px;color:var(--dim)}
+.fx-opp{flex:1 1 auto;min-width:0;font-size:13px;font-weight:700;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-opp i{display:block;font-style:normal;font-size:10px;font-weight:400;color:var(--dim);margin-top:1px}
+.fx-sc{flex:0 0 auto;font-size:13px;font-weight:800;min-width:46px;text-align:center}
+.fx-res{flex:0 0 16px;text-align:center;font-size:12px;font-weight:900}
+
 /* ---------- match HUD ---------- */
 #matchui{position:absolute;inset:0;z-index:20;pointer-events:none}
 #scoreboard{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
@@ -199,8 +230,12 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .evcard{border:1px solid rgba(240,198,107,.55);background:linear-gradient(180deg,rgba(240,198,107,.13),rgba(255,255,255,.02))}
 .evtag{display:inline-block;font-size:11px;letter-spacing:.3px;color:#101820;background:#f0c66b;border-radius:999px;padding:3px 10px;margin-bottom:8px;font-weight:700}
 .evopts{display:flex;flex-direction:column;gap:8px}
-.evopt{display:flex;flex-direction:column;align-items:stretch;text-align:right;gap:3px;padding:11px 13px;line-height:1.35}
-.evopt .mini{opacity:.72;font-size:12px}
+.evopt{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;
+  text-align:right;padding:13px 14px;line-height:1.3;min-height:52px}
+.evopt b{font-size:15px;font-weight:800}
+.evfx{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--gold);background:rgba(247,201,72,.13);
+  border:1px solid rgba(247,201,72,.28);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.evcard{padding-top:16px}
 .row .v .bar{margin-top:5px}
 
 /* --- customization swatches --- */
@@ -1503,12 +1538,12 @@ G.Rig = (function () {
     var chest = B('chest', 0, 1.26, 0, spine);
     var neck = B('neck', 0, 1.52, 0, chest);
     var head = B('head', 0, 1.63, 0, neck);
-    var armL = B('armL', -0.19, 1.43, 0, chest);
-    var foreL = B('foreL', -0.19, 1.20, 0, armL);
-    var handL = B('handL', -0.19, 0.95, 0, foreL);
-    var armR = B('armR', 0.19, 1.43, 0, chest);
-    var foreR = B('foreR', 0.19, 1.20, 0, armR);
-    var handR = B('handR', 0.19, 0.95, 0, foreR);
+    var armL = B('armL', -0.216, 1.432, 0, chest);
+    var foreL = B('foreL', -0.216, 1.17, 0, armL);
+    var handL = B('handL', -0.216, 0.88, 0, foreL);
+    var armR = B('armR', 0.216, 1.432, 0, chest);
+    var foreR = B('foreR', 0.216, 1.17, 0, armR);
+    var handR = B('handR', 0.216, 0.88, 0, foreR);
     var thighL = B('thighL', -0.086, 0.92, 0, hips);
     var shinL = B('shinL', -0.086, 0.56, 0, thighL);
     var footL = B('footL', -0.086, 0.12, 0, shinL);
@@ -1520,7 +1555,7 @@ G.Rig = (function () {
     var bd = new Builder();
     var prof = [
       [0.001, 0.00], [0.170, 0.00], [0.168, 0.06], [0.160, 0.18],
-      [0.170, 0.28], [0.192, 0.38], [0.210, 0.46], [0.204, 0.52],
+      [0.170, 0.28], [0.196, 0.38], [0.214, 0.46], [0.210, 0.52],
       [0.180, 0.565], [0.132, 0.605], [0.072, 0.628], [0.001, 0.634]
     ].map(function (v) { return new THREE.Vector2(v[0], v[1]); });
     var HIPS = 0, SPINE = 1, CHEST = 2, NECK = 3, HEAD = 4;
@@ -1529,8 +1564,8 @@ G.Rig = (function () {
     bd.add(new THREE.LatheGeometry(prof, SEG(14, 9)), SHIRT, M(0, 0.93, 0), [HIPS, SPINE, CHEST]);
     // shorts: waist plus two legs, sized so they sit inside the hips
     bd.add(new THREE.CylinderGeometry(0.152, 0.150, 0.19, SEG(12, 8)), SHORTS, M(0, 0.90, 0), [HIPS]);
-    bd.add(new THREE.CylinderGeometry(0.120, 0.108, 0.20, SEG(9, 6)), SHORTS, M(-0.075, 0.80, 0), [HIPS, THI_L]);
-    bd.add(new THREE.CylinderGeometry(0.120, 0.108, 0.20, SEG(9, 6)), SHORTS, M(0.075, 0.80, 0), [HIPS, THI_R]);
+    bd.add(new THREE.CylinderGeometry(0.110, 0.100, 0.19, SEG(9, 6)), SHORTS, M(-0.068, 0.815, 0), [THI_L]);
+    bd.add(new THREE.CylinderGeometry(0.110, 0.100, 0.19, SEG(9, 6)), SHORTS, M(0.068, 0.815, 0), [THI_R]);
     // legs
     bd.add(seg(0, 0.098, 0.079, 0.37), SKIN, M(-0.086, 0.745, 0), [THI_L, SHIN_L]);
     bd.add(seg(0, 0.098, 0.079, 0.37), SKIN, M(0.086, 0.745, 0), [THI_R, SHIN_R]);
@@ -1540,20 +1575,27 @@ G.Rig = (function () {
     bd.add(bootGeo, BOOT, M(-0.086, 0.058, 0.045), [FOOT_L]);
     bd.add(bootGeo.clone(), BOOT, M(0.086, 0.058, 0.045), [FOOT_R]);
     // arms: sleeve then bare forearm
-    bd.add(new THREE.CylinderGeometry(0.064, 0.056, 0.19, SEG(8, 6)), PLAIN, M(-0.19, 1.345, 0), [CHEST, ARM_L]);
-    bd.add(new THREE.CylinderGeometry(0.064, 0.056, 0.19, SEG(8, 6)), PLAIN, M(0.19, 1.345, 0), [CHEST, ARM_R]);
-    bd.add(new THREE.CylinderGeometry(0.050, 0.042, 0.25, SEG(8, 6)), SKIN, M(-0.19, 1.125, 0), [FORE_L, HAND_L]);
-    bd.add(new THREE.CylinderGeometry(0.050, 0.042, 0.25, SEG(8, 6)), SKIN, M(0.19, 1.125, 0), [FORE_R, HAND_R]);
-    bd.add(new THREE.SphereGeometry(0.050, SEG(8, 5), SEG(6, 4)), SKIN, M(-0.19, 0.955, 0), [HAND_L]);
-    bd.add(new THREE.SphereGeometry(0.050, SEG(8, 5), SEG(6, 4)), SKIN, M(0.19, 0.955, 0), [HAND_R]);
+    var delt = new THREE.SphereGeometry(0.061, SEG(11, 8), SEG(8, 6));
+    delt.scale(1.0, 0.95, 0.98);
+    bd.add(delt, PLAIN, M(-0.216, 1.432, 0), [ARM_L]);
+    bd.add(delt.clone(), PLAIN, M(0.216, 1.432, 0), [ARM_R]);
+    // sleeve runs from the joint all the way to the elbow so no skin gap can open at the seam
+    bd.add(new THREE.CylinderGeometry(0.064, 0.048, 0.28, SEG(10, 7)), PLAIN, M(-0.216, 1.300, 0), [ARM_L, FORE_L]);
+    bd.add(new THREE.CylinderGeometry(0.064, 0.048, 0.28, SEG(10, 7)), PLAIN, M(0.216, 1.300, 0), [ARM_R, FORE_R]);
+    bd.add(new THREE.CylinderGeometry(0.050, 0.042, 0.30, SEG(8, 6)), SKIN, M(-0.216, 1.025, 0), [FORE_L, HAND_L]);
+    bd.add(new THREE.CylinderGeometry(0.050, 0.042, 0.30, SEG(8, 6)), SKIN, M(0.216, 1.025, 0), [FORE_R, HAND_R]);
+    var handGeo2 = new THREE.SphereGeometry(0.048, SEG(8, 5), SEG(6, 4));
+    handGeo2.scale(0.82, 1.45, 0.72);
+    bd.add(handGeo2, SKIN, M(-0.216, 0.885, 0), [HAND_L]);
+    bd.add(handGeo2.clone(), SKIN, M(0.216, 0.885, 0), [HAND_R]);
     // neck + head
     bd.add(new THREE.CylinderGeometry(0.056, 0.062, 0.09, SEG(8, 6)), SKIN, M(0, 1.555, 0), [CHEST, NECK, HEAD]);
     var headGeo = new THREE.SphereGeometry(0.127, SEG(14, 9), SEG(11, 7));
     headGeo.scale(0.93, 1.04, 1);
     bd.add(headGeo, SKIN, M(0, 1.725, 0), [HEAD]);
-    var hairGeo = new THREE.SphereGeometry(0.130, SEG(14, 9), SEG(9, 6), 0, Math.PI * 2, 0, Math.PI * 0.52);
-    hairGeo.scale(0.99, 1.06, 1.02);
-    bd.add(hairGeo, HAIR, M(0, 1.716, 0), [HEAD]);
+    var hairGeo = new THREE.SphereGeometry(0.134, SEG(14, 9), SEG(10, 6), 0, Math.PI * 2, 0, Math.PI * 0.46);
+    hairGeo.scale(0.97, 1.05, 1.01);
+    bd.add(hairGeo, HAIR, M(0, 1.724, 0), [HEAD]);
 
     var geo = bd.build();
 
@@ -1605,7 +1647,7 @@ G.Rig = (function () {
       new THREE.MeshLambertMaterial({ color: opts.skin || 0xd8a071 }),
       new THREE.MeshLambertMaterial({ color: opts.boot || 0x14181d }),
       new THREE.MeshLambertMaterial({ color: opts.hair || 0x3a2a1e }),
-      new THREE.MeshLambertMaterial({ color: colors.shirt })
+      new THREE.MeshLambertMaterial({ color: G.Scene._dim(colors.shirt, 0.88) })
     ];
 
     var mesh = new THREE.SkinnedMesh(geo, mats);
@@ -1618,10 +1660,10 @@ G.Rig = (function () {
     // face: small meshes riding the head bone
     var eyeMat = new THREE.MeshLambertMaterial({ color: 0x20242a });
     var eyeGeo = new THREE.SphereGeometry(0.0145, SEG(8, 5), SEG(6, 4));
-    var eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-0.043, 0.132, 0.114);
-    var eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set(0.043, 0.132, 0.114);
+    var eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-0.042, 0.087, 0.112);
+    var eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set(0.042, 0.087, 0.112);
     var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.010, 0.010), new THREE.MeshLambertMaterial({ color: 0x7a3b32 }));
-    mouth.position.set(0, 0.066, 0.120);
+    mouth.position.set(0, 0.002, 0.086);
     head.add(eL, eR, mouth);
 
     if (opts.isKeeper) {
@@ -1631,17 +1673,123 @@ G.Rig = (function () {
       handL.add(gL); handR.add(gR);
     }
 
-    // same handles the animation driver expects
+    // same handles the animation driver expects, plus the clip mixer
+    attachClips(mesh, grp);
+    var clipApi = { mixer: grp.userData.mixer, actions: grp.userData.actions, setState: grp.userData.setState, curAction: grp.userData.curAction };
     grp.userData = {
       legL: thighL, legR: thighR, armL: armL, armR: armR,
       torso: chest, head: head,
       kneeL: shinL, kneeR: shinR, elbowL: foreL, elbowR: foreR,
-      skinned: true
+      skinned: true,
+      mixer: clipApi.mixer, actions: clipApi.actions, setState: clipApi.setState, curAction: clipApi.curAction
     };
     return grp;
   }
 
-  return { make: make };
+  // ---------------- authored clips ----------------
+  var CLIPS = null;
+  function track(bone, frames) {
+    var t = [], v = [], e = new THREE.Euler(), q = new THREE.Quaternion();
+    for (var i = 0; i < frames.length; i++) {
+      t.push(frames[i][0]);
+      e.set(frames[i][1] || 0, frames[i][2] || 0, frames[i][3] || 0);
+      q.setFromEuler(e);
+      v.push(q.x, q.y, q.z, q.w);
+    }
+    return new THREE.QuaternionKeyframeTrack(bone + '.quaternion', t, v);
+  }
+  function buildClips() {
+    if (CLIPS) return CLIPS;
+    // Arms: the shoulder bone swings fore/aft (x) and abducts away from the ribs (z).
+    // For armL a NEGATIVE z moves the hand away from the body; armR mirrors it.
+    // The elbow keeps the forearm between roughly 30 and 85 degrees off vertical,
+    // so the hand stays between hip and chest instead of level with the shoulder.
+    var idle = new THREE.AnimationClip('idle', 2.4, [
+      track('chest', [[0, -0.02, 0, 0], [1.2, -0.06, 0, 0.01], [2.4, -0.02, 0, 0]]),
+      track('head', [[0, 0, 0, 0], [1.2, -0.04, 0.05, 0], [2.4, 0, 0, 0]]),
+      track('armL', [[0, 0.02, 0, -0.10], [1.2, 0.07, 0, -0.13], [2.4, 0.02, 0, -0.10]]),
+      track('armR', [[0, 0.02, 0, 0.10], [1.2, 0.07, 0, 0.13], [2.4, 0.02, 0, 0.10]]),
+      track('foreL', [[0, -0.26, 0, 0], [1.2, -0.22, 0, 0], [2.4, -0.26, 0, 0]]),
+      track('foreR', [[0, -0.26, 0, 0], [1.2, -0.22, 0, 0], [2.4, -0.26, 0, 0]])
+    ]);
+    var walk = new THREE.AnimationClip('walk', 1.0, [
+      track('thighL', [[0, 0.42, 0, 0], [0.25, 0, 0, 0], [0.5, -0.38, 0, 0], [0.75, 0, 0, 0], [1, 0.42, 0, 0]]),
+      track('thighR', [[0, -0.38, 0, 0], [0.25, 0, 0, 0], [0.5, 0.42, 0, 0], [0.75, 0, 0, 0], [1, -0.38, 0, 0]]),
+      track('shinL', [[0, 0.10, 0, 0], [0.25, 0.18, 0, 0], [0.5, 0.55, 0, 0], [0.75, 0.15, 0, 0], [1, 0.10, 0, 0]]),
+      track('shinR', [[0, 0.55, 0, 0], [0.25, 0.15, 0, 0], [0.5, 0.10, 0, 0], [0.75, 0.18, 0, 0], [1, 0.55, 0, 0]]),
+      track('armL', [[0, -0.30, 0, -0.12], [0.5, 0.26, 0, -0.12], [1, -0.30, 0, -0.12]]),
+      track('armR', [[0, 0.26, 0, 0.12], [0.5, -0.30, 0, 0.12], [1, 0.26, 0, 0.12]]),
+      track('foreL', [[0, -0.34, 0, 0], [0.5, -0.24, 0, 0], [1, -0.34, 0, 0]]),
+      track('foreR', [[0, -0.24, 0, 0], [0.5, -0.34, 0, 0], [1, -0.24, 0, 0]]),
+      track('chest', [[0, -0.06, 0, 0.02], [0.5, -0.06, 0, -0.02], [1, -0.06, 0, 0.02]])
+    ]);
+    var run = new THREE.AnimationClip('run', 0.62, [
+      track('thighL', [[0, 0.80, 0, 0], [0.155, 0.10, 0, 0], [0.31, -0.70, 0, 0], [0.465, 0.15, 0, 0], [0.62, 0.80, 0, 0]]),
+      track('thighR', [[0, -0.70, 0, 0], [0.155, 0.15, 0, 0], [0.31, 0.80, 0, 0], [0.465, 0.10, 0, 0], [0.62, -0.70, 0, 0]]),
+      track('shinL', [[0, 0.20, 0, 0], [0.155, 0.95, 0, 0], [0.31, 0.30, 0, 0], [0.465, 1.30, 0, 0], [0.62, 0.20, 0, 0]]),
+      track('shinR', [[0, 0.30, 0, 0], [0.155, 1.30, 0, 0], [0.31, 0.20, 0, 0], [0.465, 0.95, 0, 0], [0.62, 0.30, 0, 0]]),
+      track('armL', [[0, -0.46, 0, -0.16], [0.31, 0.44, 0, -0.16], [0.62, -0.46, 0, -0.16]]),
+      track('armR', [[0, 0.44, 0, 0.16], [0.31, -0.46, 0, 0.16], [0.62, 0.44, 0, 0.16]]),
+      track('foreL', [[0, -0.40, 0, 0], [0.31, -0.26, 0, 0], [0.62, -0.40, 0, 0]]),
+      track('foreR', [[0, -0.26, 0, 0], [0.31, -0.40, 0, 0], [0.62, -0.26, 0, 0]]),
+      track('chest', [[0, -0.20, 0.05, 0.03], [0.31, -0.20, -0.05, -0.03], [0.62, -0.20, 0.05, 0.03]]),
+      track('head', [[0, 0.14, 0, 0], [0.62, 0.14, 0, 0]])
+    ]);
+    var kick = new THREE.AnimationClip('kick', 0.46, [
+      track('thighR', [[0, 0.10, 0, 0], [0.12, -0.62, 0, 0], [0.24, 0.72, 0, 0], [0.46, 0.10, 0, 0]]),
+      track('shinR', [[0, 0.25, 0, 0], [0.12, 1.05, 0, 0], [0.24, 0.05, 0, 0], [0.46, 0.25, 0, 0]]),
+      track('thighL', [[0, -0.10, 0, 0], [0.24, 0.18, 0, 0], [0.46, -0.10, 0, 0]]),
+      track('chest', [[0, -0.08, 0, 0], [0.12, -0.26, 0.10, 0], [0.26, 0.10, -0.10, 0], [0.46, -0.08, 0, 0]]),
+      track('armL', [[0, 0.05, 0, -0.12], [0.24, 0.34, 0, -0.30], [0.46, 0.05, 0, -0.12]]),
+      track('armR', [[0, 0.05, 0, 0.12], [0.24, -0.34, 0, 0.28], [0.46, 0.05, 0, 0.12]]),
+      track('foreL', [[0, -0.30, 0, 0], [0.24, -0.45, 0, 0], [0.46, -0.30, 0, 0]]),
+      track('foreR', [[0, -0.30, 0, 0], [0.24, -0.42, 0, 0], [0.46, -0.30, 0, 0]])
+    ]);
+    var celebrate = new THREE.AnimationClip('celebrate', 1.2, [
+      track('armL', [[0, 0, 0, -0.10], [0.25, 0, 0, -2.35], [0.6, 0, 0, -2.55], [0.95, 0, 0, -2.35], [1.2, 0, 0, -0.10]]),
+      track('armR', [[0, 0, 0, 0.10], [0.25, 0, 0, 2.35], [0.6, 0, 0, 2.55], [0.95, 0, 0, 2.35], [1.2, 0, 0, 0.10]]),
+      track('foreL', [[0, -0.30, 0, 0], [0.6, -0.15, 0, 0], [1.2, -0.30, 0, 0]]),
+      track('foreR', [[0, -0.30, 0, 0], [0.6, -0.15, 0, 0], [1.2, -0.30, 0, 0]]),
+      track('chest', [[0, -0.04, 0, 0], [0.6, -0.12, 0, 0], [1.2, -0.04, 0, 0]]),
+      track('head', [[0, -0.15, 0, 0], [0.6, -0.22, 0, 0], [1.2, -0.15, 0, 0]])
+    ]);
+    CLIPS = { idle: idle, walk: walk, run: run, kick: kick, celebrate: celebrate };
+    return CLIPS;
+  }
+  function attachClips(mesh, grp) {
+    var clips = buildClips();
+    var mixer = new THREE.AnimationMixer(mesh);
+    var actions = {}, cur = null;
+    for (var k in clips) {
+      var a = mixer.clipAction(clips[k]);
+      if (k === 'kick' || k === 'celebrate') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+      else a.setLoop(THREE.LoopRepeat, Infinity);
+      actions[k] = a;
+    }
+    actions.idle.play();
+    cur = 'idle';
+    grp.userData.mixer = mixer;
+    grp.userData.actions = actions;
+    grp.userData.curAction = function () { return cur; };
+    grp.userData.setState = function (name, sp) {
+      if (name === cur) {
+        if (name === 'run' || name === 'walk') actions[name].setEffectiveTimeScale(Math.max(0.6, Math.min(1.5, sp / (name === 'run' ? 6.2 : 2.0))));
+        return;
+      }
+      var next = actions[name];
+      if (!next) return;
+      var prev = actions[cur];
+      next.reset();
+      next.setEffectiveTimeScale(name === 'run' ? Math.max(0.6, Math.min(1.5, sp / 6.2)) : (name === 'walk' ? Math.max(0.6, Math.min(1.5, sp / 2.0)) : 1));
+      next.setEffectiveWeight(1);
+      next.play();
+      if (prev && prev !== next) prev.crossFadeTo(next, (name === 'kick' || name === 'celebrate') ? 0.07 : 0.16, false);
+      else next.fadeIn(0.1);
+      cur = name;
+    };
+  }
+
+  return { make: make, attachClips: attachClips, clips: buildClips };
 })();
 
 
@@ -1994,7 +2142,7 @@ G.Match = (function () {
     b.vy = lift;
     b.passTime = M.elapsed;
     b.lastKickT = M.elapsed;
-    if (from) from.kickCd = 0.28;
+    if (from) { from.kickCd = 0.28; from.kickT = 0.44; }
     G.Audio.kick(clamp(speed / 30, 0.25, 1));
   }
 
@@ -2677,6 +2825,23 @@ G.Loop = (function () {
       var sp = len2(p.vel.x, p.vel.z);
       p.anim += dt * (2 + sp * 2.2);
       var u = p.mesh.userData;
+      if (u.skinned && u.mixer && u.setState) {
+        var want = (M.celebrateT > 0 && M.celebrator === p) ? 'celebrate'
+          : ((p.kickT || 0) > 0 ? 'kick' : (sp > 3.0 ? 'run' : (sp > 0.55 ? 'walk' : 'idle')));
+        u.setState(want, sp);
+        u.mixer.update(dt);
+        if (p.kickT) p.kickT = Math.max(0, p.kickT - dt);
+        if (p.dive > 0) {
+          p.mesh.rotation.z = p.diveDir * -1.15 * Math.min(1, p.dive * 1.4);
+          p.mesh.position.y = p.diveLow ? 0.15 : 0.35;
+        } else {
+          p.mesh.rotation.z = 0;
+          p.mesh.position.y = 0;
+        }
+        p.mesh.rotation.y = p.facing;
+        if (p === M.ctrl) { M.ring.visible = true; M.ring.position.set(p.pos.x, 0.04, p.pos.z); }
+        continue;
+      }
       if (M.celebrateT > 0 && M.celebrator === p) {
         p.mesh.rotation.z = 0;
         p.mesh.position.y = Math.abs(Math.sin(p.anim * 3)) * 0.18;
@@ -2993,7 +3158,8 @@ G.UI = (function () {
   function setScreen(html, name) {
     curScreen = name || '';
     var root = $('#screenRoot');
-    root.innerHTML = html;
+    var head = (G.Screens && G.Screens.headFor) ? G.Screens.headFor(name) : '';
+    root.innerHTML = head + html;
     root.style.display = '';
     var sc = $('#screens');
     sc.classList.toggle('has-bar', !!root.querySelector('.stickybar'));
@@ -4022,6 +4188,28 @@ G.Screens = (function () {
     }).join('');
   }
 
+  // ---------------- shared sub-screen header ----------------
+  // One bar for every career screen: crest, screen name, and where you are in the world.
+  var HEAD_TITLE = {
+    training: 'التدريب', club: 'الفريق', profile: 'ملفي', table: 'الجدول',
+    settings: 'الإعدادات', offers: 'العروض', customize: 'تخصيص النجم',
+    howto: 'إزاي تلعب', ballondor: 'الكرة الذهبية'
+  };
+  function headFor(name) {
+    var t = HEAD_TITLE[name];
+    if (!t) return '';
+    var C = G.Career.C;
+    if (!C) return '';
+    var club = G.Career.myClub();
+    var ctx = club ? club.name : '';
+    var lg = C.leagueIdx != null ? (LEAGUES[C.leagueIdx] && LEAGUES[C.leagueIdx].name) : '';
+    return '<div class="shead">' +
+      '<div class="shead-crest">' + crest(club ? club.name : '', club ? club.colors : null, 'lg') + '</div>' +
+      '<div class="shead-txt"><b>' + t + '</b><span>' + ctx + (lg ? ' • ' + lg : '') + ' • موسم ' + (C.season || 1) + '</span></div>' +
+      '<div class="shead-ovr" dir="ltr">' + G.Career.ovr() + '</div>' +
+      '</div>';
+  }
+
   // ---------------- menu ----------------
   function menu() {
     var has = G.Career.hasSave();
@@ -4076,7 +4264,7 @@ G.Screens = (function () {
       '<label class="fld" style="margin-top:0">طول الماتش</label>' +
       '<div class="grid3" id="lenPick"><div class="chip" data-m="3">٣ دقايق</div><div class="chip on" data-m="4">٤ دقايق</div><div class="chip" data-m="6">٦ دقايق</div></div>' +
       '<label class="fld">التحكم</label>' +
-      '<div class="grid2" id="modePick"><div class="chip on" data-c="team">الفريق كله</div><div class="chip" data-c="player">لاعبي بس</div></div>' +
+      '<div class="grid2" id="modePick"><div class="chip on" data-c="team">الفريق كله</div><div class="chip" data-c="player">لاعب واحد</div></div>' +
       '<label class="fld">الصعوبة</label>' +
       '<div class="grid3" id="diffPick"><div class="chip" data-d="0">سهل</div><div class="chip on" data-d="1">عادي</div><div class="chip" data-d="2">صعب</div></div>' +
       '<div class="mini" style="margin-top:6px">سهل: الخصم أضعف في التسجيل وحارسه أضعف وفريقه أهدى. صعب: الخصم بيسجل أكتر وحارسه بيوصل أكتر وفريقه أقوى.</div>' +
@@ -4196,9 +4384,9 @@ G.Screens = (function () {
     var evBlock = '';
     if (ev) {
       var optHtml = ev.opts.map(function (o, i) {
-        return '<button class="btn ghost sm evopt" data-opt="' + i + '"><b>' + o.t + '</b><span class="mini">' + o.d + '</span></button>';
+        return '<button class="btn ghost sm evopt" data-opt="' + i + '"><b>' + o.t + '</b><span class="evfx">' + o.d + '</span></button>';
       }).join('');
-      evBlock = '<div class="card evcard"><div class="evtag">قرار مطلوب منك</div>' +
+      evBlock = '<div class="card evcard">' +
         '<h3>' + ev.title + '</h3><p class="mini" style="margin:0 0 10px">' + ev.text + '</p>' +
         '<div class="evopts">' + optHtml + '</div></div>';
     }
@@ -4206,7 +4394,9 @@ G.Screens = (function () {
       heroCard(C) +
       evBlock + matchBlock + playerCard(C) +
       '<div class="card"><h3>الجدول</h3><table class="tbl"><tr><th>#</th><th class="nm">الفريق</th><th>لعب</th><th>نقط</th></tr>' + rows + '</table>' +
-      '<button class="btn ghost sm" id="btnTable" style="margin-top:10px">الجدول والهدافين</button></div>' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<button class="btn ghost sm" id="btnFixtures" style="margin-top:0">ماتشات الموسم</button>' +
+      '<button class="btn ghost sm" id="btnTable" style="margin-top:0">الجدول والهدافين</button></div></div>' +
       '<div class="grid2">' +
       '<button class="btn ghost sm" id="btnTrain">التدريب' + (C.points > 0 ? ' (' + C.points + ')' : '') + '</button>' +
       '<button class="btn ghost sm" id="btnOffers">العروض' + (C.offers.length ? ' (' + C.offers.length + ')' : '') + '</button>' +
@@ -4230,6 +4420,7 @@ G.Screens = (function () {
     if (fx) $('#btnPlay').onclick = function () { G.Audio.click(); G.Career.playMatch(); };
     else $('#btnEndSeason').onclick = function () { G.Career.endSeason(); };
     $('#btnTable').onclick = table;
+    if ($('#btnFixtures')) $('#btnFixtures').onclick = fixturesScreen;
     $('#btnTrain').onclick = training;
     $('#btnOffers').onclick = offers;
     $('#btnLook').onclick = customize;
@@ -4240,6 +4431,41 @@ G.Screens = (function () {
   }
 
   // ---------------- table + scorers ----------------
+  // ---------------- fixtures ----------------
+  function fixturesScreen() {
+    var C = G.Career.C;
+    if (!C) { menu(); return; }
+    var list = C.fixtures || [];
+    var played = list.filter(function (f) { return f.played; });
+    var w = 0, d = 0, l = 0, gf = 0, ga = 0;
+    played.forEach(function (f) { gf += f.gf; ga += f.ga; if (f.gf > f.ga) w++; else if (f.gf === f.ga) d++; else l++; });
+    var rows = list.map(function (f, i) {
+      var o = G.Career.clubOf(C.leagueIdx, f.opp);
+      var res = f.played ? (f.gf > f.ga ? 'ف' : (f.gf === f.ga ? 'ت' : 'خ')) : '';
+      var col = f.played ? (f.gf > f.ga ? 'var(--green)' : (f.gf === f.ga ? 'var(--gold)' : 'var(--red)')) : 'var(--dim)';
+      var score = f.played ? '<span class="fx-sc" dir="ltr">' + f.gf + ' - ' + f.ga + '</span>' : '<span class="fx-sc mini">—</span>';
+      var next = (!f.played && C.week === i);
+      return '<div class="fx-row' + (next ? ' next' : '') + '">' +
+        '<span class="fx-rd">' + (i + 1) + '</span>' +
+        crest(o.name, { shirt: o.colors.shirt, shorts: o.colors.shorts }, 'sm') +
+        '<span class="fx-opp">' + o.name + '<i>' + (f.home ? 'على أرضك' : 'بره الأرض') + '</i></span>' +
+        score +
+        '<span class="fx-res" style="color:' + col + '">' + res + '</span></div>';
+    }).join('');
+    G.UI.setScreen(
+      '<div class="card"><h3>الموسم</h3>' +
+      '<div class="statrow">' +
+      '<div><b>' + played.length + '</b><span>لعبت</span></div>' +
+      '<div><b style="color:var(--green)">' + w + '</b><span>فوز</span></div>' +
+      '<div><b>' + d + '</b><span>تعادل</span></div>' +
+      '<div><b style="color:var(--red)">' + l + '</b><span>خسارة</span></div>' +
+      '<div><b dir="ltr">' + gf + '-' + ga + '</b><span>أهداف</span></div>' +
+      '</div></div>' +
+      '<div class="card"><h3>ماتشات الموسم</h3>' + rows + '</div>' +
+      '<button class="btn ghost" id="btnBack">رجوع</button>', 'fixtures');
+    $('#btnBack').onclick = hub;
+  }
+
   function table() {
     var C = G.Career.C;
     var st = G.Career.sortedTable();
@@ -4374,7 +4600,7 @@ G.Screens = (function () {
         p.name + ' <span class="mini">' + posName(p.role) + '</span></span><span class="v">' + p.rating + '</span></div>';
     }).join('');
     G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 6px">' + crest(club.name, club.colors, 'lg') +
+      '<div class="brand" style="padding:2px 0 0">' +
       '<h1 style="font-size:clamp(20px,5.5vw,28px);margin-top:8px">' + club.name + '</h1>' +
       '<p>' + league.name + ' • قوة الفريق ' + club.strength + '</p></div>' +
       '<div class="card"><h3>التشكيل</h3>' + rows + '</div>' +
@@ -4408,7 +4634,7 @@ G.Screens = (function () {
       return '<div class="row"><span class="k" style="' + (got ? 'color:#f7c948' : '') + '">' + (got ? '★ ' : '☆ ') + a.name + '</span><span class="mini">' + a.desc + '</span></div>';
     }).join('');
     G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">' + C.name + '</h1>' +
+      '<div class="brand" style="padding:6px 0 0"><h1 style="font-size:clamp(19px,5vw,24px)">' + C.name + '</h1>' +
       '<p>' + posName(C.position) + ' • ' + C.age + ' سنة • ' + G.Career.myClub().name + '</p></div>' +
       '<div class="card"><h3>الموسم الحالي</h3>' +
       '<div class="row"><span class="k">ماتشات</span><span class="v">' + C.seasonStats.apps + '</span></div>' +
@@ -4455,15 +4681,22 @@ G.Screens = (function () {
       body += C.offers.map(function (o, i) {
         return '<div class="card" style="margin:10px 0"><div class="row"><span class="v">' + crest(o.club.name, o.club.colors) + ' ' + o.club.name + '</span>' +
           '<span class="pill ' + (o.leagueIdx > C.leagueIdx ? 'win' : 'draw') + '">' + G.Career.leagueByIdx(o.leagueIdx).name + '</span></div>' +
-          '<div class="row"><span class="k">الراتب</span><span class="v">' + money(o.wage) + ' / أسبوع</span></div>' +
-          '<div class="row"><span class="k">مدة العقد</span><span class="v">' + o.seasons + ' مواسم</span></div>' +
-          '<div class="row"><span class="k">قوة الفريق</span><span class="v">' + o.club.strength + '</span></div>' +
+          '<div class="statrow" style="margin-top:10px">' +
+          '<div><b dir="ltr">' + money(o.wage) + '</b><span>الراتب' + (o.wage > (C.contract ? C.contract.wage : 0) ? ' ▲' : '') + '</span></div>' +
+          '<div><b>' + o.seasons + '</b><span>مواسم</span></div>' +
+          '<div><b>' + o.club.strength + '</b><span>قوة' + (o.club.strength > C.club.strength ? ' ▲' : (o.club.strength < C.club.strength ? ' ▼' : '')) + '</span></div>' +
+          '</div>' +
           '<button class="btn sm" data-o="' + i + '">اقبل العرض</button></div>';
       }).join('');
     }
-    G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">العروض</h1>' +
-      '<p>' + C.club.name + ' • ' + G.Career.myLeague().name + '</p></div>' + body +
+    var con = C.contract || { seasons: 0, wage: 0 };
+    var head = '<div class="card"><h3>عقدك الحالي</h3><div class="statrow">' +
+      '<div><b dir="ltr">' + money(con.wage) + '</b><span>الراتب</span></div>' +
+      '<div><b>' + con.seasons + '</b><span>مواسم باقية</span></div>' +
+      '<div><b>' + G.Career.ovr() + '</b><span>تقييمك</span></div>' +
+      '<div><b>' + C.club.strength + '</b><span>قوة الفريق</span></div>' +
+      '</div></div>';
+    G.UI.setScreen(head + body +
       '<button class="btn ghost" id="btnBack">رجوع</button>', 'offers');
     $$('#screenRoot [data-o]').forEach(function (b) {
       b.onclick = function () {
@@ -4485,7 +4718,7 @@ G.Screens = (function () {
       [3, 4, 6].map(function (m) { return '<div class="chip ' + (s.matchMinutes === m ? 'on' : '') + '" data-m="' + m + '">' + m + ' دقايق</div>'; }).join('') +
       '</div><h3 style="margin-top:14px">التحكم</h3><div class="grid2" id="modePick">' +
       '<div class="chip ' + (s.controlMode === 'team' ? 'on' : '') + '" data-c="team">الفريق كله</div>' +
-      '<div class="chip ' + (s.controlMode === 'player' ? 'on' : '') + '" data-c="player">لاعبي بس</div></div>' +
+      '<div class="chip ' + (s.controlMode === 'player' ? 'on' : '') + '" data-c="player">لاعب واحد</div></div>' +
       '<h3 style="margin-top:14px">الصعوبة</h3><div class="grid3" id="diffPick">' +
       '<div class="chip ' + (s.difficulty === 0 ? 'on' : '') + '" data-d="0">سهل</div>' +
       '<div class="chip ' + (s.difficulty === 1 ? 'on' : '') + '" data-d="1">عادي</div>' +
@@ -4567,22 +4800,33 @@ G.Screens = (function () {
 
   // ---------------- how to play ----------------
   function howto() {
+    function row(k, v) { return '<div class="row"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
     G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">إزاي تلعب</h1></div>' +
-      '<div class="card"><h3>التحكم</h3><div class="news">' +
-      '• <b>العصاية</b> (شمال الشاشة): تحرك اللاعب.<br>' +
-      '• <b>تمرير</b>: تمريرة لأقرب زميل قدامك. لو مش معاك الكورة، الزر بيعمل تدخل.<br>' +
-      '• <b>خلف الدفاع</b>: كرة في المساحة ورا الظهير.<br>' +
-      '• <b>تسديد</b>: اضغط وافضل ضاغط لحد ما القوة توصل اللي عايزه، وبعدين سيب.<br>' +
-      '• <b>عرضية</b>: كرة عالية على منطقة الجزاء.<br>' +
-      '• <b>تبديل</b>: تغير اللاعب اللي بتتحكم فيه.<br>' +
-      '• <b>الكاميرا</b> (فوق يمين) بتغير زاوية الكاميرا، وزر الإيقاف فوق شمال.<br>' +
-      '• على الكمبيوتر: الأسهم أو WASD للحركة، J تمرير، K خلف الدفاع، L عرضية، مسافة تسديد.</div></div>' +
+      '<div class="card"><h3>الحركة</h3>' +
+      row('العصاية (شمال)', 'بتنقل اللاعب في أي اتجاه') +
+      row('الكاميرا (فوق يمين)', 'خلف اللاعب أو بعيدة') +
+      '</div>' +
+      '<div class="card"><h3>وانت معاك الكورة</h3>' +
+      row('تسديد', 'اضغط واستمر لحد ما القوة توصل اللي عايزه') +
+      row('تمرير', 'لأقرب زميل قدامك') +
+      row('عرضية', 'كرة عالية على منطقة الجزاء') +
+      row('خلف الدفاع', 'كرة في المساحة ورا الظهير') +
+      row('مهارة', 'تعدية سريعة، ليها وقت تهدئة') +
+      '</div>' +
+      '<div class="card"><h3>وانت من غير الكورة</h3>' +
+      row('تمرير', 'بيعمل تدخل على اللي معاه الكورة') +
+      row('تبديل', 'تنقل التحكم لأقرب لاعب للكورة') +
+      '</div>' +
+      '<div class="card"><h3>على الكمبيوتر</h3>' +
+      row('الحركة', 'الأسهم أو WASD') +
+      row('تمرير / خلف الدفاع / عرضية', 'J / K / L') +
+      row('تسديد', 'مسافة') +
+      '</div>' +
       '<div class="card"><h3>المسيرة</h3><div class="news">' +
       'بتلعب ماتشات فريقك في الدوري، ٢٢ ماتش في الموسم. تقييمك في كل ماتش بيحدد العروض اللي توصلك. ' +
       'أول فريقين بيصعدوا لدوري أعلى، وآخر فريقين بيهبطوا. ' +
       'العقد ليه مدة، ولما يخلص لازم تجدد أو تنتقل. الإصابة بتحرمك من ماتشات. ' +
-      'نقاط التدريب بتجيبها من كل ماتش وتطور بيها مهاراتك، وكل ما تطلع فوق تقرب من الكرة الذهبية.</div></div>' +
+      'نقاط التدريب بتجيبها من كل ماتش وتطور بيها مهاراتك.</div></div>' +
       '<button class="btn ghost" id="btnBack">رجوع</button>', 'howto');
     $('#btnBack').onclick = menu;
   }
@@ -4592,21 +4836,49 @@ G.Screens = (function () {
     var C = G.Career.C;
     var bd = C.ballonDor;
     if (!bd) {
-      G.UI.setScreen('<div class="brand"><h1 style="font-size:clamp(20px,5.5vw,28px)">الكرة الذهبية</h1>' +
-        '<p>الترتيب بيظهر في نهاية كل موسم</p></div>' +
-        '<div class="card"><div class="news">الترتيب بيتحسب من أهدافك وصناعتك وتقييمك وقوة الدوري اللي بتلعب فيه. ' +
-        'عشان تنافس على الكرة الذهبية لازم تكون في دوري كبير.</div></div>' +
+      var proj = Math.round(G.Career.ballonDorScore());
+      var lg = G.Career.myLeague();
+      G.UI.setScreen(
+        '<div class="card" style="text-align:center">' +
+        '<div style="font-size:60px;line-height:1;filter:drop-shadow(0 6px 18px rgba(247,201,72,.45))">🏆</div>' +
+        '<div class="big" style="margin-top:10px" dir="ltr">' + proj + '</div>' +
+        '<div class="mini">نقاطك في سباق الكرة الذهبية لحد دلوقتي</div>' +
+        '</div>' +
+        '<div class="card"><h3>إيه اللي بيتحسب</h3>' +
+        (function () {
+          var st = C.seasonStats, apps = st.apps || 0;
+          var avg = apps ? st.ratingSum / apps : 6;
+          var g = Math.round(st.goals * 2.2), a = Math.round(st.assists * 1.4), r = Math.round(avg * 4);
+          var tierPts = proj - g - a - r;
+          function row(k, v, n) { return '<div class="row"><span class="k">' + k + '</span><span class="v">' + v +
+            (n != null ? ' <span class="mini" dir="ltr">(' + n + ')</span>' : '') + '</span></div>'; }
+          return row('أهدافك', st.goals, g) +
+            row('صناعتك', st.assists, a) +
+            row('متوسط تقييمك' + (apps ? '' : ' (افتراضي قبل أول ماتش)'), apps ? avg.toFixed(1) : '6.0', r) +
+            row('وزن الدوري: ' + lg.name, '', tierPts) +
+            '<div class="row"><span class="k" style="font-weight:800">المجموع</span><span class="v hl" dir="ltr">' + proj + '</span></div>';
+        })() +
+        '<div class="mini" style="margin-top:10px">الأهداف والصناعة والتقييم بيحسبوا، والدوري الكبير بيديك وزن أكبر. ' +
+        'الترتيب الكامل — أحسن عشرة ومكانك بينهم — بيظهر في نهاية الموسم.</div></div>' +
         '<button class="btn ghost" id="btnBack">رجوع</button>', 'ballondor');
       $('#btnBack').onclick = hub;
       return;
     }
-    var rows = bd.list.map(function (x, i) {
+    var top = bd.list.slice(0, 10);
+    var meRow = null;
+    bd.list.forEach(function (x, i) { if (x.me && i >= 10) meRow = { x: x, i: i }; });
+    var rows = top.map(function (x, i) {
       return '<div class="row" style="' + (x.me ? 'color:#f7c948' : '') + '">' +
         '<span class="k" style="display:flex;align-items:center;gap:8px;' + (x.me ? 'color:#f7c948;font-weight:800' : '') + '">' +
         '<b style="min-width:18px">' + (i + 1) + '</b> ' + x.name +
         '<span class="mini" style="opacity:.75">' + x.club + '</span></span>' +
         '<span class="v">' + x.score + '</span></div>';
     }).join('');
+    if (meRow) {
+      rows += '<div class="row" style="color:#f7c948"><span class="k" style="color:#f7c948;font-weight:800">' +
+        '<b style="min-width:18px">' + (meRow.i + 1) + '</b> ' + meRow.x.name + ' <span class="mini">' + meRow.x.club + '</span></span>' +
+        '<span class="v">' + meRow.x.score + '</span></div>';
+    }
     G.UI.setScreen(
       '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(22px,6vw,32px)">الكرة الذهبية</h1>' +
       '<p>ترتيب موسم ' + bd.season + '</p></div>' +
@@ -4616,7 +4888,7 @@ G.Screens = (function () {
       '<div class="mini">' + bd.score + ' نقطة' + (bd.eligible ? '' : ' • لازم تلعب في دوري أكبر عشان تكسبها') + '</div>' +
       '<div class="mini" style="margin-top:8px">الفايز: <b>' + bd.winner + '</b> • ' + bd.winnerClub + '</div>' +
       '</div>' +
-      '<div class="card"><h3>الترتيب</h3>' + rows + '</div>' +
+      '<div class="card"><h3>أحسن عشرة</h3>' + rows + '</div>' +
       '<button class="btn ghost" id="btnBack">رجوع</button>', 'ballondor');
     $('#btnBack').onclick = hub;
   }
@@ -4765,7 +5037,7 @@ G.Screens = (function () {
     $('#btnMenu').onclick = menu;
   }
 
-  return {
+  return { headFor: headFor, fixturesScreen: fixturesScreen,
     menu: menu, create: create, hub: hub, table: table, training: training, profile: profile,
     offers: offers, settings: settingsScreen, howto: howto, showResult: showResult,
     showSeasonEnd: showSeasonEnd, ballondor: ballondor, clubScreen: clubScreen, endCareer: endCareer,
