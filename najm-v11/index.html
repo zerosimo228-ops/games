@@ -1079,6 +1079,11 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
   #screenRoot[data-screen="hub"] > .weekcard .cta2{background:#0f2a3f !important;color:#c8ff3d !important;
     border:1px solid rgba(200,255,61,.45) !important;box-shadow:none !important}
 }
+
+.wkpips>span{font-size:11px;font-weight:700;color:#9fb3c9;white-space:nowrap}
+
+.trw{font-size:11.5px;font-weight:800;white-space:nowrap}
+.trbar{margin-top:5px;height:5px}
 </style>
 </head>
 <body>
@@ -4061,6 +4066,7 @@ G.Career = (function () {
       points: 3,
       energy: 3,
       weekActs: [],
+      trust: 55,
       money: 0,
       wage: 1800,
       value: 40000,
@@ -4427,6 +4433,7 @@ G.Career = (function () {
     var fx = nextFixture();
     if (!fx) { endSeason(); return; }
     if (C.injury > 0) { G.toast('انت مصاب، الماتش هيتلعب من غيرك'); simulateMatch(fx); return; }
+    if (!willStart()) { benchMatch(); G.Screens.hub(); return; }
     var mine = myClub();
     var opp = clubOf(C.leagueIdx, fx.opp);
     var dScale = [0.85, 1.0, 1.20][settings.difficulty | 0];
@@ -4501,6 +4508,7 @@ G.Career = (function () {
       progressValue(rating, us.goals);
       checkAchievements(us, rating);
       addMorale((gf > ga ? 5 : (gf < ga ? -5 : 0)) + (rating >= 8 ? 4 : (rating < 6.3 ? -4 : 0)));
+      addTrust(rating >= 8 ? 7 : (rating >= 7 ? 3 : (rating >= 6.3 ? 0 : -6)));
       // injuries
       var injChance = 0.06 + (1 - C.attr.physical / 100) * 0.06;
       if (Math.random() < injChance) {
@@ -4977,6 +4985,42 @@ G.Career = (function () {
     return { ok: true, t: t };
   }
 
+  // ---------- the manager's trust: does he start you? ----------
+  function trust() {
+    if (!C) return 55;
+    if (C.trust == null) C.trust = 55;
+    return clamp(C.trust, 0, 100);
+  }
+  function addTrust(n) {
+    if (!C) return;
+    C.trust = clamp(trust() + n, 0, 100);
+  }
+  function willStart() {
+    if (!C) return true;
+    if (C.injury > 0) return false;
+    var t = trust();
+    if (t >= 50) return true;
+    if (t >= 42 && lastAvg(3) >= 7.0) return true;
+    return false;
+  }
+  function trustWord() {
+    if (!C) return '';
+    if (C.injury > 0) return 'مصاب';
+    return willStart() ? 'مقتنع بيك — أساسي' : 'مش مقتنع — على الدكة';
+  }
+  function benchMatch() {
+    var fx = nextFixture();
+    if (!fx) { endSeason(); return false; }
+    simulateMatch(fx);
+    var res = C.matches[C.matches.length - 1];
+    var won = res && res.gf > res.ga, drew = res && res.gf === res.ga;
+    addTrust(won ? 2 : (drew ? 1 : -1));
+    addNews('قعدت على الدكة في ماتش ' + (res ? res.opp : 'الخصم') + ' — المدرب مش مقتنع لسه.');
+    save();
+    G.toast('قعدت على الدكة، الماتش اتلعب من غيرك');
+    return true;
+  }
+
   // ---------- training ----------
   function train(key) {
     if (C.points <= 0) { G.toast('مفيش نقاط تدريب'); return false; }
@@ -5289,6 +5333,7 @@ G.Career = (function () {
     canRetire: canRetire, retire: retire, oppStar: oppStar, startSeason: startSeason,
     morale: morale, moraleWord: moraleWord, pendingEvent: pendingEvent,
     energy: energy, weekActions: weekActions, weekAct: weekAct, resetWeek: resetWeek,
+    trust: trust, addTrust: addTrust, willStart: willStart, trustWord: trustWord, benchMatch: benchMatch,
     pop: pop, addPop: addPop, popWord: popWord, queuePress: queuePress, answerPress: answerPress,
     paperHeadlines: paperHeadlines, inbox: inbox, addHeadline: addHeadline,
     phone: phone, threads: function () { return THREADS; }, unread: unread, openThread: openThread,
@@ -5621,6 +5666,8 @@ G.Screens = (function () {
       '<div class="row"><span class="k">العقد</span><span class="v">' + contractTxt + ' • ' + moneyExact(C.wage) + '/أسبوع</span></div>' +
       '<div class="row"><span class="k">قيمتك السوقية</span><span class="v hl">' + money(C.value) + '</span></div>' +
       (C.form.length ? '<div class="row"><span class="k">آخر ماتشات</span><span class="v">' + formDots(C.form) + '</span></div>' : '') +
+      '<div class="row"><span class="k">المدرب</span><span class="v" style="color:' + (G.Career.willStart() ? '#c8ff3d' : '#e05a5a') + '">' + G.Career.trustWord() +
+      '<div class="bar" style="margin-top:4px"><i style="width:' + Math.round(G.Career.trust()) + '%;background:' + (G.Career.willStart() ? '#c8ff3d' : '#e05a5a') + '"></i></div></span></div>' +
       '<div class="row"><span class="k">المعنويات</span><span class="v">' + G.Career.moraleWord() + ' • ' + Math.round(G.Career.morale()) +
       '<div class="bar" style="margin-top:4px"><i style="width:' + Math.round(G.Career.morale()) + '%;background:' + (G.Career.morale() >= 60 ? '#43c07a' : (G.Career.morale() >= 35 ? '#e0b24a' : '#e05a5a')) + '"></i></div></span></div>' +
       (C.injury > 0 ? '<div class="row"><span class="k">الإصابة</span><span class="v" style="color:#e05a5a">غايب ' + C.injury + ' ماتش</span></div>' : '') +
@@ -5724,6 +5771,11 @@ G.Screens = (function () {
         '<div class="warn">انت مصاب — الماتش هيتلعب من غيرك</div>' +
         '<button class="cta2" id="btnPlay">عدّي الماتش</button></div>';
     }
+    if (!G.Career.willStart()) {
+      return '<div class="hcard" id="secMatch">' + head + vs +
+        '<div class="warn">المدرب مش مقتنع — هتبدأ على الدكة</div>' +
+        '<button class="cta2" id="btnPlay">اتفرج على الماتش</button></div>';
+    }
     return '<div class="hcard" id="secMatch">' + head + vs +
       '<button class="cta2" id="btnPlay"><i class="tri"></i>العب الماتش</button></div>';
   }
@@ -5753,10 +5805,14 @@ G.Screens = (function () {
 
     var wk = G.Career.energy();
     var weekBlock = '<div class="hcard weekcard"><div class="ct"><b>أسبوعك</b>' +
-      '<span>' + (wk > 0 ? wk + ' قرار لسه' : 'خلصت قراراتك') + '</span></div>' +
+      '<span>' + (wk >= 3 ? '٣ قرارات لسه' : (wk === 2 ? 'قرارين لسه' : (wk === 1 ? 'قرار واحد لسه' : 'خلصت قراراتك'))) + '</span></div>' +
       '<div class="piprow"><span>الطاقة</span><i class="pips">' +
       [0, 1, 2].map(function (k) { return '<i class="' + (k < wk ? 'on' : '') + '"></i>'; }).join('') +
       '</i></div>' +
+      '<div class="piprow"><span>المدرب</span><span class="trw" style="color:' +
+      (G.Career.willStart() ? '#c8ff3d' : '#e05a5a') + '">' + G.Career.trustWord() + '</span></div>' +
+      '<div class="bar trbar"><i style="width:' + Math.round(G.Career.trust()) + '%;background:' +
+      (G.Career.willStart() ? '#c8ff3d' : '#e05a5a') + '"></i></div>' +
       '<button class="cta2" id="btnWeek">' + (wk > 0 ? 'قرر قرارات الأسبوع' : 'شوف أسبوعك') + '</button></div>';
     var more = '<div class="moreh" id="hMore">المزيد</div><div class="grid2">' +
       '<button class="btn ghost sm" id="btnFixtures" style="margin-top:0">ماتشات الموسم</button>' +
@@ -6106,8 +6162,8 @@ G.Screens = (function () {
     }).join('');
     G.UI.setScreen(
       '<div class="shead wkhdr"><div class="shead-txt"><b>أسبوعك</b>' +
-      '<span>' + (e > 0 ? 'لسه عندك ' + e + ' من 3' : 'خلصت قرارات الأسبوع') + '</span></div>' +
-      '<div class="wkpips"><i class="pips">' +
+      '<span>تلات قرارات بس قبل الماتش الجاي</span></div>' +
+      '<div class="wkpips"><span>الطاقة</span><i class="pips">' +
       [0, 1, 2].map(function (k) { return '<i class="' + (k < e ? 'on' : '') + '"></i>'; }).join('') +
       '</i></div></div>' +
       '<div class="wacts">' + cards + '</div>' +
