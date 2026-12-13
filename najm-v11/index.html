@@ -39,6 +39,9 @@ body{position:fixed;inset:0}
   border-radius:var(--r);padding:14px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .card h3{margin:0 0 10px;font-size:15px;color:var(--gold);font-weight:700}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row.kv{align-items:flex-start}
+.row.kv .k{line-height:1.45}
+.row.kv .v{text-align:left;line-height:1.45}
 .row+.row{margin-top:9px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.07)}
 .row .k{color:var(--dim);font-size:13px}
 .row .v{font-weight:700;font-size:14px}
@@ -2102,7 +2105,7 @@ G.Match = (function () {
       }
       var sp = len2(b.vx, b.vz);
       if (sp > 0.01) {
-        var dec = (2.6 + sp * 0.35) * dt;
+        var dec = (1.5 + sp * 0.20) * dt;
         var ns = Math.max(0, sp - dec);
         b.vx *= ns / sp; b.vz *= ns / sp;
       }
@@ -2648,7 +2651,7 @@ G.Control = (function () {
       var spd = G.MatchAI.speedOf(p) * (M.ball.owner === p ? 0.92 : 1.0);
       if (p.sprintT > 0) spd *= 1.35;
       var ax = w[0] * spd - p.vel.x, az = w[1] * spd - p.vel.z;
-      var maxA = 30 * dt, al = len2(ax, az);
+      var maxA = 36 * dt, al = len2(ax, az);
       if (al > maxA) { ax *= maxA / al; az *= maxA / al; }
       p.vel.x += ax; p.vel.z += az;
     } else {
@@ -2670,7 +2673,7 @@ G.Control = (function () {
     p.pos.x = clamp(p.pos.x, -PITCH.L / 2 + 0.8, PITCH.L / 2 - 0.8);
     p.pos.z = clamp(p.pos.z, -PITCH.W / 2 + 0.8, PITCH.W / 2 - 0.8);
     var sp = len2(p.vel.x, p.vel.z);
-    if (sp > 0.5) p.facing = angleLerp(p.facing, Math.atan2(p.vel.x, p.vel.z), 1 - Math.exp(-12 * dt));
+    if (sp > 0.5) p.facing = angleLerp(p.facing, Math.atan2(p.vel.x, p.vel.z), 1 - Math.exp(-18 * dt));
     M.stats.distance += sp * dt;
   }
 
@@ -2755,10 +2758,11 @@ G.Control = (function () {
     var gk = M.teams[1 - p.team].players[0];
     var side = gk && gk.pos.z > 0 ? -1 : 1;
     var corner = side * (PITCH.GOAL_W / 2 - 0.85);
-    var err = (1 - acc) * 2.4;
-    var aimZ = clamp(corner + rand(-err, err), -PITCH.GOAL_W / 2 - 1.5, PITCH.GOAL_W / 2 + 1.5);
-    var sp = clamp(19 + power * 16, 19, 35);
-    var lift = clamp(d * 0.13, 1.0, 4.5) * (0.35 + power * 0.65);
+    var err = (1 - acc) * 1.15;
+    var aimZ = clamp(corner + rand(-err, err), -PITCH.GOAL_W / 2 + 0.45, PITCH.GOAL_W / 2 - 0.45);
+    var sp = clamp(22 + power * 15, 22, 37);
+    // keep the ball down for close shots, lift it only from range
+    var lift = clamp(d * 0.10, 0.6, 3.4) * (0.30 + power * 0.55);
     G.Match.kick(b, p, gx - p.pos.x, aimZ - p.pos.z, sp, lift);
     M.stats.shots[p.team]++;
     M.userStats.shots++;
@@ -2800,7 +2804,7 @@ G.Control = (function () {
       }
     }
     // shoot charge
-    if (inp.shootDown) { charging = true; charge = Math.min(1, charge + dt / 0.85); }
+    if (inp.shootDown) { charging = true; charge = Math.min(1, charge + dt / 0.70); }
     else if (charging) {
       charging = false;
       doShoot(M, charge);
@@ -4800,7 +4804,7 @@ G.Screens = (function () {
 
   // ---------------- how to play ----------------
   function howto() {
-    function row(k, v) { return '<div class="row"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
+    function row(k, v) { return '<div class="row kv"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
     G.UI.setScreen(
       '<div class="card"><h3>الحركة</h3>' +
       row('العصاية (شمال)', 'بتنقل اللاعب في أي اتجاه') +
