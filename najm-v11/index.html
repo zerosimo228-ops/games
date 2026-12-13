@@ -217,6 +217,30 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .handprev i{position:absolute;bottom:5px;display:block}
 .handprev .hp-stick{width:18px;height:18px;border-radius:50%;background:#9fc2e6;box-shadow:inset 0 -2px 4px rgba(0,0,0,.4)}
 .handprev .hp-btns{width:24px;height:15px;border-radius:4px;background:#e05a5a;box-shadow:inset 0 -2px 4px rgba(0,0,0,.35)}
+
+/* ---------- premium hero header (hub) ---------- */
+.hero{position:relative;margin:10px 0 4px;padding:16px 16px 12px;border-radius:22px;overflow:hidden;
+  background:radial-gradient(120% 140% at 85% -20%,rgba(247,201,72,.22),rgba(247,201,72,0) 55%),
+             linear-gradient(160deg,#12253c 0%,#0d1a2b 55%,#0a1421 100%);
+  border:1px solid rgba(255,255,255,.10);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 40%)}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hero-club{display:flex;align-items:center;gap:10px;min-width:0}
+.hero-club b{display:block;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-club span{display:block;font-size:11px;color:var(--dim)}
+.hero-ovr{flex:0 0 auto;width:62px;height:62px;border-radius:50%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#ffe9a8,#f0c66b 60%,#c9962f);
+  color:#1a1206;box-shadow:0 8px 22px rgba(240,198,107,.35)}
+.hero-ovr b{font-size:23px;line-height:1;font-weight:900}
+.hero-ovr span{font-size:9px;font-weight:800;letter-spacing:.2px}
+.hero-name{margin-top:12px;font-size:19px;font-weight:900;color:#fff}
+.hero-name span{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:#9fb3c9}
+.hero-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px;
+  border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+.hero-stats div{text-align:center}
+.hero-stats b{display:block;font-size:16px;font-weight:900;color:#fff}
+.hero-stats span{display:block;font-size:10px;color:var(--dim);margin-top:1px}
 </style>
 </head>
 <body>
@@ -3743,14 +3767,38 @@ G.Screens = (function () {
       '<div class="mini">' + posName(C.position) + ' • ' + C.age + ' سنة • ' + (C.foot === 'right' ? 'يمين' : 'شمال') + '</div>' +
       '<div class="mini" style="margin-top:6px;display:flex;align-items:center;gap:6px">' + crest(club.name, club.colors) + ' <span>' + club.name + '</span></div>' +
       '</div></div>' +
-      '<div class="row"><span class="k">الدوري</span><span class="v">' + G.Career.myLeague().name + '</span></div>' +
-      '<div class="row"><span class="k">الموسم</span><span class="v">' + C.season + (C.week > 0 ? ' • المركز ' + G.Career.myPosition() : ' • لسه مفيش ماتشات') + '</span></div>' +
       '<div class="row"><span class="k">العقد</span><span class="v">' + contractTxt + ' • ' + money(C.wage) + '/أسبوع</span></div>' +
       '<div class="row"><span class="k">قيمتك السوقية</span><span class="v hl">' + money(C.value) + ' جنيه</span></div>' +
       (C.form.length ? '<div class="row"><span class="k">آخر ماتشات</span><span class="v">' + formDots(C.form) + '</span></div>' : '') +
       '<div class="row"><span class="k">المعنويات</span><span class="v">' + G.Career.moraleWord() + ' • ' + Math.round(G.Career.morale()) +
       '<div class="bar" style="margin-top:4px"><i style="width:' + Math.round(G.Career.morale()) + '%;background:' + (G.Career.morale() >= 60 ? '#43c07a' : (G.Career.morale() >= 35 ? '#e0b24a' : '#e05a5a')) + '"></i></div></span></div>' +
       (C.injury > 0 ? '<div class="row"><span class="k">الإصابة</span><span class="v" style="color:#e05a5a">غايب ' + C.injury + ' ماتش</span></div>' : '') +
+      '</div>';
+  }
+
+  function heroCard(C) {
+    var club = G.Career.myClub();
+    var lg = G.Career.myLeague();
+    var ovr = G.Career.ovr();
+    var ss = C.seasonStats;
+    var avg = G.Career.seasonAvg();
+    var pos = G.Career.myPosition();
+    return '<div class="hero">' +
+      '<div class="hero-top">' +
+        '<div class="hero-club">' + crest(club.name, club.colors, 'lg') +
+          '<div><b>' + club.name + '</b><span>' + lg.name + '</span></div>' +
+        '</div>' +
+        '<div class="hero-ovr"><b>' + ovr + '</b><span>التقييم</span></div>' +
+      '</div>' +
+      '<div class="hero-name">' + C.name + '<span>' + posName(C.position) + ' • ' + C.age + ' سنة • م' + C.season +
+        (pos ? ' • المركز ' + pos : '') + '</span></div>' +
+      '<div class="hero-stats">' +
+        '<div><b>' + ss.apps + '</b><span>ماتش</span></div>' +
+        '<div><b>' + ss.goals + '</b><span>هدف</span></div>' +
+        '<div><b>' + ss.assists + '</b><span>صناعة</span></div>' +
+        '<div><b>' + (avg || '—') + '</b><span>التقييم</span></div>' +
+        '<div><b>' + Math.round(G.Career.morale()) + '</b><span>المعنويات</span></div>' +
+      '</div>' +
       '</div>';
   }
 
@@ -3804,8 +3852,8 @@ G.Screens = (function () {
         '<div class="evopts">' + optHtml + '</div></div>';
     }
     G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(22px,6vw,32px)">أسطورة الملعب</h1></div>' +
-      evBlock + playerCard(C) + matchBlock +
+      heroCard(C) +
+      evBlock + matchBlock + playerCard(C) +
       '<div class="card"><h3>الجدول</h3><table class="tbl"><tr><th>#</th><th class="nm">الفريق</th><th>لعب</th><th>نقط</th></tr>' + rows + '</table>' +
       '<button class="btn ghost sm" id="btnTable" style="margin-top:10px">الجدول والهدافين</button></div>' +
       '<div class="grid2">' +
