@@ -2144,18 +2144,7 @@ G.Scene = (function () {
       world.add(b);
     });
 
-    // floodlights
-    var lampMat = new THREE.MeshBasicMaterial({ color: 0xfff6d0 });
-    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (s) {
-      var tower = new THREE.Group();
-      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 26, 6),
-        new THREE.MeshLambertMaterial({ color: 0x2b3440 }));
-      pole.position.y = 13; tower.add(pole);
-      var panel = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 0.4), lampMat);
-      panel.position.y = 26; panel.rotation.x = -0.25; tower.add(panel);
-      tower.position.set(s[0] * (PITCH.L / 2 + 24), 0, s[1] * (PITCH.W / 2 + 22));
-      world.add(tower);
-    });
+    // no floodlight towers: this is a daylight ground, and the masts read as white poles
 
     scene.add(world);
     S.world = world;
@@ -3421,11 +3410,21 @@ G.MatchAI = (function () {
 
   function update(dt, M) {
     assignRoles(M);
+    // a called press: the man you pointed at goes for the carrier, hard, for a couple of seconds
+    var call = M.tmPress;
+    if (call && call.t > 0) {
+      call.t -= dt;
+      if (call.t <= 0) M.tmPress = null;
+    }
     for (var i = 0; i < M.players.length; i++) {
       var p = M.players[i];
       p.kickCd = Math.max(0, p.kickCd - dt);
       if (p === M.ctrl && M.cfg.mode !== 'ai') continue;      // user-controlled
       if (p.isGK) { updateGK(p, dt, M); continue; }
+      if (call && call.p === p && call.t > 0 && M.ball.owner && M.ball.owner.team !== p.team) {
+        steer(p, M.ball.owner.pos.x, M.ball.owner.pos.z, 1.18, dt, M);
+        continue;
+      }
       updateField(p, dt, M);
     }
     separate(M, dt);
@@ -3442,10 +3441,12 @@ G.MatchAI = (function () {
 G.Cam = (function () {
   // four fixed cameras, the way the reference game does it: the rig slides with the ball and
   // never rotates, zooms or shakes. The tilt is baked into the offsets.
+  // back = how far behind the ball along the attack, side = how far beyond the near touchline,
+  // high = height. back/side/high give a 30-35 degree tilt.
   var PRESETS = {
-    normal: { back: 12.0, side: 22.0, high: 16.0 },
-    close: { back: 9.0, side: 16.0, high: 11.5 },
-    far: { back: 17.0, side: 30.0, high: 22.5 },
+    normal: { back: 10.0, side: 12.0, high: 19.0 },
+    close: { back: 8.0, side: 9.0, high: 14.0 },
+    far: { back: 14.0, side: 18.0, high: 26.0 },
     behind: { back: 13.0, side: 3.0, high: 8.2 }
   };
   var pos = new THREE.Vector3(0, 16, -22), tgt = new THREE.Vector3(0, 0, 0);
@@ -3468,10 +3469,15 @@ G.Cam = (function () {
     var fx = b.x, fz = b.z;
     if (mode === 'behind') { fx = b.x * 0.55 + ctrl.pos.x * 0.45; fz = b.z * 0.45 + ctrl.pos.z * 0.55; }
     var wantX = fx - dir * pr.back;
-    var wantZ = fz - pr.side;
-    // stay inside the ground so the camera never ends up in the car park
+    // the rig lives outside the near touchline and slides along it: the stands stay a band
+    // at the top of the frame instead of turning into a wall when the ball goes wide
+    // the rig stays outside the near touchline but slides a third of the way across with the
+    // ball, so a ball on the far side is not 75 m away and the stands stay a band at the top
+    // the rig rides inside the near half, so the near stand is always behind the camera and the
+    // far stand stays a band at the top instead of turning into a wall at the corners
+    var wantZ = clamp(fz - pr.side, -14, -6);
     wantX = clamp(wantX, -PITCH.L / 2 - 18, PITCH.L / 2 + 18);
-    wantZ = clamp(wantZ, -PITCH.W / 2 - 26, PITCH.W / 2 + 8);
+    wantZ = clamp(wantZ, -PITCH.W / 2 - 30, -PITCH.W / 2 - 4);
     var k = snapNext ? 1 : 1 - Math.exp(-7.5 * dt);
     pos.x += (wantX - pos.x) * k;
     pos.z += (wantZ - pos.z) * k;
@@ -3500,7 +3506,7 @@ G.Cam = (function () {
 })();
 
 G.Control = (function () {
-  var charge = 0, charging = false, tackleT = 0, switchCd = 0, skillCd = 0;
+  var charge = 0, charging = false, tackleT = 0, switchCd = 0, skillCd = 0, slideCd = 0;
 
   function camWorld(jx, jy) {
     // screen right for a camera looking along f is (-f.z, f.x); the old (+f.z, -f.x) mirrored the stick
@@ -3524,6 +3530,14 @@ G.Control = (function () {
     var p = M.ctrl;
     if (!p) return;
     var st = stick();
+    if (p.pressT > 0) {
+      p.pressT -= dt;
+      var car = M.ball.owner;
+      if (car && car.team !== p.team) {
+        var pd = norm2(car.pos.x - p.pos.x, car.pos.z - p.pos.z);
+        st = { x: pd[0], z: pd[1], mag: 1 };
+      }
+    }
     var maxSpd = G.MatchAI.speedOf(p) * (M.ball.owner === p ? 0.90 : 1.0);
     if (p.sprintT > 0) maxSpd *= 1.32;
     var sp = len2(p.vel.x, p.vel.z);
@@ -3563,6 +3577,11 @@ G.Control = (function () {
       }
     }
     if (p.sprintT > 0) p.sprintT = Math.max(0, p.sprintT - dt);
+    if (p.slideT > 0) {
+      p.slideT -= dt;
+      p.vel.x *= 0.985; p.vel.z *= 0.985;
+      p.facing = p.slideDir;
+    }
     p.pos.x += p.vel.x * dt; p.pos.z += p.vel.z * dt;
     p.pos.x = clamp(p.pos.x, -PITCH.L / 2 + 0.8, PITCH.L / 2 - 0.8);
     p.pos.z = clamp(p.pos.z, -PITCH.W / 2 + 0.8, PITCH.W / 2 - 0.8);
@@ -3598,6 +3617,63 @@ G.Control = (function () {
       if (score > bestScore) { bestScore = score; best = q; }
     }
     return best;
+  }
+
+  // ---------- defending ----------
+  function press(M, hard) {
+    var p = M.ctrl, b = M.ball;
+    if (!p || !b.owner || b.owner.team === p.team) { buzz(6); return; }
+    p.pressT = hard ? 0.55 : 0.35;
+    p.sprintT = Math.max(p.sprintT, 0.5);
+    buzz(10);
+  }
+
+  function callTeammatePress(M) {
+    var b = M.ball;
+    if (!b.owner || b.owner.team === M.userTeam) { buzz(6); return; }
+    var best = null, bd = 1e9;
+    for (var i = 0; i < M.teams[M.userTeam].players.length; i++) {
+      var q = M.teams[M.userTeam].players[i];
+      if (q === M.ctrl || q.isGK) continue;
+      var d = dist2(q.pos.x, q.pos.z, b.owner.pos.x, b.owner.pos.z);
+      if (d < bd) { bd = d; best = q; }
+    }
+    if (!best) { buzz(6); return; }
+    M.tmPress = { p: best, t: 2.6 };
+    best.sprintT = 1.2;
+    G.UI.matchBanner('ضغط من ' + (best.name || '').split(' ')[0], 900);
+    buzz(12);
+  }
+
+  function slide(M) {
+    var p = M.ctrl, b = M.ball;
+    if (!p || slideCd > 0) return;
+    slideCd = 1.1;
+    p.slideT = 0.42;
+    p.vel.x = Math.sin(p.facing) * 8.4;
+    p.vel.z = Math.cos(p.facing) * 8.4;
+    p.slideDir = p.facing;
+    G.Audio.tackle(); buzz(20);
+    var tgt = b.owner;
+    if (tgt && tgt.team !== p.team && dist(p.pos.x, p.pos.z, tgt.pos.x, tgt.pos.z) < 2.6) {
+      var ch = clamp(0.25 + (p.attr.defending - tgt.attr.dribbling) / 300, 0.12, 0.62);
+      if (Math.random() < ch) {
+        b.owner = null; b.lastTouch = p;
+        b.vx = Math.sin(p.facing) * 7 + rand(-2, 2);
+        b.vz = Math.cos(p.facing) * 7 + rand(-2, 2);
+        b.cooldown = 0.12;
+        M.userStats.tackles++;
+        G.Match.setBanner('تدخل نضيف', 900);
+        G.Match.bump(0.2);
+      }
+    }
+  }
+
+  function tackle(M) {
+    var p = M.ctrl, b = M.ball;
+    if (!p) return;
+    if (b.owner && b.owner.team === p.team) { doPass(M, false); return; }
+    if (tackleT <= 0) { tackleT = 0.3; G.Audio.tackle(); buzz(20); }
   }
 
   function doPass(M, through) {
@@ -3724,14 +3800,43 @@ G.Control = (function () {
     buzz(14);
   }
 
+  // the pad changes with the moment: with the ball it is passing and shooting,
+  // without it the same four buttons become pressing and tackling
+  var lastCtx = null;
+  var LABELS = {
+    attack: { pass: ['✕', 'تمرير'], through: ['▲', 'بينية'], cross: ['■', 'عرضية'], shoot: ['●', 'تسديد'] },
+    defend: { pass: ['✕', 'ضغط'], through: ['▲', 'ضغط زميل'], cross: ['■', 'انزلاق'], shoot: ['●', 'افتكاك'] }
+  };
+  function setContext(ctx) {
+    if (ctx === lastCtx) return;
+    lastCtx = ctx;
+    var set = LABELS[ctx];
+    for (var k in set) {
+      var btn = document.querySelector('.abtn[data-a="' + k + '"]');
+      if (!btn) continue;
+      var bEl = btn.querySelector('b'), sEl = btn.querySelector('span');
+      if (bEl) bEl.textContent = set[k][0];
+      if (sEl) sEl.textContent = set[k][1];
+    }
+  }
+
   function update(dt, M) {
     if (!M || M.phase === 'end') return;
+    var attacking = !!(M.ball.owner && M.ball.owner.team === M.userTeam);
+    setContext(attacking ? 'attack' : 'defend');
     if (M.cfg.mode !== 'ai' && M.ctrl && !M.ctrl.isGK) moveUser(dt, M);
     switchCd = Math.max(0, switchCd - dt);
+    slideCd = Math.max(0, slideCd - dt);
     var inp = G.Input;
-    if (inp.pressed.pass) { doPass(M, false); inp.pressed.pass = false; }
-    if (inp.pressed.through) { doPass(M, true); inp.pressed.through = false; }
-    if (inp.pressed.cross) { doCross(M); inp.pressed.cross = false; }
+    if (attacking) {
+      if (inp.pressed.pass) { doPass(M, false); inp.pressed.pass = false; }
+      if (inp.pressed.through) { doPass(M, true); inp.pressed.through = false; }
+      if (inp.pressed.cross) { doCross(M); inp.pressed.cross = false; }
+    } else {
+      if (inp.pressed.pass) { press(M, false); inp.pressed.pass = false; }
+      if (inp.pressed.through) { callTeammatePress(M); inp.pressed.through = false; }
+      if (inp.pressed.cross) { slide(M); inp.pressed.cross = false; }
+    }
     if (inp.pressed.skill) { inp.pressed.skill = false; doSkill(M); }
     skillCd = Math.max(0, skillCd - dt);
     var skBtn = document.querySelector('.abtn.skill');
@@ -3746,11 +3851,17 @@ G.Control = (function () {
       }
     }
     // shoot charge
-    if (inp.shootDown) { charging = true; charge = Math.min(1, charge + dt / 0.70); }
-    else if (charging) {
-      charging = false;
-      doShoot(M, charge);
-      charge = 0;
+    if (attacking) {
+      if (inp.shootDown) { charging = true; charge = Math.min(1, charge + dt / 0.70); }
+      else if (charging) {
+        charging = false;
+        doShoot(M, charge);
+        charge = 0;
+      }
+    } else {
+      if (inp.shootDown && !inp._tackled) { inp._tackled = true; tackle(M); }
+      if (!inp.shootDown) inp._tackled = false;
+      charging = false; charge = 0;
     }
     G.UI.setCharge(charging ? charge : 0);
     if (M.aim) {
