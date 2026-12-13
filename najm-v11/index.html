@@ -908,6 +908,36 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
   #screenRoot[data-screen="press"] > .hcard:not(.qcard){grid-column:2;grid-row:2;align-self:start}
   .qbig{font-size:15px}
 }
+
+/* ===== v44: patience pips, offer-vs-ask, menu in landscape ===== */
+.piprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+.piprow>span{font-size:11px;font-weight:700;color:#9fb3c9;white-space:nowrap}
+.pips{display:inline-flex;gap:5px;align-items:center}
+.pips i{display:block;width:22px;height:7px;border-radius:4px;background:rgba(255,255,255,.14)}
+.pips i.on{background:#c8ff3d;box-shadow:0 0 10px rgba(200,255,61,.45)}
+.menu-chips span{color:#c8ff3d;background:rgba(200,255,61,.10);border-color:rgba(200,255,61,.30)}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot[data-screen="menu"]{grid-template-columns:minmax(0,440px);justify-content:center;align-content:start;gap:9px}
+  #screenRoot[data-screen="menu"] > *{grid-column:1;grid-row:auto}
+  #screenRoot[data-screen="menu"] .menu-hero{margin:0;padding:16px 14px 13px;
+    background:radial-gradient(120% 120% at 50% -10%,rgba(200,255,61,.20),rgba(200,255,61,0) 60%),
+               linear-gradient(165deg,#132741 0%,#0d1a2b 60%,#0a1421 100%)}
+  #screenRoot[data-screen="menu"] .menu-emblem{width:52px;height:52px;margin-bottom:8px;
+    background:radial-gradient(circle at 50% 32%,#e8ffb0,#c8ff3d 58%,#8fd41a)}
+  #screenRoot[data-screen="menu"] .menu-hero h1{font-size:30px;
+    background:linear-gradient(180deg,#fff,#d8ff7a 70%,#a8e62a);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+  #screenRoot[data-screen="menu"] .menu-chips{margin-top:9px}
+  #screenRoot[data-screen="menu"] .card{margin-top:2px}
+  #screenRoot[data-screen="menu"] .mini{margin:10px 0 2px}
+}
+
+/* v44b: the design layer kills every background-image (!important), so the menu
+   title lost its gradient fill and rendered transparent. Solid colours instead. */
+.menu-hero{background:#10233a !important}
+.menu-hero h1{color:#fff !important;-webkit-text-fill-color:#fff !important;letter-spacing:0}
+.menu-emblem{background:#c8ff3d !important}
+.menu-emblem:after{color:#0a1826 !important}
 </style>
 </head>
 <body>
@@ -5112,6 +5142,11 @@ G.Screens = (function () {
     else v = String(Math.round(n));
     return v + ' جنيه';
   }
+  function moneyExact(n) {
+    var s2 = String(Math.round(n)), t = '', i;
+    for (i = 0; i < s2.length; i++) { if (i > 0 && (s2.length - i) % 3 === 0) t += ','; t += s2.charAt(i); }
+    return t + ' جنيه';
+  }
   function stars(r) {
     return r >= 9 ? '★★★★★' : r >= 8 ? '★★★★☆' : r >= 7 ? '★★★☆☆' : r >= 6 ? '★★☆☆☆' : '★☆☆☆☆';
   }
@@ -5249,7 +5284,7 @@ G.Screens = (function () {
       row('المركز', posName(C.position) + ' • ' + (C.foot === 'right' ? 'يمين' : 'شمال')) +
       row('النادي', club.name) +
       row('مدة العقد', C.contract.seasons + ' مواسم') +
-      row('الأجر الأسبوعي', money(C.contract.wage)) +
+      row('الأجر الأسبوعي', moneyExact(C.contract.wage)) +
       '<div class="prow"><span class="pk">رقم القميص</span><span class="pv"><span class="nchips">' + chips + '</span></span></div>' +
       '<div class="psig"><svg viewBox="0 0 200 60" aria-hidden="true">' +
       '<path d="M6 46 C22 18 34 14 40 26 C46 38 34 52 30 44 C26 34 44 20 58 30 C72 40 66 50 78 44 ' +
@@ -5307,7 +5342,7 @@ G.Screens = (function () {
       '<div class="welclub">' + crest(club.name, club.colors, 'lg') + '<b>' + club.name + '</b></div>' +
       '<div class="welchips">' +
       '<span>' + C.contract.seasons + ' مواسم</span>' +
-      '<span>' + money(C.contract.wage) + ' / أسبوع</span>' +
+      '<span>' + moneyExact(C.contract.wage) + ' / أسبوع</span>' +
       '<span>رقم ' + (C.number || 9) + '</span>' +
       '</div>' +
       '<div class="shirtwrap"><svg viewBox="0 0 200 172" aria-hidden="true">' +
@@ -5331,7 +5366,7 @@ G.Screens = (function () {
       '<div class="mini">' + posName(C.position) + ' • ' + C.age + ' سنة • ' + (C.foot === 'right' ? 'يمين' : 'شمال') + '</div>' +
       '<div class="mini" style="margin-top:6px;display:flex;align-items:center;gap:6px">' + crest(club.name, club.colors) + ' <span>' + club.name + '</span></div>' +
       '</div></div>' +
-      '<div class="row"><span class="k">العقد</span><span class="v">' + contractTxt + ' • ' + money(C.wage) + '/أسبوع</span></div>' +
+      '<div class="row"><span class="k">العقد</span><span class="v">' + contractTxt + ' • ' + moneyExact(C.wage) + '/أسبوع</span></div>' +
       '<div class="row"><span class="k">قيمتك السوقية</span><span class="v hl">' + money(C.value) + '</span></div>' +
       (C.form.length ? '<div class="row"><span class="k">آخر ماتشات</span><span class="v">' + formDots(C.form) + '</span></div>' : '') +
       '<div class="row"><span class="k">المعنويات</span><span class="v">' + G.Career.moraleWord() + ' • ' + Math.round(G.Career.morale()) +
@@ -5980,10 +6015,15 @@ G.Screens = (function () {
       body = '<div class="hcard agentdeal"><div class="ct"><b>' + (o ? o.club.name : 'العرض') + '</b>' +
         '<span>الجولة ' + Math.min(3, n.round) + ' من 3</span></div>' +
         '<div class="negostats">' +
-        '<div><b class="num">' + (Math.round(n.ask).toLocaleString('en-US')) + '</b><span>الطلب الحالي (جنيه)</span></div>' +
+        '<div><b class="num" dir="ltr">' + (o ? Math.round(o.wage).toLocaleString('en-US') : '—') + '</b><span>عرض النادي</span></div>' +
+        '<div><b class="num" dir="ltr">' + Math.round(n.ask).toLocaleString('en-US') + '</b><span>طلبك</span></div>' +
         '<div><b class="num">' + n.seasons + '</b><span>مواسم</span></div>' +
-        '<div><b class="num">' + n.patience + '</b><span>صبر النادي</span></div>' +
-        '</div></div>' +
+        '</div>' +
+        '<div class="piprow"><span>صبر النادي</span><i class="pips">' +
+        [0, 1, 2].map(function (k) { return '<i class="' + (k < n.patience ? 'on' : '') + '"></i>'; }).join('') +
+        '</i></div>' +
+        (C.form && C.form.length ? '<div class="piprow"><span>آخر ' + C.form.length + ' ماتشات</span>' + formDots(C.form) + '</div>' : '') +
+        '</div>' +
         '<div class="chatlog agentchat">' + log + '</div>' + actions;
     }
     G.UI.setScreen(head + body +
@@ -6013,7 +6053,7 @@ G.Screens = (function () {
     var body = '';
     if (C.renewal) {
       body += '<div class="card" style="border-color:#f7c948"><h3>تجديد العقد</h3>' +
-        '<div class="news">عقدك خلص. ' + C.club.name + ' عارض عليك تجديد ' + C.renewal.seasons + ' مواسم بـ' + money(C.renewal.wage) + ' في الأسبوع.</div>' +
+        '<div class="news">عقدك خلص. ' + C.club.name + ' عارض عليك تجديد ' + C.renewal.seasons + ' مواسم بـ' + moneyExact(C.renewal.wage) + ' في الأسبوع.</div>' +
         '<button class="btn sm" id="btnRenew">جدد مع ' + C.club.short + '</button></div>';
     }
     if (!C.offers.length) {
@@ -6024,7 +6064,7 @@ G.Screens = (function () {
         return '<div class="card" style="margin:10px 0"><div class="row"><span class="v">' + crest(o.club.name, o.club.colors) + ' ' + o.club.name + '</span>' +
           '<span class="pill ' + (o.leagueIdx > C.leagueIdx ? 'win' : 'draw') + '">' + G.Career.leagueByIdx(o.leagueIdx).name + '</span></div>' +
           '<div class="statrow" style="margin-top:10px">' +
-          '<div><b dir="ltr">' + money(o.wage) + '</b><span>الراتب' + (o.wage > (C.contract ? C.contract.wage : 0) ? ' ▲' : '') + '</span></div>' +
+          '<div><b dir="ltr">' + moneyExact(o.wage) + '</b><span>الراتب' + (o.wage > (C.contract ? C.contract.wage : 0) ? ' ▲' : '') + '</span></div>' +
           '<div><b>' + o.seasons + '</b><span>مواسم</span></div>' +
           '<div><b>' + o.club.strength + '</b><span>قوة' + (o.club.strength > C.club.strength ? ' ▲' : (o.club.strength < C.club.strength ? ' ▼' : '')) + '</span></div>' +
           '</div>' +
@@ -6034,7 +6074,7 @@ G.Screens = (function () {
     }
     var con = C.contract || { seasons: 0, wage: 0 };
     var head = '<div class="card"><h3>عقدك الحالي</h3><div class="statrow">' +
-      '<div><b dir="ltr">' + money(con.wage) + '</b><span>الراتب</span></div>' +
+      '<div><b dir="ltr">' + moneyExact(con.wage) + '</b><span>الراتب</span></div>' +
       '<div><b>' + con.seasons + '</b><span>مواسم باقية</span></div>' +
       '<div><b>' + G.Career.ovr() + '</b><span>تقييمك</span></div>' +
       '<div><b>' + C.club.strength + '</b><span>قوة الفريق</span></div>' +
@@ -6362,12 +6402,12 @@ G.Screens = (function () {
         '<div style="min-width:0;flex:1"><b>' + o.club.name + '</b>' +
         '<span class="mini">' + G.Career.leagueByIdx(o.leagueIdx).name + '</span></div>' +
         '<span class="pill ' + (up ? 'win' : 'draw') + '">قوة ' + o.club.strength + '</span></div>' +
-        '<div class="offer-meta"><span>' + money(o.wage) + '<i>في الأسبوع</i></span>' +
+        '<div class="offer-meta"><span>' + moneyExact(o.wage) + '<i>في الأسبوع</i></span>' +
         '<span>' + o.seasons + '<i>مواسم</i></span></div>' +
         '<button class="btn sm" data-o="' + i + '">اقبل العرض</button></div>';
     }).join('') : '<div class="mini">مفيش عروض جديدة</div>';
     var renewalHtml = C.renewal ? '<div class="card" style="border-color:#f7c948"><h3>عقدك خلص</h3>' +
-      '<div class="news">' + C.club.name + ' عارض تجديد ' + C.renewal.seasons + ' مواسم بـ' + money(C.renewal.wage) + ' في الأسبوع.</div>' +
+      '<div class="news">' + C.club.name + ' عارض تجديد ' + C.renewal.seasons + ' مواسم بـ' + moneyExact(C.renewal.wage) + ' في الأسبوع.</div>' +
       '<button class="btn sm" id="btnRenew2">جدد</button></div>' : '';
     var ribbon = '';
     if (hist.trophy) ribbon = '<div class="ribbon">★ ' + hist.trophy + '</div>';
