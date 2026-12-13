@@ -2666,74 +2666,187 @@ G.Career = (function () {
     return 'زعلان جداً';
   }
 
+  // ---------- event helpers ----------
+  function A(k, n) { C.attr[k] = clamp(C.attr[k] + n, 1, 99); }
+  function CASH(n) { C.money = Math.max(0, C.money + n); }
+  function VAL(p) { C.value = Math.max(5000, Math.round(C.value * (1 + p))); }
+  function PTS(n) { C.points += n; }
+  function RISK(p) { if (Math.random() < p) { C.injury = Math.max(C.injury, randInt(1, 2)); return true; } return false; }
+
+  function hasOffers() { return !!(C.offers && C.offers.length); }
+  function isBigMatch() {
+    var fx = nextFixture(); if (!fx) return false;
+    var o = clubOf(C.leagueIdx, fx.opp);
+    return o.strength >= myClub().strength + 7;
+  }
+  function lastAvg(n) {
+    if (!C.form.length) return 0;
+    var s = C.form.slice(-n), t = 0;
+    for (var i = 0; i < s.length; i++) t += s[i];
+    return t / s.length;
+  }
+  function badRun() { return C.form.length >= 3 && lastAvg(3) < 6.6; }
+  function goodRun() { return C.form.length >= 3 && lastAvg(3) >= 7.6; }
+  function contractEnding() { return C.contract && C.contract.seasons <= 1; }
+  function goldenBoot() { return C.seasonStats.goals >= 8; }
+  function relegationBattle() { return C.week >= 8 && myPosition() >= 9; }
+  function titleRace() { return C.week >= 8 && myPosition() <= 2; }
+  function isYoung() { return C.age <= 19; }
+
+  function E(id, tag, when, title, text, opts) {
+    return { id: id, tag: tag, when: when, title: title, text: text, opts: opts };
+  }
+  function O(t, d, f) { return { t: t, d: d, f: f }; }
+
   var EVENTS = [
-    {
-      id: 'gym',
-      title: 'المدرب سابلك الاختيار',
-      text: 'المدرب قالك: عندك يوم فاضي، اختار انت عاوز تشتغل على ايه.',
-      opts: [
-        { t: 'حديد ولياقة', d: 'لياقة +2 • معنويات -4', f: function () { C.attr.physical = Math.min(99, C.attr.physical + 2); addMorale(-4); return 'شغلت حديد لحد ما رجلك تعبت، بس بقت أقوى.'; } },
-        { t: 'تدريب مهارات', d: 'مهارة +2 • معنويات -2', f: function () { C.attr.dribbling = Math.min(99, C.attr.dribbling + 2); addMorale(-2); return 'قعدت ساعتين على الكورة، المهارة بانت في التمرين.'; } },
-        { t: 'ريّح في البيت', d: 'معنويات +9 • نقاط تدريب +1', f: function () { addMorale(9); C.points += 1; return 'خدت يوم راحة، رجعت للمران وانته مبسوط.'; } }
-      ]
-    },
-    {
-      id: 'press',
-      title: 'صحفي وقفلك في الميكس',
-      text: 'صحفي سألك: انت شايف نفسك أحسن من مهاجم الفريق التاني؟',
-      opts: [
-        { t: 'أتكلم بثقة', d: 'قيمتك السوقية + • معنويات +4', f: function () { C.value = Math.round(C.value * 1.05); addMorale(4); return 'كلامك عمل عنوان، والجمهور حبك أكتر.'; } },
-        { t: 'أتواضع', d: 'معنويات +2 • المدرب راضي', f: function () { addMorale(2); C.points += 1; return 'المدرب قالك: كلامك كان صح، كمّل كده.'; } },
-        { t: 'أمشي من غير كلام', d: 'معنويات -3', f: function () { addMorale(-3); return 'الصحافة كتبت إنك متكبر، والفريق اتضايق.'; } }
-      ]
-    },
-    {
-      id: 'teammate',
-      title: 'زميلك في الفريق زعلان',
-      text: 'زميلك في الهجوم شاف إنك مش بتمررله خالص في الماتشات.',
-      opts: [
-        { t: 'أتكلم معاه', d: 'معنويات +7', f: function () { addMorale(7); return 'قعدت معاه وفهمت إنه محتاج الكورة، العلاقة بقت أحسن.'; } },
-        { t: 'أسيبه', d: 'معنويات -6 • لياقة +1', f: function () { addMorale(-6); C.attr.physical = Math.min(99, C.attr.physical + 1); return 'سبته وكمّلت تمرين لوحدك، بس الجو في الفريق بقى مش حلو.'; } }
-      ]
-    },
-    {
-      id: 'agent',
-      title: 'وكيلك جابلك إعلان',
-      text: 'وكيلك قالك: في شركة عاوزة اسمك في إعلان، بس التصوير هياخد يومين من الراحة.',
-      opts: [
-        { t: 'أوافق', d: 'فلوس + • معنويات -5', f: function () { C.money += 12000; addMorale(-5); return 'خدت 12 ألف من الإعلان، بس ضيّعت يومين تمرين.'; } },
-        { t: 'أرفض وأركز', d: 'معنويات +6 • نقاط +1', f: function () { addMorale(6); C.points += 1; return 'رفضت الإعلان، المدرب عرف وباركلك.'; } }
-      ]
-    },
-    {
-      id: 'fans',
-      title: 'الجمهور مستني منك حاجة',
-      text: 'قبل الديربي، الجمهور بيسألك في السوشيال لو هتسجل النهاردة.',
-      opts: [
-        { t: 'أوعدهم بهدف', d: 'معنويات +5 • ضغط أعلى', f: function () { addMorale(5); C.value = Math.round(C.value * 1.03); return 'وعدت الجمهور بهدف، والملعب كله مستنيك.'; } },
-        { t: 'أقول المهم الفريق', d: 'معنويات +2', f: function () { addMorale(2); return 'كلامك عجب المدرب، قال ده التفكير الصح.'; } }
-      ]
-    },
-    {
-      id: 'late',
-      title: 'اتأخرت على التمرين',
-      text: 'وصلت التمرين متأخر ربع ساعة، والمدرب واقف على الباب.',
-      opts: [
-        { t: 'أعتذر بصراحة', d: 'معنويات -2', f: function () { addMorale(-2); return 'المدرب قبل الاعتذار، بس قالك متتكررش.'; } },
-        { t: 'أألّف عذر', d: 'معنويات -8', f: function () { addMorale(-8); return 'المدرب عرف إنك بتكدب، والجو بينكم بقى مش حلو.'; } },
-        { t: 'أتمرن زيادة بعد المران', d: 'لياقة +1 • معنويات +3', f: function () { C.attr.physical = Math.min(99, C.attr.physical + 1); addMorale(3); return 'قعدت بعد المران لوحدك، المدرب شافك.'; } }
-      ]
-    },
-    {
-      id: 'captain',
-      title: 'المدرب بيفكر فيك',
-      text: 'المدرب قالك إنه بيفكر يديك شارة الكابتن الموسم الجاي، بس عاوز يشوف شخصيتك.',
-      opts: [
-        { t: 'أقوله أنا قدها', d: 'معنويات +8 • قيمة +', f: function () { addMorale(8); C.value = Math.round(C.value * 1.06); return 'المدرب عجبه كلامك، والشارة بقت قريبة.'; } },
-        { t: 'أقوله الأهم الفريق', d: 'معنويات +4 • نقاط +1', f: function () { addMorale(4); C.points += 1; return 'المدرب قال: ده الكلام اللي بحبه.'; } }
-      ]
-    }
+    E('gym', 'general', null, 'المدرب سابلك الاختيار', 'المدرب قالك: عندك يوم فاضي، اختار انت عاوز تشتغل على ايه.', [
+      O('حديد ولياقة', 'لياقة +2 • معنويات -4', function () { A('physical', 2); addMorale(-4); return 'شغلت حديد لحد ما رجلك تعبت، بس بقت أقوى.'; }),
+      O('تدريب مهارات', 'مهارة +2 • معنويات -2', function () { A('dribbling', 2); addMorale(-2); return 'قعدت ساعتين على الكورة، المهارة بانت في التمرين.'; }),
+      O('ريّح في البيت', 'معنويات +9 • نقطة تدريب', function () { addMorale(9); PTS(1); return 'خدت يوم راحة، رجعت للمران وانته مبسوط.'; })
+    ]),
+    E('press', 'general', null, 'صحفي وقفلك في الميكس', 'صحفي سألك: انت شايف نفسك أحسن من مهاجم الفريق التاني؟', [
+      O('أتكلم بثقة', 'قيمة +5% • معنويات +4', function () { VAL(0.05); addMorale(4); return 'كلامك عمل عنوان، والجمهور حبك أكتر.'; }),
+      O('أتواضع', 'معنويات +2 • نقطة تدريب', function () { addMorale(2); PTS(1); return 'المدرب قالك: كلامك كان صح، كمّل كده.'; }),
+      O('أمشي من غير كلام', 'معنويات -3', function () { addMorale(-3); return 'الصحافة كتبت إنك متكبر، والفريق اتضايق.'; })
+    ]),
+    E('teammate', 'general', null, 'زميلك في الفريق زعلان', 'زميلك في الهجوم شاف إنك مش بتمررله خالص في الماتشات.', [
+      O('أتكلم معاه', 'معنويات +7', function () { addMorale(7); return 'قعدت معاه وفهمت إنه محتاج الكورة، العلاقة بقت أحسن.'; }),
+      O('أسيبه', 'معنويات -6 • لياقة +1', function () { addMorale(-6); A('physical', 1); return 'سبته وكمّلت تمرين لوحدك، بس الجو في الفريق بقى مش حلو.'; })
+    ]),
+    E('ad_deal', 'general', null, 'وكيلك جابلك إعلان', 'وكيلك قالك: في شركة عاوزة اسمك في إعلان، بس التصوير هياخد يومين من الراحة.', [
+      O('أوافق', 'فلوس +12 ألف • معنويات -5', function () { CASH(12000); addMorale(-5); return 'خدت 12 ألف من الإعلان، بس ضيّعت يومين تمرين.'; }),
+      O('أرفض وأركز', 'معنويات +6 • نقطة تدريب', function () { addMorale(6); PTS(1); return 'رفضت الإعلان، المدرب عرف وباركلك.'; })
+    ]),
+    E('late', 'general', null, 'اتأخرت على التمرين', 'وصلت التمرين متأخر ربع ساعة، والمدرب واقف على الباب.', [
+      O('أعتذر بصراحة', 'معنويات -2', function () { addMorale(-2); return 'المدرب قبل الاعتذار، بس قالك متتكررش.'; }),
+      O('أألّف عذر', 'معنويات -8', function () { addMorale(-8); return 'المدرب عرف إنك بتكدب، والجو بينكم بقى مش حلو.'; }),
+      O('أتمرن زيادة بعد المران', 'لياقة +1 • معنويات +3', function () { A('physical', 1); addMorale(3); return 'قعدت بعد المران لوحدك، المدرب شافك.'; })
+    ]),
+    E('captain_offer', 'general', null, 'المدرب بيفكر فيك', 'المدرب قالك إنه بيفكر يديك شارة الكابتن الموسم الجاي، بس عاوز يشوف شخصيتك.', [
+      O('أقوله أنا قدها', 'معنويات +8 • قيمة +6%', function () { addMorale(8); VAL(0.06); return 'المدرب عجبه كلامك، والشارة بقت قريبة.'; }),
+      O('أقوله الأهم الفريق', 'معنويات +4 • نقطة تدريب', function () { addMorale(4); PTS(1); return 'المدرب قال: ده الكلام اللي بحبه.'; })
+    ]),
+    E('boots', 'general', null, 'شركة كوتشي عرضت عليك', 'شركة كوتشي عاوزة تلبسك كوتشيهم في الماتش الجاي، وهايدوك فلوس.', [
+      O('ألبسهم', 'فلوس +6 آلاف • معنويات +2', function () { CASH(6000); addMorale(2); return 'لبست الكوتشي الجديد، شكلك في الملعب بقى أحلى.'; }),
+      O('أكمل بكوتشيي', 'نقطة تدريب • معنويات -1', function () { PTS(1); addMorale(-1); return 'قلت مرتاح في كوتشيي، والشركة مشيت.'; })
+    ]),
+    E('diet', 'general', null, 'أخصائي تغذية جديد', 'النادي جاب أخصائي تغذية، وطلب منك تمشي على نظام أكلك مختلف خالص.', [
+      O('أمشي على النظام', 'لياقة +2 • معنويات -3', function () { A('physical', 2); addMorale(-3); return 'الأكل بقى سلق ومش حلو، بس جسمك بقى أخف.'; }),
+      O('أكمل أكلي', 'معنويات +3', function () { addMorale(3); return 'قلتله أنا مرتاح كده، وكمّلت أكلي عادي.'; })
+    ]),
+    E('pundit', 'general', null, 'محلل في التلفزيون انتقدك', 'محلل معروف قال في البرنامج إنك مش بتستحق مكانك في الفريق.', [
+      O('أرد عليه', 'قيمة +3% • معنويات -2', function () { VAL(0.03); addMorale(-2); return 'ردك انتشر، بس انت كمان اتضايقت.'; }),
+      O('أسكت وأرد في الملعب', 'معنويات +2 • نقطة تدريب', function () { addMorale(2); PTS(1); return 'سكت، وقعدت تمرين زيادة النهاردة.'; })
+    ]),
+    E('kid', 'general', null, 'طفل مستنيك عند البوابة', 'طفل صغير واقف عند بوابة التمرين وماسك قميصك وعاوز صورة.', [
+      O('أصوّر معاه وأكلمه', 'معنويات +5', function () { addMorale(5); return 'الطفل مشي فرحان، وانت حسيت إنك عملت حاجة حلوة.'; }),
+      O('مش فاضي', 'معنويات -4', function () { addMorale(-4); return 'سبته ومشيت، وحسيت بضيق بعدها.'; })
+    ]),
+    E('clips', 'general', null, 'المدرب ورّاك أخطاءك', 'المدرب قعدك تتفرج على فيديو لكل غلطة عملتها في آخر ماتش.', [
+      O('أتفرج وأتعلم', 'نقطة تدريب • معنويات -2', function () { PTS(1); addMorale(-2); return 'شوفت أخطاءك بنفسك، وده وجعك بس فهمت.'; }),
+      O('أقوله مش محتاج', 'معنويات +2', function () { addMorale(2); return 'قلتله أنا عارف أغلاطي، ومشيت.'; })
+    ]),
+    E('nightout', 'general', null, 'صحابك عازمينك', 'صحابك عازمينك تخرج قبل الماتش بيوم، وده وقت مران مهم.', [
+      O('أخرج معاهم', 'معنويات +7 • لياقة -2', function () { addMorale(7); A('physical', -2); return 'خرجت واتونست، بس رجلك تقلت في المران.'; }),
+      O('أرتاح في البيت', 'لياقة +1 • معنويات -3', function () { A('physical', 1); addMorale(-3); return 'نمت بدري، وصحابك زعلوا شوية.'; })
+    ]),
+    E('family', 'general', null, 'أهلك عايزينك', 'أهلك عايزينك تروح لهم النهاردة، وفي مران مسائي في نفس الوقت.', [
+      O('أروح لهم', 'معنويات +8', function () { addMorale(8); return 'قعدت مع أهلك، ورجعت مبسوط ومطمن.'; }),
+      O('أكمّل مران', 'نقطة تدريب • معنويات -5', function () { PTS(1); addMorale(-5); return 'كمّلت المران، بس حسيت بتقصير ناحية أهلك.'; })
+    ]),
+    E('viral', 'general', null, 'فيديو ليك انتشر', 'فيديو لمهارة عملتها في التمرين انتشر على السوشيال.', [
+      O('أستغل الفرصة', 'قيمة +4%', function () { VAL(0.04); return 'ناس كتير عرفت اسمك من الفيديو.'; }),
+      O('أمسحه وأركز', 'معنويات +2', function () { addMorale(2); return 'مسحت الفيديو، وقلت لنفسك ركز في الملعب.'; })
+    ]),
+    E('school', 'general', isYoung, 'امتحانات', 'امتحاناتك قربت، وفي نفس الوقت الموسم في نصه.', [
+      O('أذاكر', 'نقطة تدريب • معنويات -3', function () { PTS(1); addMorale(-3); return 'ذاكرت وانت مرهق، بس عرفت توازن.'; }),
+      O('أركز في الكورة', 'معنويات +2', function () { addMorale(2); return 'قلت الكورة أهم دلوقتي، وكمّلت مران براحتك.'; })
+    ]),
+    E('new_agent', 'general', null, 'وكيل أكبر عايز يمثلك', 'وكيل كبير معاه ناس مشهورة عايز يمثلك، بس عاوز عمولة مقدماً.', [
+      O('أوقّع معاه', 'قيمة +5% • فلوس -8 آلاف', function () { VAL(0.05); CASH(-8000); return 'وقّعت مع الوكيل الكبير، ودفعت العمولة.'; }),
+      O('أرفض', 'معنويات +2', function () { addMorale(2); return 'قلت مش وقتها، وكمّلت مع وكيلك القديم.'; })
+    ]),
+    E('charity', 'general', null, 'زيارة لمستشفى الأطفال', 'النادي رتّب زيارة لمستشفى الأطفال، والمدرب سايبها ليك تختار.', [
+      O('أروح', 'معنويات +4 • قيمة +2%', function () { addMorale(4); VAL(0.02); return 'الزيارة عملت صورة حلوة ليك، والناس حبتك.'; }),
+      O('أعتذر', 'معنويات -2', function () { addMorale(-2); return 'اعتذرت، وحسيت إنك كنت ممكن تروح.'; })
+    ]),
+    E('knee', 'general', null, 'شد في ركبك', 'حاسس بشد في ركبك من المران، وفيه ماتش بعد يومين.', [
+      O('أريّح ركبتي', 'لياقة -1 • مفيش إصابة', function () { A('physical', -1); return 'ريّحت ركبك، والشد خف.'; }),
+      O('أكمّل عادي', 'مخاطرة إصابة', function () { var hurt = RISK(0.35); return hurt ? 'كمّلت والركبة زادت، وانت مصاب دلوقتي.' : 'كمّلت والركبة استحملت.'; })
+    ]),
+    E('pens', 'general', null, 'مين هيسدد الضربات؟', 'المدرب بيسأل الفريق مين عايز يبقى مسدد الضربات الآتية.', [
+      O('أنا', 'قيمة +2% • معنويات +4', function () { VAL(0.02); addMorale(4); return 'رفعت إيدك، والمدرب وافق.'; }),
+      O('أسيبها لغيري', 'معنويات -2 • نقطة تدريب', function () { addMorale(-2); PTS(1); return 'قلت مش وقتي، وركزت في التمرين.'; })
+    ]),
+    E('captain_clash', 'general', null, 'الكابتن انتقدك', 'الكابتن قال قدام الفريق إنك بتلعب لنفسك مش للفريق.', [
+      O('أرد عليه', 'معنويات -5 • نقطة تدريب', function () { addMorale(-5); PTS(1); return 'اتخانقت معاه، بس بعدها اجتهدت أكتر.'; }),
+      O('أسمع وأسكت', 'معنويات +4', function () { addMorale(4); return 'سمعت كلامه من غير رد، والفريق شافك راجل.'; })
+    ]),
+    E('scout', 'general', null, 'سكاوت في المدرجات', 'في سكاوت من نادي أكبر قاعد في المدرجات النهاردة.', [
+      O('ألعب لنفسي وأبان', 'قيمة +3% • معنويات -2', function () { VAL(0.03); addMorale(-2); return 'حاولت تبان، وبعت كلام كتير على نفسك.'; }),
+      O('ألعب للفريق', 'نقطة تدريب • معنويات +2', function () { PTS(1); addMorale(2); return 'لعبت صح، والسكاوت كتب اسمك برضه.'; })
+    ]),
+    E('sleep', 'general', null, 'سهران على الموبايل', 'نممت متأخر خالص امبارح وانت بتتفرج على ماتشات.', [
+      O('أنام بدري النهاردة', 'لياقة +1', function () { A('physical', 1); return 'نمت بدري وصحيت فايق.'; }),
+      O('أكمل سهر', 'معنويات +2 • لياقة -1', function () { addMorale(2); A('physical', -1); return 'كمّلت سهر، والمران كان تقيل.'; })
+    ]),
+
+    E('offer_rumour', 'situation', hasOffers, 'صحفي سألك عن العرض', 'صحفي عرف إن فيه نادي كبير عايزك، وسألك قدام الكاميرا.', [
+      O('أأكد إن فيه عرض', 'معنويات +5 • قيمة +4%', function () { addMorale(5); VAL(0.04); return 'كلامك عن العرض خلّى قيمتك تعلى أكتر.'; }),
+      O('أنفي كل حاجة', 'معنويات -2 • جمهورك يرتاح', function () { addMorale(-2); return 'نفيت، والجمهور ارتاح إنك مش ماشي.'; })
+    ]),
+    E('offer_pressure', 'situation', hasOffers, 'وكيلك بيضغطك', 'وكيلك قالك: العرض ده مش هيتكرر، لازم تقرر بسرعة.', [
+      O('أقرر بسرعة', 'معنويات +3 • فلوس +10 آلاف', function () { CASH(10000); addMorale(3); return 'استعجلت ووقّعت حاجة صغيرة مع الوكيل، وخدت مقدم.'; }),
+      O('أخد وقتي', 'معنويات +1 • نقطة تدريب', function () { addMorale(1); PTS(1); return 'قلتله مش هتسرع، وركزت في التمرين.'; })
+    ]),
+    E('big_match', 'situation', isBigMatch, 'ماتش كبير جاي', 'المدرب جمع الفريق وقال إن الماتش الجاي هو اختبار الموسم.', [
+      O('أوعد المدرب بهدف', 'معنويات +6 • ضغط أعلى', function () { addMorale(6); return 'وعدت المدرب، وبقى في ضغط عليك.'; }),
+      O('أقوله هعمل اللي عليا', 'معنويات +3 • نقطة تدريب', function () { addMorale(3); PTS(1); return 'كلامك الهادي عجب المدرب.'; })
+    ]),
+    E('bad_run', 'situation', badRun, 'المدرب بيحذرك', 'المدرب قالك إن مكانك في التشكيل بقى في خطر لو المستوى ما اتحسنش.', [
+      O('أشتغل زيادة', 'لياقة +2 • معنويات -4', function () { A('physical', 2); addMorale(-4); return 'اشتغلت زيادة، وبقيت مرهق بس مصمم.'; }),
+      O('أطلب منه وقت', 'معنويات +2', function () { addMorale(2); return 'قعدت مع المدرب وشرحلك انه لسه واثق فيك.'; })
+    ]),
+    E('good_run', 'situation', goodRun, 'المدرب بيمدحك', 'المدرب قال قدام الكل إنك أحسن لاعب في الفريق دلوقتي.', [
+      O('أشكره وأكمل', 'معنويات +5 • نقطة تدريب', function () { addMorale(5); PTS(1); return 'شكرته وكمّلت بنفس الروح.'; }),
+      O('أطلب زيادة في الراتب', 'فلوس +4 آلاف • معنويات -3', function () { CASH(4000); addMorale(-3); return 'النادي وافق على زيادة صغيرة، بس المدرب مش عاجبه.'; })
+    ]),
+    E('rehab', 'situation', function () { return C.injury > 0; }, 'طريقة التأهيل', 'انت مصاب، وفي اختيار بين تأهيل سريع ومخاطرة، أو تأهيل كامل.', [
+      O('تأهيل سريع', 'ترجع بسرعة • مخاطرة', function () { if (C.injury > 1) C.injury--; var hurt = RISK(0.3); return hurt ? 'رجعت بسرعة والإصابة رجعت أقوى.' : 'رجعت بسرعة والركبة استحملت.'; }),
+      O('تأهيل كامل', 'معنويات +3 • لياقة +1', function () { addMorale(3); A('physical', 1); return 'اشتغلت على نفسك صح، وجسمك بقى أقوى.'; })
+    ]),
+    E('contract_talk', 'situation', contractEnding, 'النادي فتح مفاوضات', 'عقدك قرب يخلص، والنادي عايز يقعد معاك يتكلم.', [
+      O('أطلب راتب أعلى', 'فلوس +6 آلاف • معنويات -2', function () { CASH(6000); addMorale(-2); return 'النادي دفع زيادة، بس الجو اتحرج شوية.'; }),
+      O('أجدد من غير كلام', 'معنويات +6', function () { addMorale(6); return 'جددت من غير مشاكل، والجمهور حب ده.'; })
+    ]),
+    E('golden_boot', 'situation', goldenBoot, 'الكلام عن هداف الدوري', 'بقيت قريب من صدارة هدافي الدوري، والصحافة بتحسب معاك.', [
+      O('أعلن إن الهدف جايب الهداف', 'قيمة +4% • معنويات +4', function () { VAL(0.04); addMorale(4); return 'وعدت الجمهور بالهداف، والضغط زاد.'; }),
+      O('أقول الأهم الفريق', 'نقطة تدريب • معنويات +2', function () { PTS(1); addMorale(2); return 'قلت الأهم إن الفريق يكسب، والمدرب عجبه.'; })
+    ]),
+    E('relegation', 'situation', relegationBattle, 'اجتماع للفريق', 'الفريق قريب من الهبوط، والمدرب جمع اللاعيبة في غرفة الملابس.', [
+      O('أتكلم وأحمسهم', 'معنويات +6 • قيمة +2%', function () { addMorale(6); VAL(0.02); return 'كلامك حمّس الفريق، وبقيت صوت في الغرفة.'; }),
+      O('أسكت وأسمع', 'معنويات +2', function () { addMorale(2); return 'سمعت وسكت، وحسيت بالمسؤولية.'; })
+    ]),
+    E('title_race', 'situation', titleRace, 'ضغط الصدارة', 'انت في القمة، وكل ماتش بقى زي النهائي.', [
+      O('أتحمل الضغط', 'معنويات +5 • لياقة -1', function () { addMorale(5); A('physical', -1); return 'الضغط بيرفعك، بس بيتعب جسمك.'; }),
+      O('أبعد عن الكلام', 'معنويات +2', function () { addMorale(2); return 'قفلت السوشيال وركزت في الملعب.'; })
+    ]),
+    E('low_morale', 'situation', function () { return morale() < 40; }, 'حاسس إنك مش مبسوط', 'من كام يوم وانت حاسس إنك مش عاوز تلعب، ومش عارف السبب.', [
+      O('أتكلم مع المدرب', 'معنويات +9', function () { addMorale(9); return 'قعدت مع المدرب، وخففت اللي جواك.'; }),
+      O('أتكلم مع أهلك', 'معنويات +7 • لياقة +1', function () { addMorale(7); A('physical', 1); return 'أهلك سندوك، ورجعت أحسن.'; }),
+      O('أكمل لوحدي', 'معنويات -3', function () { addMorale(-3); return 'كمّلت لوحدك، والضيق زاد.'; })
+    ]),
+    E('high_morale', 'situation', function () { return morale() > 82; }, 'حاسس إنك مش بتغلط', 'حاسس إنك في أحسن فورمة، وإن مفيش حد يقدر يوقفك.', [
+      O('أستغل الفورمة', 'نقطة تدريب • قيمة +3%', function () { PTS(1); VAL(0.03); return 'استغليت الفورمة في تمرين زيادة.'; }),
+      O('أهدي نفسي', 'معنويات +2', function () { addMorale(2); return 'قلت لنفسك اهدى، لسه في شغل.'; })
+    ]),
+    E('academy_trial', 'situation', isYoung, 'نادي كبير عايز يجربك', 'نادي من دوري أعلى عايز يشوفك في تجربة يومين.', [
+      O('أروح التجربة', 'قيمة +7% • معنويات +3', function () { VAL(0.07); addMorale(3); return 'عملت تجربة كويسة، واسمك بقى معروف أكتر.'; }),
+      O('أرفض وأكمل مع فريقي', 'معنويات +5 • نقطة تدريب', function () { addMorale(5); PTS(1); return 'قلت مش وقته، وفريقي عرف وحبك أكتر.'; })
+    ])
   ];
+
+  function eventCount() { return EVENTS.length; }
 
   function eventById(id) {
     for (var i = 0; i < EVENTS.length; i++) if (EVENTS[i].id === id) return EVENTS[i];
@@ -2743,7 +2856,14 @@ G.Career = (function () {
   function rollEvent(force) {
     if (!C) return null;
     if (C.pendingEvent && !force) return eventById(C.pendingEvent);
-    var pool = EVENTS.filter(function (e) { return (C.recentEvents || []).indexOf(e.id) < 0; });
+    var pool = [];
+    for (var i = 0; i < EVENTS.length; i++) {
+      var ev = EVENTS[i];
+      if ((C.recentEvents || []).indexOf(ev.id) >= 0) continue;
+      if (ev.when && !ev.when()) continue;
+      pool.push(ev);
+      if (ev.tag === 'situation') { pool.push(ev); pool.push(ev); }
+    }
     if (!pool.length) pool = EVENTS.slice();
     var e = pool[randInt(0, pool.length - 1)];
     C.pendingEvent = e.id;
@@ -3314,7 +3434,8 @@ G.Career = (function () {
     setLook: function (l) { if (!C) return; C.look = { skin: l.skin, hair: l.hair }; save(); },
     setKit: function (k) { if (!C) return; C.club.colors = { shirt: k.shirt, shorts: k.shorts }; save(); },
     setName: function (n) { if (!C) return; C.name = n; save(); },
-    resolveEvent: resolveEvent, rollEvent: rollEvent, eventById: eventById,
+    resolveEvent: resolveEvent, rollEvent: rollEvent, eventById: eventById, eventCount: eventCount,
+    allEvents: function () { return EVENTS.map(function (e) { return { id: e.id, tag: e.tag, when: !!e.when, opts: e.opts.length }; }); },
     get lastResult() { return C && C.lastResult; }
   };
 })();
