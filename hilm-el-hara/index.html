@@ -1278,21 +1278,26 @@ function buildHuman(o){
   hairTop.scale.set(1.01,1.08,1.03);hairTop.position.y=0.006;head.add(hairTop);
   var hairBack=new THREE.Mesh(new THREE.SphereGeometry(0.114,18,14),hair);
   hairBack.scale.set(1.0,0.94,0.9);hairBack.position.set(0,0.004,-0.028);head.add(hairBack);
+  var lids=[];
+  head.userData.lids=lids;
   [-1,1].forEach(function(sd){
     var ear=new THREE.Mesh(new THREE.SphereGeometry(0.025,8,6),skin);
     ear.scale.set(0.5,1,0.8);ear.position.set(sd*0.104,-0.002,0.002);head.add(ear);
-    var socket=new THREE.Mesh(new THREE.SphereGeometry(0.0265,12,8),sm(0x7d5138,0.95));
-    socket.scale.set(1.05,0.68,0.3);socket.position.set(sd*0.039,0.011,0.0905);head.add(socket);
-    var sclera=new THREE.Mesh(new THREE.SphereGeometry(0.0134,14,10),new THREE.MeshBasicMaterial({color:0xbdb6a8}));
-    sclera.scale.set(1.1,0.78,0.5);sclera.position.set(sd*0.039,0.0105,0.1035);head.add(sclera);
-    var iris=new THREE.Mesh(new THREE.SphereGeometry(0.0087,12,8),new THREE.MeshBasicMaterial({color:0x1c1109}));
-    iris.scale.set(1,1,0.45);iris.position.set(sd*0.039,0.0105,0.1092);head.add(iris);
-    var pupil=new THREE.Mesh(new THREE.SphereGeometry(0.0042,8,6),new THREE.MeshBasicMaterial({color:0x050508}));
-    pupil.scale.set(1,1,0.5);pupil.position.set(sd*0.039,0.0105,0.1115);head.add(pupil);
-    var glint=new THREE.Mesh(new THREE.SphereGeometry(0.0017,6,4),new THREE.MeshBasicMaterial({color:0xffffff}));
-    glint.position.set(sd*0.039+0.0028,0.0142,0.1128);head.add(glint);
-    var brow=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.011,0.014),hair);
-    brow.position.set(sd*0.040,0.0365,0.0935);brow.rotation.z=sd*0.13;brow.rotation.x=-0.1;head.add(brow);
+    var socket=new THREE.Mesh(new THREE.SphereGeometry(0.0215,12,8),sm(0x7d5138,0.95));
+    socket.scale.set(1.05,0.66,0.3);socket.position.set(sd*0.0325,0.010,0.0915);head.add(socket);
+    var sclera=new THREE.Mesh(new THREE.SphereGeometry(0.0104,14,10),new THREE.MeshBasicMaterial({color:0xb2ab9d}));
+    sclera.scale.set(1.05,0.8,0.5);sclera.position.set(sd*0.0325,0.0095,0.1025);head.add(sclera);
+    var iris=new THREE.Mesh(new THREE.SphereGeometry(0.0064,12,8),new THREE.MeshBasicMaterial({color:0x1c1109}));
+    iris.scale.set(1,1,0.45);iris.position.set(sd*0.0325,0.0095,0.1078);head.add(iris);
+    var pupil=new THREE.Mesh(new THREE.SphereGeometry(0.0031,8,6),new THREE.MeshBasicMaterial({color:0x050508}));
+    pupil.scale.set(1,1,0.5);pupil.position.set(sd*0.0325,0.0095,0.1098);head.add(pupil);
+    var glint=new THREE.Mesh(new THREE.SphereGeometry(0.0013,6,4),new THREE.MeshBasicMaterial({color:0xffffff}));
+    glint.position.set(sd*0.0325+0.0022,0.0122,0.1108);head.add(glint);
+    var lid=new THREE.Mesh(new THREE.SphereGeometry(0.0118,12,8),skin);
+    lid.scale.set(1.12,0.5,0.62);lid.position.set(sd*0.0325,0.0152,0.1015);
+    lid.userData.y0=0.0152;lid.userData.k=0;head.add(lid);lids.push(lid);
+    var brow=new THREE.Mesh(new THREE.BoxGeometry(0.040,0.0095,0.013),hair);
+    brow.position.set(sd*0.0335,0.0325,0.0945);brow.rotation.z=sd*0.11;brow.rotation.x=-0.1;head.add(brow);
   });
   var bridge=new THREE.Mesh(new THREE.BoxGeometry(0.019,0.05,0.02),sm(0x8a5c3d,0.9));
   bridge.position.set(0,0.006,0.1005);head.add(bridge);
@@ -1302,10 +1307,10 @@ function buildHuman(o){
     var nostril=new THREE.Mesh(new THREE.SphereGeometry(0.0062,6,5),sm(0x5d3a28,0.9));
     nostril.scale.set(1,0.6,0.5);nostril.position.set(sd*0.0105,-0.0285,0.1105);head.add(nostril);
   });
-  var mouth=new THREE.Mesh(new THREE.TorusGeometry(0.0255,0.0038,6,16,Math.PI*0.92),new THREE.MeshBasicMaterial({color:0x4a2419}));
-  mouth.rotation.z=Math.PI+0.04;mouth.position.set(0,-0.0525,0.1015);head.add(mouth);
-  var lipLow=new THREE.Mesh(new THREE.SphereGeometry(0.016,10,8),new THREE.MeshBasicMaterial({color:0x6b3d2c}));
-  lipLow.scale.set(1.2,0.26,0.28);lipLow.position.set(0,-0.0605,0.1005);head.add(lipLow);
+  var mouth=new THREE.Mesh(new THREE.TorusGeometry(0.0205,0.0032,6,16,Math.PI*0.58),new THREE.MeshBasicMaterial({color:0x4a2419}));
+  mouth.rotation.z=Math.PI-0.14;mouth.position.set(0,-0.0505,0.1005);head.add(mouth);
+  var lipLow=new THREE.Mesh(new THREE.SphereGeometry(0.0125,10,8),new THREE.MeshBasicMaterial({color:0x5e3427}));
+  lipLow.scale.set(1.25,0.24,0.26);lipLow.position.set(0,-0.0585,0.0995);head.add(lipLow);
   var chin=new THREE.Mesh(new THREE.SphereGeometry(0.026,10,8),skin);
   chin.scale.set(1.15,0.6,0.6);chin.position.set(0,-0.085,0.080);head.add(chin);
 
@@ -1793,6 +1798,27 @@ window.__PITCH=PITCH;
 })();
 
 flushBatches();
+
+/* painted rooftops behind the far goal so the ground is not ringed by a blank slab */
+(function(){
+  var c=document.createElement('canvas');c.width=1024;c.height=384;var x=c.getContext('2d');
+  var sky=x.createLinearGradient(0,0,0,384);
+  sky.addColorStop(0,'#c6cfd4');sky.addColorStop(0.55,'#dbd5c2');sky.addColorStop(1,'#c6b394');
+  x.fillStyle=sky;x.fillRect(0,0,1024,384);
+  var tones=['#b9a68a','#c6b598','#a8977e','#cdbfa2','#b0a184'];
+  for(var i=0;i<30;i++){
+    var w=50+Math.random()*110,h=110+Math.random()*200,bx=-40+Math.random()*1064;
+    x.fillStyle=tones[i%tones.length];
+    x.fillRect(bx,384-h,w,h);
+    x.fillStyle='rgba(58,48,40,0.45)';
+    for(var yy=384-h+18;yy<368;yy+=28)for(var xx=bx+9;xx<bx+w-12;xx+=24)x.fillRect(xx,yy,11,15);
+    if(i%4===0){x.fillStyle='#6f6a60';x.fillRect(bx+w*0.3,384-h-16,16,16);}
+    if(i%5===0){x.strokeStyle='#4c4a45';x.lineWidth=3;x.beginPath();x.arc(bx+w*0.68,384-h-10,9,0,6.283);x.stroke();}
+  }
+  var t=tex(c,1,1);
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(34,10),new THREE.MeshBasicMaterial({map:t}));
+  m.position.set(0,5,PITCH.goalFar-3.4);scene.add(m);
+})();
 /* ================= people who actually walk about ================= */
 window.__frames=window.__frames||[];
 var WALKERS=[];
@@ -2005,6 +2031,20 @@ function step(dt){
     human.hips.position.y=0.9+Math.sin(t0*1.7)*0.008*idle-Math.abs(Math.sin(phase))*0.045*amp;
     human.hips.rotation.y=Math.sin(phase)*0.06*amp;
     human.head.rotation.x=-0.05+nrm*0.12;
+    var lids=human.head.userData&&human.head.userData.lids;
+    if(lids){
+      if(human.blinkT===undefined){human.blinkT=1.4+Math.random()*2.0;human.blinkHold=0;}
+      human.blinkT-=dt;
+      if(human.blinkT<=0){human.blinkT=2.3+Math.random()*3.3;human.blinkHold=0.13;}
+      if(human.blinkHold>0)human.blinkHold-=dt;
+      var bt=human.blinkHold>0?1:0;
+      for(var li=0;li<lids.length;li++){
+        var ld=lids[li];
+        ld.userData.k=ld.userData.k+(bt-ld.userData.k)*Math.min(1,20*dt);
+        ld.scale.y=0.5+ld.userData.k*2.1;
+        ld.position.y=ld.userData.y0-ld.userData.k*0.0052;
+      }
+    }
   }
   lean=lerp(lean,input.run&&spd>1.6?0.16:0.02,1-Math.exp(-6*dt));
   player.rotation.x=lean;
@@ -2769,6 +2809,15 @@ function makeOpponent(){
   opp={h:h,root:h.root,x:0,z:8,phase:0,face:0};
   return opp;
 }
+var opp2=null;
+function makeOpp2(){
+  if(opp2)return opp2;
+  var h=g.makeHuman({kit:0x7d3a34,trim:0xe8e2d2,shorts:0x1b1f26,skin:0x9a6a42,num:'5'});
+  h.root.visible=false;
+  g.add(h.root);
+  opp2={h:h,root:h.root,x:2.4,z:8,phase:0};
+  return opp2;
+}
 function animateOpp(o,spd){
   var amp=Math.min(1,spd/3.2);
   o.phase+=0.16*spd;
@@ -2799,6 +2848,8 @@ function place(){
   M.prevZ=SPOT.ball;M.kickCool=0;
   var o=makeOpponent();
   o.x=0;o.z=SPOT.opp;o.root.position.set(0,0,SPOT.opp);o.root.rotation.y=Math.PI;
+  var o2=makeOpp2();
+  o2.x=2.4;o2.z=SPOT.opp-1.8;o2.root.position.set(o2.x,0,o2.z);o2.root.rotation.y=Math.PI;
 }
 function start(cfg){
   if(M.active)return false;
@@ -2811,6 +2862,7 @@ function start(cfg){
   M.opp=M.cup?CUP.teams[Math.min(CUP.round,CUP.teams.length-1)]:(cfg.opp||'شارع المدرسة');
   buildGoals().visible=true;
   var o=makeOpponent();o.root.visible=true;
+  var o2=makeOpp2();o2.root.visible=true;
   var us=$('#mhUs'),them=$('#mhThem');
   if(us)us.textContent=M.side;
   if(them)them.textContent=M.opp;
@@ -2823,7 +2875,7 @@ function start(cfg){
   if(window.__toast)window.__toast(M.cup?('بطولة الحارة · الدور '+['الأول','التاني','النهائي'][Math.min(CUP.round,2)]+' من ٣'):('الماتش بدأ · '+M.side+' × '+M.opp));
   return true;
 }
-function stop(){
+function stop(){if(opp2)opp2.root.visible=false;
   M.active=false;
   if(goals)goals.visible=false;
   if(opp)opp.root.visible=false;
@@ -2855,11 +2907,13 @@ function finish(){
   if(M.cup){
     if(res==='win'){
       CUP.round++;
-      if(CUP.round>=CUP.teams.length){CUP.done=true;head='كسبت بطولة الحارة 🏆';tail='ثلاث ماتشات · الحارة بقت بطل';}
+      if(CUP.round>=CUP.teams.length){CUP.done=true;head='كسبت البطولة 🏆';tail='ثلاث ماتشات · الحارة بقت بطل';}
       else{head='كسبت الدور · فاضل '+(CUP.teams.length-CUP.round);tail='الدور الجاي: '+CUP.teams[CUP.round];}
     }else{head='خسرت الدور · جرّب تاني';tail='الدور: '+CUP.teams[Math.min(CUP.round,2)];}
     cupSave();
   }
+  var hd=document.querySelector('#matchEnd .card h3');
+  if(hd)hd.textContent=(M.cup&&CUP.done)?'بطل الحارة':(M.cup?'نهاية الدور':'نهاية الماتش');
   if(t)t.textContent=head;
   if(t)t.style.color=res==='win'?'#59d3a0':(res==='lose'?'#e08078':'#f2d79b');
   if(sub)sub.textContent=tail;
@@ -2883,7 +2937,8 @@ function goal(who){
     if(!M.active)return;
     g.setPos(0,SPOT.us);g.face(Math.PI);g.setBall(0,SPOT.ball);
     o.x=0;o.z=SPOT.opp;o.root.position.set(0,0,SPOT.opp);
-    M.prevZ=SPOT.ball;M.kickCool=0.4;
+    var o2=makeOpp2();o2.x=2.4;o2.z=SPOT.opp-1.8;o2.root.position.set(o2.x,0,o2.z);
+    M.prevZ=SPOT.ball;M.kickCool=0.4;M.clearCool=1.2;
   },900);
 }
 window.__matchTick=function(dt){
@@ -2920,6 +2975,31 @@ window.__matchTick=function(dt){
     if(M.prevZ>GOAL_OPP&&b.z<=GOAL_OPP){goal('us');}
     else if(M.prevZ<GOAL_OUR&&b.z>=GOAL_OUR){goal('them');}
   }
+  /* second defender: sits between the ball and the far goal, clears it if he gets there */
+  var o2=makeOpp2();
+  if(o2.root.visible){
+    var gx=0-b.x,gz=GOAL_OPP-b.z,gd=Math.hypot(gx,gz)||1;
+    var tx=b.x+gx/gd*2.1,tz=b.z+gz/gd*2.1;
+    var ddx=tx-o2.x,ddz=tz-o2.z,dd2=Math.hypot(ddx,ddz)||0.001;
+    var sp2=3.15;
+    if(dd2>0.25){
+      o2.x+=ddx/dd2*sp2*dt;o2.z+=ddz/dd2*sp2*dt;
+      o2.x=Math.max(-8.4,Math.min(8.4,o2.x));
+      o2.z=Math.max(GOAL_OPP+0.8,Math.min(GOAL_OUR-0.8,o2.z));
+      o2.root.position.set(o2.x,0,o2.z);
+      var w2=Math.atan2(ddx,ddz);
+      var dd3=((w2-o2.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+      o2.root.rotation.y+=dd3*Math.min(1,8*dt);
+      animateOpp(o2,sp2);
+    }else animateOpp(o2,0.2);
+    var bx=b.x-o2.x,bz=b.z-o2.z,bd=Math.hypot(bx,bz);
+    if(bd<1.05&&M.clearCool<=0){
+      var sgn=b.x>=0?1:-1;
+      g.ballVel(sgn*3.4,1.1,2.3);
+      M.clearCool=1.8;sfx.kick();
+    }
+  }
+  if(M.clearCool>0)M.clearCool-=dt;
   M.prevZ=b.z;
 };
 
