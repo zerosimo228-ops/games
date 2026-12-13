@@ -1026,6 +1026,59 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 }
 /* the watermark on the signing screen bled through the translucent panels below the paper */
 .signstage .wm{display:none !important}
+
+/* ===== v48: the week, three decisions with an energy budget ===== */
+.weekcard .ct{margin-bottom:6px}
+.weekcard .piprow{border-top:0;padding-top:0;margin-top:0}
+.weekcard .cta2{margin-top:8px}
+.wacts{display:grid;gap:8px;grid-template-columns:1fr}
+.wact{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:2px 10px;text-align:right;
+  padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.10);background:#0d1e30;color:#e8eef6;
+  font-family:inherit;cursor:pointer}
+.wact b{font-size:13.5px;font-weight:800}
+.wact .wd{grid-column:1;font-size:11px;color:#9fb3c9;line-height:1.5}
+.wact .wc{grid-column:2;grid-row:1/span 2;align-self:center;font-size:11px;font-weight:800;color:#c8ff3d;
+  white-space:nowrap;background:rgba(200,255,61,.10);border:1px solid rgba(200,255,61,.3);border-radius:999px;padding:3px 9px}
+.wact.done{border-color:rgba(200,255,61,.45);background:rgba(200,255,61,.07)}
+.wact.off{opacity:.42;cursor:default}
+.wact.off .wc{color:#9fb3c9;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot[data-screen="week"]{grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  #screenRoot[data-screen="week"] > .shead{grid-column:1/-1}
+  #screenRoot[data-screen="week"] > .weekcard{grid-column:1;grid-row:2}
+  #screenRoot[data-screen="week"] > .wacts{grid-column:2;grid-row:2;gap:6px}
+  #screenRoot[data-screen="week"] > #btnBack{grid-column:1/-1;justify-self:start}
+  #screenRoot[data-screen="week"] .wact{padding:8px 11px}
+  #screenRoot[data-screen="hub"] > .weekcard{grid-column:1/-1;grid-row:5}
+  #screenRoot[data-screen="hub"] > .hgrid{grid-row:6}
+}
+
+/* v48b: the week screen fits one landscape frame */
+.wkhdr{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.wkpips{display:flex;align-items:center;gap:8px}
+.wkpips .pips i{width:26px;height:8px}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot[data-screen="week"] > .shead{grid-column:1/-1;min-height:0;height:auto;padding:2px 4px 6px;margin:0;
+    background:transparent !important;border:0 !important}
+  #screenRoot[data-screen="week"] > .shead .shead-txt b{font-size:22px}
+  #screenRoot[data-screen="week"] > .shead .shead-txt span{font-size:11.5px}
+  #screenRoot[data-screen="week"] > .wacts{grid-column:1/-1;grid-row:2;grid-template-columns:1fr 1fr;gap:8px}
+  #screenRoot[data-screen="week"] > #btnBack{grid-column:1/-1;grid-row:3;justify-self:start;margin-top:2px}
+  #screenRoot[data-screen="week"] .wact{padding:9px 12px}
+  #screenRoot[data-screen="week"] .wact b{font-size:13px}
+  #screenRoot[data-screen="week"] .wact .wd{font-size:10.5px}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot[data-screen="hub"] > .weekcard{grid-column:2;grid-row:3;padding:10px 13px}
+  #screenRoot[data-screen="hub"] > #secGoal{grid-column:2;grid-row:4}
+  #screenRoot[data-screen="hub"] > #secMatch{grid-column:1;grid-row:3/span 2}
+  #screenRoot[data-screen="hub"] > .weekcard .ct{margin-bottom:4px}
+  #screenRoot[data-screen="hub"] > .weekcard .cta2{margin-top:6px;padding:8px 10px;font-size:13px}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot[data-screen="hub"] > .weekcard .cta2{background:#0f2a3f !important;color:#c8ff3d !important;
+    border:1px solid rgba(200,255,61,.45) !important;box-shadow:none !important}
+}
 </style>
 </head>
 <body>
@@ -4006,6 +4059,8 @@ G.Career = (function () {
       club: { name: c[0], short: c[1], colors: { shirt: c[2], shorts: c[3] }, strength: c[4] },
       attr: base,
       points: 3,
+      energy: 3,
+      weekActs: [],
       money: 0,
       wage: 1800,
       value: 40000,
@@ -4045,6 +4100,7 @@ G.Career = (function () {
     C.table = makeTable(l, slot);
     C.scorers = makeScorers(l, slot);
     C.week = 0;
+    resetWeek();
     C.seasonStats = { apps: 0, goals: 0, assists: 0, ratingSum: 0, motm: 0 };
   }
 
@@ -4457,6 +4513,7 @@ G.Career = (function () {
     simulateOtherFixtures(fx.round, fx.opp);
     if (simulated) addMorale(-2);
     C.week++;
+    resetWeek();
     rollEvent();
   }
 
@@ -4838,6 +4895,88 @@ G.Career = (function () {
     save();
   }
 
+  // ---------- the week: three decisions, then the match ----------
+  var WEEK_ENERGY = 3;
+  var WEEK_ACTIONS = [
+    { id: 'skill', name: 'تمرين المهارة', cost: 1, d: 'اللي مركزك بيتطلبها +1، معنويات −1' },
+    { id: 'gym', name: 'جيم وتقوية', cost: 2, d: 'بدني +1 وسرعة +1، بس خطر إصابة' },
+    { id: 'rest', name: 'راحة كاملة', cost: 1, d: 'معنويات +7، ومفيش حاجة بتتعلم' },
+    { id: 'media', name: 'مقابلة تليفزيونية', cost: 1, d: 'فلوس +2,500، المدرب مش بيحب الكلام' },
+    { id: 'fans', name: 'زيارة للجماهير', cost: 1, d: 'شعبية +5، معنويات +4' }
+  ];
+  function keyAttr() {
+    if (!C) return 'shooting';
+    if (C.position === 'FW') return 'shooting';
+    if (C.position === 'MF') return 'passing';
+    if (C.position === 'DF') return 'defending';
+    return 'defending';
+  }
+  function energy() {
+    if (!C) return 0;
+    if (!C.weekActs) C.weekActs = [];
+    // self-healing: a new fixture round always brings a fresh budget, wherever the
+    // week counter was moved from.
+    if (C.energyWeek !== C.week) {
+      C.energyWeek = C.week;
+      C.energy = WEEK_ENERGY;
+      C.weekActs = [];
+    }
+    if (C.energy == null) C.energy = WEEK_ENERGY;
+    return C.energy;
+  }
+  function resetWeek() {
+    if (!C) return;
+    C.energy = WEEK_ENERGY;
+    C.weekActs = [];
+    C.energyWeek = C.week;
+  }
+  function weekActions() {
+    var e = energy();
+    return WEEK_ACTIONS.map(function (a) {
+      return {
+        id: a.id, name: a.name, d: a.d, cost: a.cost,
+        done: C.weekActs.indexOf(a.id) >= 0,
+        ok: C.weekActs.indexOf(a.id) < 0 && e >= a.cost
+      };
+    });
+  }
+  function weekAct(id) {
+    if (!C) return { ok: false, t: '' };
+    var a = null, i;
+    for (i = 0; i < WEEK_ACTIONS.length; i++) if (WEEK_ACTIONS[i].id === id) a = WEEK_ACTIONS[i];
+    if (!a) return { ok: false, t: 'مش عارف الحركة دي' };
+    energy();
+    if (C.weekActs.indexOf(id) >= 0) return { ok: false, t: 'عملت ده الأسبوع ده' };
+    if (C.energy < a.cost) return { ok: false, t: 'طاقتك مش كفاية' };
+    C.energy -= a.cost;
+    C.weekActs.push(id);
+    var t = '';
+    if (id === 'skill') {
+      var k = keyAttr();
+      var kName = { shooting: 'التسديد', passing: 'التمرير', defending: 'الدفاع', physical: 'البدني', pace: 'السرعة', dribbling: 'المهارة' }[k] || k;
+      if (C.attr[k] < 99) { C.attr[k]++; t = 'اتمرنت على ' + kName + ' وبقى ' + C.attr[k] + '.'; }
+      else t = 'مهارتك في الحد الأقصى، بس التمرين عمل معنوياتك أحسن.';
+      addMorale(1);
+    } else if (id === 'gym') {
+      C.attr.physical = Math.min(99, C.attr.physical + 1);
+      C.attr.pace = Math.min(99, C.attr.pace + 1);
+      if (Math.random() < 0.15) { C.injury = Math.max(C.injury, randInt(1, 2)); t = 'الجيم قوّاك، بس اتشددت وهتغيب ' + C.injury + ' ماتش.'; }
+      else t = 'بدنك بقى أقوى: بدني ' + C.attr.physical + ' وسرعة ' + C.attr.pace + '.';
+    } else if (id === 'rest') {
+      addMorale(7);
+      t = 'ارتحت الأسبوع ده، ومعنوياتك اتحسنت.';
+    } else if (id === 'media') {
+      CASH(2500); addMorale(-3); addPop(2);
+      t = 'خدت 2,500 من المقابلة، بس المدرب شافها.';
+    } else if (id === 'fans') {
+      addMorale(4); addPop(5);
+      t = 'قعدت مع الجماهير، وحبوك أكتر.';
+    }
+    G.Audio.click();
+    save();
+    return { ok: true, t: t };
+  }
+
   // ---------- training ----------
   function train(key) {
     if (C.points <= 0) { G.toast('مفيش نقاط تدريب'); return false; }
@@ -5149,6 +5288,7 @@ G.Career = (function () {
     formAvg: formAvg, seasonAvg: seasonAvg, simulateMatch: simulateMatch,
     canRetire: canRetire, retire: retire, oppStar: oppStar, startSeason: startSeason,
     morale: morale, moraleWord: moraleWord, pendingEvent: pendingEvent,
+    energy: energy, weekActions: weekActions, weekAct: weekAct, resetWeek: resetWeek,
     pop: pop, addPop: addPop, popWord: popWord, queuePress: queuePress, answerPress: answerPress,
     paperHeadlines: paperHeadlines, inbox: inbox, addHeadline: addHeadline,
     phone: phone, threads: function () { return THREADS; }, unread: unread, openThread: openThread,
@@ -5611,6 +5751,13 @@ G.Screens = (function () {
         }).join('') + '</div></div>';
     }
 
+    var wk = G.Career.energy();
+    var weekBlock = '<div class="hcard weekcard"><div class="ct"><b>أسبوعك</b>' +
+      '<span>' + (wk > 0 ? wk + ' قرار لسه' : 'خلصت قراراتك') + '</span></div>' +
+      '<div class="piprow"><span>الطاقة</span><i class="pips">' +
+      [0, 1, 2].map(function (k) { return '<i class="' + (k < wk ? 'on' : '') + '"></i>'; }).join('') +
+      '</i></div>' +
+      '<button class="cta2" id="btnWeek">' + (wk > 0 ? 'قرر قرارات الأسبوع' : 'شوف أسبوعك') + '</button></div>';
     var more = '<div class="moreh" id="hMore">المزيد</div><div class="grid2">' +
       '<button class="btn ghost sm" id="btnFixtures" style="margin-top:0">ماتشات الموسم</button>' +
       '<button class="btn ghost sm" id="btnTable" style="margin-top:0">الجدول والهدافين</button>' +
@@ -5627,7 +5774,7 @@ G.Screens = (function () {
       '</div><div style="height:8px"></div>';
 
     G.UI.setScreen(
-      hubHeader(C) + fixtureStrip(C) + goalCard(C) + statCards(C) + pressBlock + evBlock +
+      hubHeader(C) + fixtureStrip(C) + goalCard(C) + weekBlock + statCards(C) + pressBlock + evBlock +
       matchBlock + newsCard(C) + more, 'hub');
 
     $$('#screenRoot .tab').forEach(function (b) {
@@ -5654,6 +5801,7 @@ G.Screens = (function () {
     $('#btnTrain').onclick = training;
     $('#btnOffers').onclick = offers;
     if ($('#btnAgent')) $('#btnAgent').onclick = function () { G.Audio.click(); agentScreen(); };
+    if ($('#btnWeek')) $('#btnWeek').onclick = function () { G.Audio.click(); weekScreen(); };
     $('#btnLook').onclick = customize;
     $('#btnProfile').onclick = profile;
     $('#btnClub').onclick = clubScreen;
@@ -5942,6 +6090,36 @@ G.Screens = (function () {
       };
     }
     draw();
+  }
+
+  function weekScreen() {
+    var C = G.Career.C;
+    if (!C) { menu(); return; }
+    var e = G.Career.energy();
+    var acts = G.Career.weekActions();
+    var cards = acts.map(function (a) {
+      var cls = 'wact' + (a.done ? ' done' : '') + (a.ok ? '' : ' off');
+      return '<button class="' + cls + '" data-wa="' + a.id + '"' + (a.ok ? '' : ' disabled') + '>' +
+        '<b>' + a.name + '</b>' +
+        '<span class="wd">' + a.d + '</span>' +
+        '<span class="wc" dir="ltr">' + (a.done ? '✓' : a.cost + ' / طاقة') + '</span></button>';
+    }).join('');
+    G.UI.setScreen(
+      '<div class="shead wkhdr"><div class="shead-txt"><b>أسبوعك</b>' +
+      '<span>' + (e > 0 ? 'لسه عندك ' + e + ' من 3' : 'خلصت قرارات الأسبوع') + '</span></div>' +
+      '<div class="wkpips"><i class="pips">' +
+      [0, 1, 2].map(function (k) { return '<i class="' + (k < e ? 'on' : '') + '"></i>'; }).join('') +
+      '</i></div></div>' +
+      '<div class="wacts">' + cards + '</div>' +
+      '<button class="cta2 dark" id="btnBack">رجوع</button>', 'week');
+    $$('#screenRoot [data-wa]').forEach(function (b) {
+      b.onclick = function () {
+        var r = G.Career.weekAct(b.getAttribute('data-wa'));
+        if (r && r.t) G.toast(r.t);
+        weekScreen();
+      };
+    });
+    $('#btnBack').onclick = function () { G.Audio.click(); hub(); };
   }
 
   function training() {
