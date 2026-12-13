@@ -720,6 +720,194 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .phead{border-bottom:1px solid var(--hair) !important}
 .prow{border-color:var(--hair) !important}
 .phone{border:1px solid var(--hair) !important;background:#0b1a2b !important}
+
+/* ---- v42 the agent ---- */
+.negostats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--hair);padding-top:12px}
+.negostats div{text-align:center}
+.negostats b{display:block;font-size:16px;font-weight:900}
+.negostats span{display:block;font-size:10px;color:var(--dim);margin-top:3px}
+.chatlog{margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:88%;padding:10px 12px;border-radius:14px;font-size:12.5px;line-height:1.6}
+.bub.me{background:#16304a;align-self:flex-start;border-bottom-left-radius:4px}
+.bub.them{background:var(--card);border:1px solid var(--hair);align-self:flex-end;border-bottom-right-radius:4px}
+.negoacts{display:flex;flex-direction:column;gap:8px}
+.negoacts .cta2{margin-top:0}
+.toast{bottom:auto !important;top:14px !important}
+#toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-16px);
+  border:1px solid var(--hair);background:#122b45;color:var(--txt);border-radius:12px}
+#toast.show{transform:translate(-50%,0)}
+#toast{top:calc(64px + env(safe-area-inset-top))}
+
+/* ================= v43: landscape is the native orientation ================= */
+@media (min-aspect-ratio: 1/1){
+  #screens{max-width:1040px;margin:0 auto;padding:10px 16px 18px}
+  #screenRoot{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  #screenRoot > *{margin-top:0 !important}
+  #screenRoot > .shead,#screenRoot > .hdr,#screenRoot > .tabs,#screenRoot > .rhdr,
+  #screenRoot > .fxstrip,#screenRoot > .cta2,#screenRoot > .stickybar,
+  #screenRoot > .signstage,#screenRoot > .welstage,#screenRoot > .chatlog,
+  #screenRoot > .negoacts,#screenRoot > .anslist,#screenRoot > .drills{grid-column:1/-1}
+  #screenRoot > .hgrid{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:0}
+  .hcard{margin-top:0}
+  .drills{grid-template-columns:repeat(6,1fr)}
+  .drill{padding:10px 10px 8px}
+  .drill b{font-size:22px}
+  .vs2{padding:2px 0 10px}
+  .qbig{font-size:17px}
+  .ansrow{padding:11px 2px}
+  .trow{padding:7px 0}
+  .sumcard{margin-top:12px}
+  #toast{top:auto;bottom:14px;transform:translate(-50%,16px)}
+  #toast.show{transform:translate(-50%,0)}
+  /* end of match overlay */
+  #overlay.resfull .reswrap{max-width:960px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  #overlay.resfull .rhdr{grid-column:1/-1}
+  #overlay.resfull .cta2{grid-column:1/-1;margin-top:0}
+  /* agent: chat on the left, the deal and the buttons on the right */
+  #screenRoot > .agentchat{grid-column:1;grid-row:2 / span 2}
+  #screenRoot > .agentdeal{grid-column:2}
+  #screenRoot > .negoacts{grid-column:2}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot > .offerslist{grid-column:1/-1}
+  .offerslist .ansrow{display:inline-block;width:calc(50% - 6px);vertical-align:top}
+  .offerslist .ansrow:nth-child(odd){margin-left:12px}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot > .hdr{grid-column:1;grid-row:1;padding:2px 2px 6px}
+  #screenRoot > .tabs{grid-column:2;grid-row:1;align-self:center;justify-content:flex-end;padding:0;border-bottom:0}
+  #screenRoot > .fxstrip{grid-column:1/-1;grid-row:2;padding-bottom:10px}
+  .hovr .big{font-size:26px}
+  .fx{padding:6px 8px;min-width:64px}
+  .fx b{font-size:12px}
+  .hdr .hclub b{font-size:14px}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot > .hgrid{grid-column:2;grid-row:3;grid-template-columns:1fr;gap:12px}
+}
+@media (min-aspect-ratio: 1/1){
+  #toast{top:calc(6px + env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-16px)}
+  #toast.show{transform:translate(-50%,0)}
+  /* agent negotiation: compact deal card, 2x2 actions, scrolling chat */
+  #screenRoot > .agentdeal{padding:10px 12px}
+  .agentdeal .ct{margin-bottom:4px}
+  .agentdeal .ct b{font-size:15px}
+  .negostats{padding-top:8px;gap:6px}
+  .negostats b{font-size:14px}
+  .negostats span{font-size:9px;margin-top:1px}
+  #screenRoot > .chatlog.agentchat{max-height:calc(100vh - 132px);overflow-y:auto;margin:0;padding-left:6px}
+  .chatlog .bub{font-size:12px;padding:8px 10px;line-height:1.45}
+  #screenRoot > .negoacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+  #screenRoot > .negoacts .cta2{min-height:44px;padding:6px 8px;font-size:13px;margin-top:0}
+  #screenRoot > #btnBack{width:auto;justify-self:start;min-height:36px;padding:4px 20px;font-size:12px;margin-top:2px}
+  #screenRoot > .agentdeal .ansrow{padding:9px 2px}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot > .fxstrip{gap:10px}
+  #screenRoot > .fxstrip .fx{flex:1 0 0;min-width:0}
+}
+@media (min-aspect-ratio: 1/1){
+  /* ---- hub: real wide dashboard ---- */
+  #screenRoot[data-screen="hub"] > .hdr{grid-column:1;grid-row:1}
+  #screenRoot[data-screen="hub"] > .tabs{grid-column:2;grid-row:1}
+  #screenRoot[data-screen="hub"] > .fxstrip{grid-column:1/-1;grid-row:2;padding-bottom:6px}
+  #screenRoot[data-screen="hub"] > #secMatch{grid-column:1;grid-row:3}
+  #screenRoot[data-screen="hub"] > #secGoal{grid-column:2;grid-row:3}
+  #screenRoot[data-screen="hub"] > .hgrid{grid-column:1/-1;grid-row:4;grid-template-columns:1fr 1fr}
+  .fx{padding:4px 6px;border-radius:10px}
+  .fx .fxr{font-size:9px}
+  .fx b{font-size:11px;margin:1px 0}
+  .fx .fxh{font-size:9px}
+  #secMatch .vs2{padding:0 0 6px}
+  #secMatch .cta2{min-height:44px}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot[data-screen="hub"] .hdr .crest.lg{height:40px;min-width:34px}
+  #screenRoot[data-screen="hub"] .hdr{padding:0 2px 2px}
+  #screenRoot[data-screen="hub"] .fx{padding:3px 5px}
+  #screenRoot[data-screen="hub"] .fx b{font-size:10px}
+  #screenRoot[data-screen="hub"] .fx .fxh{font-size:8px;margin-top:0}
+  #screenRoot[data-screen="hub"] .fx .fxr{font-size:8px}
+  #screenRoot[data-screen="hub"]{gap:10px}
+  #screenRoot[data-screen="hub"] .hcard{padding:12px 14px}
+  #secMatch .ct{margin-bottom:2px}
+  #secMatch .vs2 .side b{font-size:11px}
+  #secMatch .vs2 .crest.lg{height:44px;min-width:40px}
+}
+@media (min-aspect-ratio: 1/1){
+  /* ---- signing: contract paper right, action column left ---- */
+  #screenRoot > .signstage{display:grid;grid-template-columns:1fr 268px;grid-template-rows:auto auto 1fr;
+    gap:10px 16px;min-height:0;padding:0;align-items:start}
+  .signstage .signhdr{grid-column:1/-1;grid-row:1}
+  .signstage .wm{display:none}
+  .signstage .paper{grid-column:1;grid-row:2/span 2;margin:0;max-height:calc(100vh - 96px);overflow-y:auto}
+  .signstage .cta2{grid-column:2;grid-row:2;margin-top:0}
+  .signstage .sub{grid-column:2;grid-row:3;align-self:start;text-align:right !important;margin-top:2px !important}
+  .paper{padding:16px 18px}
+  .paper .pph .pttl{font-size:19px}
+  .paper .prow{padding:9px 0}
+  /* ---- welcome: copy right, shirt left ---- */
+  #screenRoot > .welstage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto;
+    gap:6px 18px;min-height:0;padding:0;justify-content:initial}
+  .welstage .signhdr{grid-column:1/-1;grid-row:1}
+  .welstage .welbig{grid-column:1;grid-row:2;text-align:right;margin:2px 0 6px;font-size:28px}
+  .welstage .welclub{grid-column:1;grid-row:3;justify-content:flex-start;margin:0 0 6px}
+  .welstage .welchips{grid-column:1;grid-row:4;justify-content:flex-start;margin:0 0 8px}
+  .welstage .shirtwrap{grid-column:2;grid-row:2/span 3;margin:0;align-items:center}
+  .welstage .shirtwrap svg{width:200px;height:172px}
+  .welstage .cta2{grid-column:1;grid-row:5;margin-top:6px}
+  /* ---- training: detail card wide ---- */
+  #screenRoot > .drillwrap{grid-column:1/-1}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot .card .statrow{grid-template-columns:1fr 1fr;gap:10px}
+  #screenRoot .statrow b{white-space:nowrap;font-size:15px}
+  #screenRoot .statrow span{font-size:10px}
+  #screenRoot > .phone{grid-column:1;grid-row:2;min-height:0;max-height:calc(100vh - 104px);overflow-y:auto;margin:0}
+  #screenRoot > .phone:only-child{grid-column:1/-1}
+  .phone .pstatus{display:none}
+  #screenRoot > .pside{grid-column:2;grid-row:2;align-self:start}
+  .pside .papps{display:flex;flex-direction:column;gap:10px;padding:0}
+  .pside .papp{min-height:56px;font-size:14px}
+  .pchat .bub{max-width:64%}
+  #screenRoot > .welstage{align-content:center}
+  .paper .prow{padding:6px 0}
+  .paper .pph{margin-bottom:2px}
+  .paper .psig svg{height:44px}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot .card .statrow{flex-wrap:wrap}
+  #screenRoot .card .statrow>div{flex:1 1 calc(50% - 6px);min-width:calc(50% - 6px)}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot > .brand{grid-column:1;background:var(--card);border:1px solid var(--hair);border-radius:16px;
+    padding:14px 16px !important;margin:0}
+  #screenRoot > .brand h1{font-size:22px !important;margin:0}
+  #screenRoot > .brand p{margin:2px 0 0;font-size:12px}
+  .pside .papps:before{content:"تطبيقات الموبايل";display:block;font-size:11px;color:var(--dim);
+    font-weight:800;padding:0 2px 2px;text-align:right}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot[data-screen="settings"] > .brand,
+  #screenRoot[data-screen="customize"] > .brand,
+  #screenRoot[data-screen="ballondor"] > .brand{display:none}
+  #screenRoot[data-screen="settings"] > .card{grid-column:1/-1}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot > .moreh{grid-column:1/-1;margin-top:2px}
+  #screenRoot > .grid2{grid-column:1/-1;grid-template-columns:repeat(4,1fr);gap:8px}
+  #screenRoot > .grid2 .btn{margin-top:0;min-height:52px;font-size:13px}
+  #screenRoot:not([data-screen="agent"]) > #btnBack{grid-column:1/-1;justify-self:start;margin-top:2px}
+}
+/* the screen layer must always be opaque over the 3D canvas */
+#screens:not(.game-on){background-color:#070d16;
+  background-image:radial-gradient(120% 80% at 50% 0%,#12253a 0%,#070d16 60%)}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot[data-screen="press"] > .qcard{grid-column:1;grid-row:2}
+  #screenRoot[data-screen="press"] > .anslist{grid-column:1/-1;grid-row:3}
+  #screenRoot[data-screen="press"] > .hcard:not(.qcard){grid-column:2;grid-row:2;align-self:start}
+  .qbig{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -3572,6 +3760,7 @@ G.UI = (function () {
     var root = $('#screenRoot');
     var head = (G.Screens && G.Screens.headFor) ? G.Screens.headFor(name) : '';
     root.innerHTML = head + html;
+    root.setAttribute('data-screen', curScreen || '');
     root.style.display = '';
     var sc = $('#screens');
     sc.classList.toggle('has-bar', !!root.querySelector('.stickybar'));
@@ -4405,6 +4594,101 @@ G.Career = (function () {
     save();
   }
 
+  // ---------- agent + multi-round negotiation ----------
+  function wageStr(v) {
+    var n = Math.round(v);
+    var t = '';
+    var s2 = String(n), i;
+    for (i = 0; i < s2.length; i++) {
+      if (i > 0 && (s2.length - i) % 3 === 0) t += ',';
+      t += s2.charAt(i);
+    }
+    return t + ' جنيه';
+  }
+  function agentInfo() {
+    if (!C.agent) C.agent = { trust: 50, name: 'سمير عبد العال' };
+    return C.agent;
+  }
+  function negoLog(who, t) { if (C.nego) C.nego.log.push({ who: who, t: t }); }
+  function negoStart(i) {
+    var o = C.offers[i];
+    if (!o) return null;
+    var ag = agentInfo();
+    C.nego = {
+      oi: i, round: 0, ask: o.wage, seasons: o.seasons || 3,
+      cap: Math.round(o.wage * (1 + (o.club.strength / 100) * 0.55)),
+      patience: 3, done: false, outcome: '', trust0: ag.trust,
+      log: [{ who: 'agent', t: 'قعدت مع ' + o.club.short + ' النهاردة. عرضوا ' + wageStr(o.wage) + ' في الأسبوع لمدة ' + (o.seasons || 3) + ' مواسم.' }]
+    };
+    return C.nego;
+  }
+  function negoWage() {
+    var n = C.nego; if (!n || n.done) return null;
+    var ag = agentInfo();
+    var want = Math.round(n.ask * 1.14);
+    n.round++;
+    if (want <= n.cap) {
+      n.ask = want;
+      ag.trust = Math.min(99, ag.trust + 4);
+      negoLog('agent', 'طلبت ' + wageStr(want) + '. المدير وافق على طول.');
+      return { ok: true, t: 'وافقوا على ' + wageStr(want) + '' };
+    }
+    n.patience--;
+    ag.trust = Math.max(0, ag.trust - 6);
+    negoLog('club', 'السقف بتاعنا ' + wageStr(n.cap) + '. فوق كده مش هنقدر.');
+    if (n.patience <= 0) { n.done = true; n.outcome = 'withdrawn'; C.offers.splice(n.oi, 1); negoLog('agent', 'كده العرض اتسحب. مش هينفع نضغط أكتر من كده.'); }
+    return { ok: false, t: 'رفضوا: السقف ' + wageStr(n.cap) + '' };
+  }
+  function negoSeasons() {
+    var n = C.nego; if (!n || n.done) return null;
+    var ag = agentInfo();
+    n.round++;
+    if (n.seasons < 5 && n.patience > 1) {
+      n.seasons++;
+      n.ask = Math.round(n.ask * 0.97);
+      ag.trust = Math.min(99, ag.trust + 2);
+      negoLog('agent', 'طلبت مدة أطول: ' + n.seasons + ' مواسم. وافقوا، بس نزّلوا الراتب شوية لـ' + wageStr(n.ask) + '.');
+      return { ok: true, t: 'المدة بقت ' + n.seasons + ' مواسم' };
+    }
+    n.patience--;
+    negoLog('club', 'مش هنطول المدة أكتر من كده.');
+    if (n.patience <= 0) { n.done = true; n.outcome = 'withdrawn'; C.offers.splice(n.oi, 1); negoLog('agent', 'العرض اتسحب.'); }
+    return { ok: false, t: 'رفضوا المدة' };
+  }
+  function negoPush() {
+    var n = C.nego; if (!n || n.done) return null;
+    var ag = agentInfo();
+    n.round++;
+    if (ag.trust >= 55) {
+      var bump = Math.min(n.cap, Math.round(n.ask * 1.06));
+      if (bump > n.ask) {
+        n.ask = bump;
+        ag.trust = Math.min(99, ag.trust + 3);
+        negoLog('agent', 'سيبته يتكلم لوحده. عرف ياخد ' + wageStr(bump) + '.');
+        return { ok: true, t: 'الوكيل جاب ' + wageStr(bump) };
+      }
+    }
+    ag.trust = Math.max(0, ag.trust - 5);
+    negoLog('club', 'كلام كتير من غير أرقام. خلينا في اللي إحنا فيه.');
+    return { ok: false, t: 'مفيش زيادة' };
+  }
+  function negoAccept() {
+    var n = C.nego; if (!n) return false;
+    var o = C.offers[n.oi];
+    if (!o) { C.nego = null; return false; }
+    o.wage = n.ask; o.seasons = n.seasons;
+    negoLog('agent', 'اتفقنا: ' + wageStr(n.ask) + ' في الأسبوع لمدة ' + n.seasons + ' مواسم.');
+    n.done = true; n.outcome = 'agreed';
+    return true;
+  }
+  function negoSign() {
+    var n = C.nego; if (!n || n.outcome !== 'agreed') return false;
+    var oi = n.oi;
+    C.nego = null;
+    acceptOffer(oi);
+    return true;
+  }
+
   function renew() {
     if (!C.renewal) return;
     C.contract = { seasons: C.renewal.seasons, wage: C.renewal.wage };
@@ -4421,7 +4705,10 @@ G.Career = (function () {
     C.offers = [];
     for (var i = 0; i < n; i++) {
       var ci = randInt(0, l.clubs.length - 1);
-      if (ci === C.clubSlot) ci = (ci + 1) % l.clubs.length;
+      var guard = 0;
+      while ((ci === C.clubSlot || C.offers.some(function (x) { return x.clubIdx === ci; })) && guard++ < 20) {
+        ci = (ci + 1) % l.clubs.length;
+      }
       var c = l.clubs[ci];
       C.offers.push({
         leagueIdx: C.leagueIdx, clubIdx: ci, wage: Math.round(C.wage * 1.25), seasons: 3,
@@ -4736,6 +5023,8 @@ G.Career = (function () {
     playMatch: playMatch, onMatchEnd: onMatchEnd, sortedTable: sortedTable, myPosition: myPosition,
     sortedScorers: sortedScorers,
     acceptOffer: acceptOffer, requestMove: requestMove, renew: renew, train: train, addNews: addNews,
+    agentInfo: agentInfo, negoStart: negoStart, negoWage: negoWage, negoSeasons: negoSeasons,
+    negoPush: negoPush, negoAccept: negoAccept, negoSign: negoSign,
     ballonDor: function () { return C && C.ballonDor; }, computeBallonDor: computeBallonDor,
     ballonDorScore: ballonDorScore, togglePause: togglePause, endSeason: endSeason,
     clubOf: clubOf, leagueByIdx: leagueByIdx, emptyUserStats: emptyUserStats,
@@ -5144,11 +5433,11 @@ G.Screens = (function () {
       '<div class="side">' + crest(opp.name, opp.colors, 'lg') + '<b>' + opp.short + '</b></div></div>';
     var head = '<div class="ct"><b>الماتش الجاي</b><span>الجولة ' + (fx.round + 1) + ' من ' + total + '</span></div>';
     if (C.injury > 0) {
-      return '<div class="hcard">' + head + vs +
+      return '<div class="hcard" id="secMatch">' + head + vs +
         '<div class="warn">انت مصاب — الماتش هيتلعب من غيرك</div>' +
         '<button class="cta2" id="btnPlay">عدّي الماتش</button></div>';
     }
-    return '<div class="hcard">' + head + vs +
+    return '<div class="hcard" id="secMatch">' + head + vs +
       '<button class="cta2" id="btnPlay"><i class="tri"></i>العب الماتش</button></div>';
   }
 
@@ -5161,7 +5450,7 @@ G.Screens = (function () {
     var opp = fx ? G.Career.clubOf(C.leagueIdx, fx.opp) : null;
 
     var matchBlock = fx ? nextMatchCard(C, fx, opp)
-      : '<div class="hcard"><div class="ct"><b>خلص الموسم</b><span></span></div>' +
+      : '<div class="hcard" id="secMatch"><div class="ct"><b>خلص الموسم</b><span></span></div>' +
         '<button class="cta2" id="btnEndSeason">شوف نتيجة الموسم</button></div>';
 
     var pressBlock = C.press ? '<button class="cta2" id="btnPressNow" style="background:#122b45;color:#fff;border:1px solid var(--acc);margin-top:12px">المؤتمر الصحفي بعد الماتش</button>' : '';
@@ -5179,6 +5468,7 @@ G.Screens = (function () {
       '<button class="btn ghost sm" id="btnFixtures" style="margin-top:0">ماتشات الموسم</button>' +
       '<button class="btn ghost sm" id="btnTable" style="margin-top:0">الجدول والهدافين</button>' +
       '<button class="btn ghost sm" id="btnTrain">التدريب' + (C.points > 0 ? ' (' + C.points + ')' : '') + '</button>' +
+      '<button class="btn ghost sm" id="btnAgent">الوكيل</button>' +
       '<button class="btn ghost sm" id="btnOffers">العروض' + (C.offers.length ? ' (' + C.offers.length + ')' : '') + '</button>' +
       '<button class="btn ghost sm" id="btnLook">تخصيص النجم</button>' +
       '<button class="btn ghost sm" id="btnProfile">ملفي</button>' +
@@ -5216,6 +5506,7 @@ G.Screens = (function () {
     if ($('#btnFixtures')) $('#btnFixtures').onclick = fixturesScreen;
     $('#btnTrain').onclick = training;
     $('#btnOffers').onclick = offers;
+    if ($('#btnAgent')) $('#btnAgent').onclick = function () { G.Audio.click(); agentScreen(); };
     $('#btnLook').onclick = customize;
     $('#btnProfile').onclick = profile;
     $('#btnClub').onclick = clubScreen;
@@ -5257,12 +5548,12 @@ G.Screens = (function () {
     }).join('');
     var inner =
       '<div class="phead"><b>موبايلي</b><span>' + C.club.short + ' • موسم ' + (C.season || 1) + '</span></div>' +
-      '<div class="plist">' + rows + '</div>' +
-      '<div class="papps">' +
+      '<div class="plist">' + rows + '</div>';
+    var apps = '<div class="papps">' +
         '<button class="papp" id="pPress">المؤتمر الصحفي' + (C.press ? '<u class="pbadge">!</u>' : '') + '</button>' +
         '<button class="papp" id="pPaper">الجريدة</button>' +
       '</div>';
-    G.UI.setScreen(phoneFrame(inner), 'phone');
+    G.UI.setScreen(phoneFrame(inner) + '<div class="pside">' + apps + '</div>', 'phone');
     $$('#screenRoot [data-th]').forEach(function (b) {
       b.onclick = function () { G.Audio.click(); threadScreen(b.getAttribute('data-th')); };
     });
@@ -5646,6 +5937,77 @@ G.Screens = (function () {
   }
 
   // ---------------- offers ----------------
+  // ---------------- the agent ----------------
+  function agentScreen() {
+    var C = G.Career.C;
+    if (!C) { menu(); return; }
+    var ag = G.Career.agentInfo();
+    var n = C.nego;
+    var head = '<div class="rhdr"><div><b>الوكيل</b><span>' + ag.name + '</span></div>' +
+      '<span class="ptbadge">ثقة ' + ag.trust + '</span></div>';
+    var body = '';
+    if (!n) {
+      if (!C.offers.length) {
+        body = '<div class="hcard agentdeal"><div class="ct"><b>مفيش عروض على المكتب</b><span></span></div>' +
+          '<div class="sub">الوكيل بيتحرك لما تقييمك يعلى. العب كويس، وهو هيرن عليك.</div></div>';
+      } else {
+        body = '<div class="hcard agentdeal offerslist"><div class="ct"><b>عروض على المكتب</b><span>اختار عرض وابدأ التفاوض</span></div>' +
+          C.offers.map(function (o, i) {
+            return '<button class="ansrow" data-nego="' + i + '">' +
+              '<b>' + o.club.name + '</b>' +
+              '<span class="ansd">' + Math.round(o.wage).toLocaleString('en-US') + ' جنيه في الأسبوع • ' + (o.seasons || 3) + ' مواسم • قوة ' + o.club.strength + '</span>' +
+              '<span class="ansfx2"><i class="up">ابدأ التفاوض</i></span></button>';
+          }).join('') + '</div>';
+      }
+    } else {
+      var o = C.offers[n.oi];
+      var log = n.log.map(function (m) {
+        return '<div class="bub ' + (m.who === 'agent' ? 'me' : 'them') + '">' + m.t + '</div>';
+      }).join('');
+      var actions = '';
+      if (!n.done) {
+        actions = '<div class="negoacts">' +
+          '<button class="cta2" id="nWage">اطلب راتب أعلى</button>' +
+          '<button class="cta2 dark" id="nSeasons">اطلب مدة أطول</button>' +
+          '<button class="cta2 dark" id="nPush">سيب الوكيل يتكلم</button>' +
+          '<button class="cta2 dark" id="nAccept">اقبل اللي على الطاولة</button>' +
+          '</div>';
+      } else if (n.outcome === 'agreed') {
+        actions = '<button class="cta2" id="nSign">وقّع مع ' + (o ? o.club.short : '') + '</button>';
+      } else {
+        actions = '<button class="cta2 dark" id="nBack2">ماشي</button>';
+      }
+      body = '<div class="hcard agentdeal"><div class="ct"><b>' + (o ? o.club.name : 'العرض') + '</b>' +
+        '<span>الجولة ' + Math.min(3, n.round) + ' من 3</span></div>' +
+        '<div class="negostats">' +
+        '<div><b class="num">' + (Math.round(n.ask).toLocaleString('en-US')) + '</b><span>الطلب الحالي (جنيه)</span></div>' +
+        '<div><b class="num">' + n.seasons + '</b><span>مواسم</span></div>' +
+        '<div><b class="num">' + n.patience + '</b><span>صبر النادي</span></div>' +
+        '</div></div>' +
+        '<div class="chatlog agentchat">' + log + '</div>' + actions;
+    }
+    G.UI.setScreen(head + body +
+      '<button class="cta2 dark" id="btnBack">رجوع</button>', 'agent');
+    $$('#screenRoot [data-nego]').forEach(function (b) {
+      b.onclick = function () {
+        G.Career.negoStart(parseInt(b.getAttribute('data-nego'), 10));
+        G.Audio.click();
+        agentScreen();
+      };
+    });
+    function after(r) { if (r && r.t) G.toast(r.t); agentScreen(); }
+    if ($('#nWage')) $('#nWage').onclick = function () { G.Audio.click(); after(G.Career.negoWage()); };
+    if ($('#nSeasons')) $('#nSeasons').onclick = function () { G.Audio.click(); after(G.Career.negoSeasons()); };
+    if ($('#nPush')) $('#nPush').onclick = function () { G.Audio.click(); after(G.Career.negoPush()); };
+    if ($('#nAccept')) $('#nAccept').onclick = function () { G.Audio.click(); G.Career.negoAccept(); agentScreen(); };
+    if ($('#nSign')) $('#nSign').onclick = function () {
+      G.Audio.buy();
+      if (G.Career.negoSign()) { G.toast('اتنقلت لفريق جديد!'); hub(); }
+    };
+    if ($('#nBack2')) $('#nBack2').onclick = function () { G.Audio.click(); C.nego = null; hub(); };
+    $('#btnBack').onclick = function () { G.Audio.click(); hub(); };
+  }
+
   function offers() {
     var C = G.Career.C;
     var body = '';
@@ -5666,7 +6028,8 @@ G.Screens = (function () {
           '<div><b>' + o.seasons + '</b><span>مواسم</span></div>' +
           '<div><b>' + o.club.strength + '</b><span>قوة' + (o.club.strength > C.club.strength ? ' ▲' : (o.club.strength < C.club.strength ? ' ▼' : '')) + '</span></div>' +
           '</div>' +
-          '<button class="btn sm" data-o="' + i + '">اقبل العرض</button></div>';
+          '<button class="btn sm" data-nego="' + i + '">كلّم الوكيل</button>' +
+          '<button class="btn ghost sm" data-o="' + i + '">اقبل على طول</button></div>';
       }).join('');
     }
     var con = C.contract || { seasons: 0, wage: 0 };
@@ -5682,6 +6045,13 @@ G.Screens = (function () {
       b.onclick = function () {
         G.Career.acceptOffer(parseInt(b.getAttribute('data-o'), 10));
         G.Audio.buy(); G.toast('اتنقلت لفريق جديد!'); hub();
+      };
+    });
+    $$('#screenRoot [data-nego]').forEach(function (b) {
+      b.onclick = function () {
+        G.Career.negoStart(parseInt(b.getAttribute('data-nego'), 10));
+        G.Audio.click();
+        agentScreen();
       };
     });
     if ($('#btnRenew')) $('#btnRenew').onclick = function () { G.Career.renew(); G.toast('جددت العقد'); hub(); };
