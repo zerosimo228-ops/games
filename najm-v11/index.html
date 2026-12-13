@@ -1076,13 +1076,13 @@ G.Scene = (function () {
     var r = (colorHex >> 16 & 255), gg = (colorHex >> 8 & 255), bb = colorHex & 255;
     var lumv = (0.299 * r + 0.587 * gg + 0.114 * bb) / 255;
     g.fillStyle = lumv > 0.6 ? '#141b22' : '#ffffff';
-    g.font = 'bold 46px sans-serif';
+    g.font = 'bold 34px sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (num != null) {
       // lathe UVs: u=0 is local +z (chest, mirrored from outside), u=0.5 is -z (back)
-      g.fillText(String(num), 0, H * 0.56);
-      g.fillText(String(num), W, H * 0.56);
-      g.fillText(String(num), W * 0.5, H * 0.56);
+      g.fillText(String(num), 0, H * 0.60);
+      g.fillText(String(num), W, H * 0.60);
+      g.fillText(String(num), W * 0.5, H * 0.60);
     }
     var tex = new THREE.CanvasTexture(c);
     tex.anisotropy = 4;
@@ -1116,11 +1116,11 @@ G.Scene = (function () {
     shinGeo.translate(0, -0.235, 0);
     var bootGeo = new THREE.BoxGeometry(0.125, 0.095, 0.26);
     bootGeo.translate(0, -0.5175, 0.045);
-    var shortLegGeo = new THREE.CylinderGeometry(0.126, 0.110, 0.27, SEG(10,6));
-    shortLegGeo.translate(0, -0.135, 0);
+    var shortLegGeo = new THREE.CylinderGeometry(0.122, 0.112, 0.25, SEG(10,6));
+    shortLegGeo.translate(0, -0.125, 0);
     function makeLeg(sx) {
       var hip = new THREE.Group();
-      hip.position.set(sx * 0.115, 0.92, 0);
+      hip.position.set(sx * 0.078, 0.92, 0);
       var knee = new THREE.Group();
       knee.position.set(0, -0.36, 0);
       knee.add(new THREE.Mesh(shinGeo, sockM), new THREE.Mesh(bootGeo, bootM));
@@ -1133,21 +1133,21 @@ G.Scene = (function () {
     var L = makeLeg(-1), R = makeLeg(1);
     var legL = L.hip, legR = R.hip;
 
-    var sleeveGeo = new THREE.CylinderGeometry(0.074, 0.062, 0.22, SEG(8,6));
+    var sleeveGeo = new THREE.CylinderGeometry(0.066, 0.056, 0.22, SEG(8,6));
     sleeveGeo.translate(0, -0.11, 0);
     var forearmGeo = new THREE.CylinderGeometry(0.056, 0.048, 0.28, SEG(8,6));
     forearmGeo.translate(0, -0.14, 0);
     var handGeo = new THREE.SphereGeometry(0.053, SEG(8,5), SEG(6,4));
     handGeo.translate(0, -0.30, 0);
     var armL = new THREE.Group(), armR = new THREE.Group();
-    armL.position.set(-0.206, 1.478, 0);
-    armR.position.set(0.206, 1.478, 0);
+    armL.position.set(-0.194, 1.470, 0);
+    armR.position.set(0.194, 1.470, 0);
     [armL, armR].forEach(function (a, i) {
       var elbow = new THREE.Group();
       elbow.position.y = -0.22;
       elbow.add(new THREE.Mesh(forearmGeo, skin), new THREE.Mesh(handGeo, skin));
-      var cap = new THREE.Mesh(new THREE.SphereGeometry(0.077, SEG(10,6), SEG(8,5)), shirtPlain);
-      cap.scale.set(1, 0.85, 1);
+      var cap = new THREE.Mesh(new THREE.SphereGeometry(0.064, SEG(10,6), SEG(8,5)), shirtPlain);
+      cap.scale.set(0.72, 0.76, 0.90);
       a.add(cap, new THREE.Mesh(sleeveGeo, shirtPlain), elbow);
       a.userData.elbow = elbow;
       a.rotation.z = (i === 0 ? 1 : -1) * 0.10;
@@ -1161,24 +1161,24 @@ G.Scene = (function () {
     var torso = new THREE.Mesh(new THREE.LatheGeometry(prof, SEG(16,10)), shirt);
     torso.position.y = 0.98;
 
-    var hips = new THREE.Mesh(new THREE.CylinderGeometry(0.160, 0.158, 0.20, SEG(12,8)), shortsM);
-    hips.position.y = 0.97;
+    var hips = new THREE.Mesh(new THREE.CylinderGeometry(0.150, 0.140, 0.14, SEG(12,8)), shortsM);
+    hips.position.y = 0.985;
 
-    var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.074, 0.15, SEG(8,6)), skin);
-    neck.position.y = 1.635;
+    var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.070, 0.115, SEG(8,6)), skin);
+    neck.position.y = 1.652;
 
-    var head = new THREE.Mesh(new THREE.SphereGeometry(0.145, SEG(16,10), SEG(12,8)), skin);
-    head.position.y = 1.72;
-    head.scale.set(0.95, 1.06, 1);
-    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.149, SEG(16,10), SEG(10,6), 0, Math.PI * 2, 0, Math.PI * 0.38), hairM);
-    hair.position.y = 1.722;
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.127, SEG(16,10), SEG(12,8)), skin);
+    head.position.y = 1.742;
+    head.scale.set(0.93, 1.04, 1);
+    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.131, SEG(16,10), SEG(10,6), 0, Math.PI * 2, 0, Math.PI * 0.40), hairM);
+    hair.position.y = 1.744;
     var eyeMat = new THREE.MeshLambertMaterial({ color: 0x20242a });
     var mouthMat = new THREE.MeshLambertMaterial({ color: 0x7a3b32 });
-    var eyeGeo = new THREE.SphereGeometry(0.019, SEG(8,5), SEG(6,4));
-    var eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-0.049, 1.752, 0.131);
-    var eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set(0.049, 1.752, 0.131);
-    var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.014, 0.012), mouthMat);
-    mouth.position.set(0, 1.678, 0.137);
+    var eyeGeo = new THREE.SphereGeometry(0.0145, SEG(8,5), SEG(6,4));
+    var eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-0.043, 1.762, 0.114);
+    var eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set(0.043, 1.762, 0.114);
+    var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.010, 0.010), mouthMat);
+    mouth.position.set(0, 1.696, 0.120);
 
     grp.add(legL, legR, armL, armR, torso, hips, neck, head, hair, eL, eR, mouth);
     grp.userData = {
