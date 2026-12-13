@@ -2228,9 +2228,14 @@ G.Match = (function () {
     var b = M.ball;
     if (b.owner || b.cooldown > 0) return;
     if (b.y > 1.4) return;
+    var bsp = len2(b.vx, b.vz);
     var best = null, bd = 1.5;
     M.players.forEach(function (p) {
       if (p.kickCd > 0) return;
+      // a fast ball can only be intercepted from very close; the intended receiver gets more room
+      var mate = b.lastPasser && b.lastPasser.team === p.team;
+      var grab = mate ? 1.9 : clamp(1.55 - bsp * 0.055, 0.5, 1.55);
+      if (dist(p.pos.x, p.pos.z, b.x, b.z) > grab) return;
       var d = dist(p.pos.x, p.pos.z, b.x, b.z);
       if (d < bd) {
         bd = d; best = p;
@@ -2458,7 +2463,7 @@ G.MatchAI = (function () {
     // parry
     if (!b.owner && b.cooldown <= 0) {
       var handZ = p.pos.z + (p.dive > 0 ? (p.diveDir || 0) * 0.85 : 0);
-      var reach = (p.dive > 0 ? 2.4 : 1.55) * dfac(M, p.team).gk;
+      var reach = (p.dive > 0 ? 2.45 : 1.62) * dfac(M, p.team).gk;
       reach -= clamp((len2(b.vx, b.vz) - 22) * 0.045, 0, 0.6);
       var handDist = Math.sqrt((p.pos.x - b.x) * (p.pos.x - b.x) + (handZ - b.z) * (handZ - b.z));
       var atHim = (b.vx * dir) < -3;   // the ball is travelling toward his goal
@@ -2494,12 +2499,14 @@ G.MatchAI = (function () {
       if (p.aiCd <= 0) {
         p.aiCd = rand(0.28, 0.55) * F.cd;
         var ownHalf = (p.pos.x * dir) < 0;
-        if (dGoal < 20 && Math.abs(p.pos.z) < 17 && Math.random() < (ownHalf ? 0.012 : 0.062) * F.acc) {
+        var clear = !opp.p || opp.d > 2.6;
+        var shootNow = dGoal < 16 && clear;
+        if (dGoal < 26 && Math.abs(p.pos.z) < 19 && (shootNow || Math.random() < (ownHalf ? 0.012 : 0.16) * F.acc)) {
           shootAt(p, M, clamp(18 + (26 - dGoal) * 0.5, 17, 30), p.attr.shooting / 100);
           return;
         }
         // pass out of pressure, and keep the ball moving in build-up
-        var passChance = opp.d < 3.2 ? 0.62 : (ownHalf ? 0.30 : 0.20);
+        var passChance = opp.d < 3.2 ? 0.52 : (opp.d < 6 ? 0.20 : 0.09);
         if (Math.random() < passChance) {
           aiPass(p, M, Math.random() < 0.35);
           return;
@@ -2516,9 +2523,9 @@ G.MatchAI = (function () {
 
     if (teamHasBall) {
       var goalDist = Math.abs(dir * PITCH.L / 2 - b.x);
-      if (p.role === 'FW' && goalDist < 38) {
+      if (p.role === 'FW' && goalDist < 46) {
         // run into the box, keeping the width he started with
-        var rx = dir * (PITCH.L / 2 - rand(6, 16));
+        var rx = dir * (PITCH.L / 2 - rand(4, 14));
         var rz = clamp(p.homeZ * 0.85 + rand(-3, 3), -15, 15);
         steer(p, rx, rz, 0.95 * dfac(M, p.team).spd, dt, M);
         return;
@@ -2544,9 +2551,9 @@ G.MatchAI = (function () {
         steer(p, b.x + (b.vx || 0) * 0.18, b.z + (b.vz || 0) * 0.18, 1.04 * dfac(M, p.team).press, dt, M);
         p.tackleCd = (p.tackleCd || 0) - dt;
         if (p.tackleCd <= 0 && dist(p.pos.x, p.pos.z, b.owner.pos.x, b.owner.pos.z) < 1.4) {
-          p.tackleCd = 0.65;
-          var ch2 = 0.2 + (p.attr.defending - b.owner.attr.dribbling) / 300;
-          if (Math.random() < clamp(ch2, 0.08, 0.62)) {
+          p.tackleCd = 0.9;
+          var ch2 = 0.12 + (p.attr.defending - b.owner.attr.dribbling) / 420;
+          if (Math.random() < clamp(ch2, 0.05, 0.45)) {
             var prev2 = b.owner;
             b.owner = p; b.lastTouch = p; b.lastPasser = null; prev2.kickCd = 0.3;
             M.stats.tackles++; G.Audio.tackle();
@@ -2564,9 +2571,9 @@ G.MatchAI = (function () {
         steer(p, b.x + b.vx * lead, b.z + b.vz * lead, 1.0, dt, M);
         p.tackleCd = (p.tackleCd || 0) - dt;
         if (b.owner && p.tackleCd <= 0 && dist(p.pos.x, p.pos.z, b.owner.pos.x, b.owner.pos.z) < 1.35) {
-          p.tackleCd = 0.7;
-          var chance = 0.18 + (p.attr.defending - b.owner.attr.dribbling) / 300;
-          if (Math.random() < clamp(chance, 0.08, 0.62)) {
+          p.tackleCd = 0.95;
+          var chance = 0.11 + (p.attr.defending - b.owner.attr.dribbling) / 420;
+          if (Math.random() < clamp(chance, 0.04, 0.42)) {
             var prev = b.owner;
             b.owner = p; b.lastTouch = p; b.lastPasser = null;
             prev.kickCd = 0.3;
