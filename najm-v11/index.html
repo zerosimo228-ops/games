@@ -1111,6 +1111,256 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
   padding:2px 7px;border-radius:999px;white-space:nowrap}
 #pname i{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
   border-top:6px solid rgba(200,255,61,.9)}
+
+/* ============================================================
+   LANDSCAPE: every page is its own page and fits 844x390.
+   The screen root becomes a 3-column grid that fills the frame,
+   the page itself never scrolls, and any single panel that still
+   overflows scrolls inside its own card instead of pushing the
+   page down.
+   ============================================================ */
+@media (orientation:landscape){
+  #screens{overflow:hidden !important;touch-action:none;
+    padding:calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom))}
+  #screenRoot.screen{position:absolute;top:0;left:0;right:0;height:100vh;max-width:none !important;width:auto;margin:0;padding:0;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);
+    gap:7px;overflow:hidden;box-sizing:border-box;align-content:stretch;align-items:stretch;
+    grid-auto-flow:row dense}
+  #screenRoot.screen>.shead{grid-column:1/-1;margin:0;height:auto}
+  #screenRoot.screen>*{min-height:0;min-width:0;margin:0;height:100%;box-sizing:border-box}
+  #screenRoot.screen>*:not(.shead):not(.stickybar){overflow:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain}
+  #screenRoot.screen>.stickybar{grid-column:1/-1;margin:0;padding:0;height:auto;background:none !important;
+    border-top:0 !important;display:flex;gap:8px}
+  #screenRoot.screen>.stickybar .btn{flex:1;margin:0}
+  /* a lone column (menu, signing, welcome, results) keeps a readable width */
+  #screenRoot.screen.center{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;overflow:auto}
+  #screenRoot.screen.center>*{width:100%;max-width:520px;margin:0 !important}
+  /* tighter type in the frame so cards fit without scrolling */
+  #screenRoot.screen .card{padding:10px 12px}
+  #screenRoot.screen .card h3{font-size:13px;margin:0 0 7px}
+  #screenRoot.screen .row{padding:4px 0}
+  #screenRoot.screen .kv .k,#screenRoot.screen .kv .v{font-size:12.5px}
+}
+
+/* ---------- hub: three panels and a nav row, nothing below the fold ---------- */
+#screenRoot[data-screen="hub"]{display:flex;flex-direction:column;gap:7px;
+  grid-template-columns:none !important;grid-auto-rows:auto !important}
+#screenRoot[data-screen="hub"]>*{height:auto !important;overflow:visible !important;margin:0 !important}
+#screenRoot[data-screen="hub"]>.hdr{display:flex;align-items:center;justify-content:space-between;
+  gap:10px;min-height:0;flex:0 0 auto;padding:4px 6px}
+#screenRoot[data-screen="hub"]>.hdr .hclub{display:flex;align-items:center;gap:8px;min-width:0}
+#screenRoot[data-screen="hub"]>.hdr .hclub b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screenRoot[data-screen="hub"]>.hdr .hclub span{font-size:10px;color:var(--dim);white-space:nowrap}
+#screenRoot[data-screen="hub"]>.hdr .hclub .crest,.hdr .hclub svg{width:30px;height:30px;flex:0 0 auto}
+#screenRoot[data-screen="hub"]>.hdr .hovr{display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
+#screenRoot[data-screen="hub"]>.hdr .hovr .big{font-size:20px;line-height:1}
+#screenRoot[data-screen="hub"]>.hdr .hovr span{font-size:9px;color:var(--dim)}
+#screenRoot[data-screen="hub"]>.tabs{flex:0 0 auto;display:flex;gap:4px;overflow:hidden}
+#screenRoot[data-screen="hub"]>.tabs .tab{font-size:11px;padding:5px 8px;border-radius:9px;white-space:nowrap}
+#screenRoot[data-screen="hub"]>.hw{flex:1 1 0;min-height:0;display:grid;
+  grid-template-columns:1.05fr 1fr 1.05fr;gap:7px}
+#screenRoot[data-screen="hub"]>.hw>.hwcol{min-height:0;display:flex;flex-direction:column;gap:7px;
+  overflow:auto;overscroll-behavior:contain}
+#screenRoot[data-screen="hub"]>.hw .hcard{margin:0 !important;padding:8px 10px;min-height:0}
+#screenRoot[data-screen="hub"]>.hw .hcard .ct b{font-size:12.5px}
+#screenRoot[data-screen="hub"]>.hw .hcard .ct span{font-size:10px}
+#screenRoot[data-screen="hub"]>.hw .fxstrip{display:flex;gap:4px;margin:0}
+#screenRoot[data-screen="hub"]>.hw .fx{padding:5px 6px;min-width:0;flex:1}
+#screenRoot[data-screen="hub"]>.hw .fx b{font-size:11px}
+#screenRoot[data-screen="hub"]>.hw .fx .fxr,#screenRoot[data-screen="hub"]>.hw .fx .fxh{font-size:9px}
+#screenRoot[data-screen="hub"]>.grid2{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;
+  max-height:96px;overflow:auto}
+#screenRoot[data-screen="hub"]>.moreh{display:none}
+#screenRoot[data-screen="hub"]>.grid2 .btn{font-size:11px;padding:8px 4px;min-height:0}
+#screenRoot[data-screen="hub"] .kv .big{font-size:20px}
+#screenRoot[data-screen="hub"] .hbar{margin:3px 0 6px}
+#screenRoot[data-screen="hub"] .hrow{font-size:11px;padding:1px 0}
+#screenRoot[data-screen="hub"] .nrow{font-size:11px}
+@media (orientation:portrait){
+  #screenRoot[data-screen="hub"]>.hw{grid-template-columns:1fr}
+  #screenRoot[data-screen="hub"]>.grid2{grid-template-columns:repeat(3,1fr)}
+}
+
+/* header: club, tabs and rating on one line */
+#screenRoot[data-screen="hub"]>.hdr .tabs{display:flex;gap:4px;flex:1 1 auto;justify-content:center;overflow:hidden}
+#screenRoot[data-screen="hub"]>.hdr .tab{font-size:11px;padding:5px 8px;border-radius:9px;white-space:nowrap;
+  background:none;border:0;color:var(--dim)}
+#screenRoot[data-screen="hub"]>.hdr .tab.on{color:var(--txt);border-bottom:2px solid var(--acc);border-radius:0}
+/* panels are clipped to their box, never drawn over each other */
+#screenRoot[data-screen="hub"]>.hw>.hwcol{overflow:hidden}
+#screenRoot[data-screen="hub"]>.hw .hcard{overflow:hidden}
+#screenRoot[data-screen="hub"]>.hw .hcard .ct{margin-bottom:4px}
+#screenRoot[data-screen="hub"]>.hw .cta2{font-size:12px;padding:7px 10px;margin-top:6px}
+#screenRoot[data-screen="hub"]>.hw .fxstrip{display:none}
+
+#screenRoot[data-screen="hub"] .hstat2{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#screenRoot[data-screen="hub"] .hstat2 .hst{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}
+#screenRoot[data-screen="hub"] .hstat2 .hst span{font-size:10px;color:var(--dim);text-align:center;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#screenRoot[data-screen="hub"] .evcard p.mini{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;font-size:11px;margin:0 0 6px}
+#screenRoot[data-screen="hub"] .evcard .evopt{font-size:11px;padding:6px 8px}
+
+/* hub event card: the choice, not the essay */
+#screenRoot[data-screen="hub"] .evcard .evopts{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#screenRoot[data-screen="hub"] .evcard .evopt{display:block;padding:6px 6px;font-size:11px;text-align:center}
+#screenRoot[data-screen="hub"] .evcard .evfx{display:none}
+#screenRoot[data-screen="hub"] .weekcard .piprow{font-size:11px;padding:1px 0}
+#screenRoot[data-screen="hub"] .weekcard .bar{margin:2px 0 4px}
+
+/* a list that needs the whole width gets it, and lays itself out in columns */
+#screenRoot.screen>.card.wide{grid-column:1/-1;grid-row:span 2;overflow:auto}
+#screenRoot.screen>.card.wide .fx-row{display:inline-flex;width:32.4%;vertical-align:top;box-sizing:border-box}
+#screenRoot.screen>.card.wide .fx-row:nth-child(3n){margin-left:0}
+/* settings chips are compact in the frame */
+#screenRoot[data-screen="settings"] .card h3{margin:0 0 6px}
+#screenRoot[data-screen="settings"] .card h3+h3{margin-top:10px}
+#screenRoot[data-screen="settings"] .chip{padding:7px 6px;font-size:11px}
+#screenRoot[data-screen="settings"] .mini{font-size:10.5px;line-height:1.35}
+#screenRoot[data-screen="settings"] textarea{height:46px !important;font-size:10px}
+
+/* long lists inside one card flow into columns instead of running down the page */
+#screenRoot.screen>.card.wide .fx-row{padding:2px 4px;min-height:0}
+#screenRoot.screen>.card.wide .fx-row .fx-opp{font-size:10px}
+#screenRoot.screen>.card.wide .fx-row .fx-opp i{font-size:8px}
+#screenRoot.screen>.card.wide .fx-sc{font-size:10px}
+#screenRoot.screen>.card.wide .fx-rd,#screenRoot.screen>.card.wide .fx-res{font-size:9px}
+#screenRoot.screen>.card.wide .fx-row svg{width:16px;height:16px}
+/* profile: rows pair up two by two */
+#screenRoot[data-screen="profile"] .card .row{display:inline-flex;width:49%;vertical-align:top;
+  box-sizing:border-box;font-size:11px;padding:2px 0}
+#screenRoot[data-screen="profile"] .card .row .k{font-size:11px}
+#screenRoot[data-screen="profile"] .card .row .mini{font-size:9.5px}
+#screenRoot[data-screen="profile"] .card .attr{margin:2px 0}
+#screenRoot[data-screen="profile"] .card h3{font-size:12px;margin:0 0 4px}
+
+/* landscape compaction: the same information, sized for a 390 px frame */
+@media (orientation:landscape){
+  #screenRoot.screen .card h3{font-size:11.5px;margin:0 0 4px;letter-spacing:0}
+  #screenRoot.screen .card .row{font-size:11px;padding:2px 0;line-height:1.25;min-height:0}
+  #screenRoot.screen .card .row.kv .k,#screenRoot.screen .card .row.kv .v{font-size:11px;line-height:1.25}
+  #screenRoot.screen .card .mini,#screenRoot.screen .card .sub{font-size:9.5px;line-height:1.3}
+  #screenRoot.screen .card p,#screenRoot.screen .card .news{font-size:10.5px;line-height:1.35}
+  #screenRoot.screen .card .chip{font-size:11px;padding:6px 5px}
+  #screenRoot.screen .card .attr{margin:1px 0}
+  #screenRoot.screen .card .bar{height:5px}
+  #screenRoot.screen .statrow>div b{font-size:15px}
+  #screenRoot.screen .statrow>div span{font-size:9px}
+  #screenRoot.screen>.card.wide .fx-row{width:24.2%}
+  #screenRoot.screen .hdr{min-height:0}
+}
+
+/* ---------- fixtures: summary strip on top, the season list flowing in four columns ---------- */
+#screenRoot[data-screen="fixtures"]{display:flex;flex-direction:column;gap:6px}
+#screenRoot[data-screen="fixtures"]>*{height:auto !important}
+#screenRoot[data-screen="fixtures"]>.card{flex:0 0 auto;overflow:hidden}
+#screenRoot[data-screen="fixtures"]>.card.wide{flex:1 1 0;min-height:0;overflow:hidden;
+  column-count:4;column-gap:8px}
+#screenRoot[data-screen="fixtures"]>.card.wide h3{column-span:all;margin:0 0 3px}
+#screenRoot[data-screen="fixtures"]>.card.wide .fx-row{display:flex;width:100%;break-inside:avoid;
+  padding:1px 2px;font-size:9.5px}
+#screenRoot[data-screen="fixtures"]>.card.wide .fx-opp i{display:none}
+#screenRoot[data-screen="fixtures"]>.card.wide .fx-rd{width:14px}
+#screenRoot[data-screen="fixtures"]>.card.wide .fx-sc{font-size:9px}
+#screenRoot[data-screen="fixtures"]>.stickybar,#screenRoot[data-screen="fixtures"]>.btn{flex:0 0 auto;height:30px}
+/* ---------- profile: two panels, each with paired rows ---------- */
+#screenRoot[data-screen="profile"]{display:flex;flex-direction:column;gap:6px}
+#screenRoot[data-screen="profile"]>*{height:auto !important;flex:0 0 auto;overflow:hidden}
+#screenRoot[data-screen="profile"]>.card.pgrow{flex:1 1 0;min-height:0;column-count:2;column-gap:10px}
+#screenRoot[data-screen="profile"]>.card.pgrow h3{column-span:all}
+/* ---------- settings: three panels side by side, each self contained ---------- */
+#screenRoot[data-screen="settings"]{display:grid;grid-template-columns:1fr 1fr 1fr;
+  grid-template-rows:1fr;gap:6px}
+#screenRoot[data-screen="settings"]>*{height:100% !important;overflow:auto}
+
+/* settings: chips only, no essays, so three panels fit one frame */
+#screenRoot[data-screen="settings"] .mini{display:none}
+#screenRoot[data-screen="settings"] .card{padding:8px 9px}
+#screenRoot[data-screen="settings"] .chip{padding:5px 4px;font-size:10.5px}
+#screenRoot[data-screen="settings"] .card h3{font-size:11px;margin:0 0 4px}
+#screenRoot[data-screen="settings"] .card h3+h3{margin-top:7px}
+#screenRoot[data-screen="settings"] .grid2,#screenRoot[data-screen="settings"] .grid3,
+#screenRoot[data-screen="settings"] .grid4{gap:4px}
+#screenRoot[data-screen="settings"] .btn{padding:6px 8px;font-size:11px}
+#screenRoot[data-screen="settings"] .shead{display:none}
+/* club, customize, training, table, howto: same rule, panels sized to their content */
+#screenRoot[data-screen="club"],#screenRoot[data-screen="customize"],
+#screenRoot[data-screen="training"],#screenRoot[data-screen="howto"]{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+#screenRoot[data-screen="club"]>*,#screenRoot[data-screen="customize"]>*,
+#screenRoot[data-screen="training"]>*,#screenRoot[data-screen="howto"]>*{height:100% !important;overflow:auto}
+
+/* settings: squeeze the last 100 px */
+#screenRoot[data-screen="settings"] .chip{font-size:10px;padding:4px 3px;border-radius:8px}
+#screenRoot[data-screen="settings"] .card h3{font-size:10px;margin:0 0 3px}
+#screenRoot[data-screen="settings"] .card h3+h3{margin-top:6px}
+#screenRoot[data-screen="settings"] .card{padding:7px 8px}
+#screenRoot[data-screen="settings"] textarea{display:none}
+#screenRoot[data-screen="settings"] .handprev{display:none}
+/* profile: never taller than the frame */
+#screenRoot[data-screen="profile"]{overflow:hidden}
+#screenRoot[data-screen="profile"]>.card{flex:1 1 0 !important;min-height:0;overflow:auto}
+/* two-column flow for the list panels */
+#screenRoot[data-screen="club"] .card,#screenRoot[data-screen="customize"] .card,
+#screenRoot[data-screen="table"] .card{column-count:2;column-gap:10px}
+#screenRoot[data-screen="club"] .card h3,#screenRoot[data-screen="customize"] .card h3,
+#screenRoot[data-screen="table"] .card h3{column-span:all}
+#screenRoot[data-screen="howto"] .mini{display:none}
+#screenRoot[data-screen="howto"] .card .row{padding:1px 0}
+
+/* three panels, one row, each one whole */
+/* profile and settings keep the shared three-column grid; their panels scroll inside themselves */
+#screenRoot[data-screen="profile"],#screenRoot[data-screen="settings"]{overflow:hidden}
+
+/* the season strip reads as five small numbers in a row, not five giant boxes */
+#screenRoot.screen .statrow{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;margin:0}
+#screenRoot.screen .statrow>div{background:#0d1e30;border:1px solid var(--hair);border-radius:10px;
+  padding:4px 2px;text-align:center;min-width:0}
+#screenRoot.screen .statrow>div b{font-size:15px;display:block;line-height:1.1}
+#screenRoot.screen .statrow>div span{font-size:9px;color:var(--dim)}
+
+/* landscape: those full-width rules belong to the old portrait column, not the grid */
+@media (orientation:landscape){
+  #screenRoot[data-screen="settings"]>.card{grid-column:auto !important}
+  #screenRoot[data-screen="profile"]>.card{grid-column:auto !important}
+  #screenRoot[data-screen="settings"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #screenRoot[data-screen="settings"]>.card{height:100% !important;overflow:auto}
+}
+
+/* settings and profile: one scrolling column inside the frame for now, until they get their
+   own landscape layout. Readable and honest beats a broken grid. */
+@media (orientation:landscape){
+  #screenRoot[data-screen="settings"],#screenRoot[data-screen="profile"]{
+    display:flex !important;flex-direction:column;gap:6px;overflow-y:auto !important;
+    grid-template-columns:none !important}
+  #screenRoot[data-screen="settings"]>*, #screenRoot[data-screen="profile"]>*{
+    height:auto !important;min-height:0;overflow:visible !important;grid-column:auto !important;width:100%}
+  #screenRoot[data-screen="settings"]>.card{column-count:2;column-gap:14px}
+  #screenRoot[data-screen="settings"]>.card h3{column-span:all}
+  #screenRoot[data-screen="settings"]>.card .grid2,
+  #screenRoot[data-screen="settings"]>.card .grid3,
+  #screenRoot[data-screen="settings"]>.card .grid4{break-inside:avoid}
+}
+
+/* settings and profile fall back to the plain scrolling page for now: their landscape layout
+   is not written yet, and a broken grid is worse than a scrolling page */
+@media (orientation:landscape){
+  /* every screen except the two that are done falls back to the plain scrolling page */
+  #screens:has(> #screenRoot:not([data-screen="hub"]):not([data-screen="fixtures"])){
+    overflow-y:auto !important;touch-action:pan-y}
+  #screenRoot:not([data-screen="hub"]):not([data-screen="fixtures"]){
+    position:static !important;display:block !important;height:auto !important;
+    column-count:0;overflow:visible !important}
+  #screenRoot:not([data-screen="hub"]):not([data-screen="fixtures"])>*{
+    height:auto !important;overflow:visible !important;column-count:initial}
+}
+
+#screenRoot[data-screen="profile"] .card .row{display:flex !important;width:auto !important;font-size:12px}
+#screenRoot[data-screen="profile"] .card .row .k{font-size:12px}
+#screenRoot[data-screen="profile"] .card .row .mini{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -2894,6 +3144,30 @@ G.Match = (function () {
     crowdStep(dt);
     if (b.owner) {
       var p = b.owner;
+      // pressure: an opponent inside a metre can knock it away, more often the worse your control
+      p.pressT2 = (p.pressT2 || 0) + dt;
+      if (p.pressT2 > 0.85) {
+        p.pressT2 = 0;
+        var near = null, nd = 1.05;
+        for (var pi = 0; pi < M.players.length; pi++) {
+          var op = M.players[pi];
+          if (op.team === p.team || op.isGK) continue;
+          var od = dist(op.pos.x, op.pos.z, p.pos.x, p.pos.z);
+          if (od < nd) { nd = od; near = op; }
+        }
+        if (near) {
+          var hold = clamp(0.88 + ((p.attr.dribbling || 60) - (near.attr.defending || 60)) / 400, 0.70, 0.98);
+          if (Math.random() > hold) {
+            b.owner = null; b.lastTouch = near;
+            var away = norm2(p.pos.x - near.pos.x, p.pos.z - near.pos.z);
+            b.vx = away[0] * rand(2, 4.5); b.vz = away[1] * rand(2, 4.5);
+            b.cooldown = 0.10;
+            M.stats.tackles++;
+            G.Audio.tackle();
+            return;
+          }
+        }
+      }
       var fx = Math.sin(p.facing), fz = Math.cos(p.facing);
       var tx = p.pos.x + fx * 0.62, tz = p.pos.z + fz * 0.62;
       var k = 1 - Math.exp(-16 * dt);
@@ -2990,18 +3264,20 @@ G.Match = (function () {
     if (b.owner || b.cooldown > 0) return;
     if (b.y > 1.4) return;
     var bsp = len2(b.vx, b.vz);
-    var best = null, bd = 1.5;
+    var best = null, bd = 1e9, mateD = 1e9, mateP = null, oppD = 1e9;
     M.players.forEach(function (p) {
       if (p.kickCd > 0) return;
-      // a fast ball can only be intercepted from very close; the intended receiver gets more room
-      var mate = b.lastPasser && b.lastPasser.team === p.team;
-      var grab = mate ? 1.9 : clamp(1.55 - bsp * 0.055, 0.5, 1.55);
-      if (dist(p.pos.x, p.pos.z, b.x, b.z) > grab) return;
       var d = dist(p.pos.x, p.pos.z, b.x, b.z);
-      if (d < bd) {
-        bd = d; best = p;
-      }
+      var mate = b.lastPasser && b.lastPasser.team === p.team && p !== b.lastPasser;
+      // a slow ball is collectable from further out; a driven pass has to be met properly
+      var grab = mate ? 3.2 : clamp(2.4 - bsp * 0.035, 1.0, 2.4);
+      if (d > grab) return;
+      if (mate) { if (d < mateD) { mateD = d; mateP = p; } }
+      else if (d < oppD) { oppD = d; }
+      if (d < bd) { bd = d; best = p; }
     });
+    // the man the pass was meant for gets first claim unless an opponent is on top of him
+    if (mateP && mateD <= 3.2 && oppD > 1.15) best = mateP;
     if (best) {
       if (b.lastTouch && b.lastTouch.team !== best.team) {
         M.stats.tackles += best.isUserPlayer ? 1 : 0;
@@ -3137,10 +3413,10 @@ G.MatchAI = (function () {
       return;
     }
     var lead = isThrough ? 6 : 1.2;
-    var tx = t.pos.x + t.vel.x * 0.45 + G.Match.dirOf(p.team) * lead;
-    var tz = t.pos.z + t.vel.z * 0.45;
+    var tx = t.pos.x + t.vel.x * 0.55 + G.Match.dirOf(p.team) * lead;
+    var tz = t.pos.z + t.vel.z * 0.55;
     var d = dist(p.pos.x, p.pos.z, tx, tz);
-    var sp = clamp(d * 1.35, 9, 24);
+    var sp = clamp(d * 1.42, 10, 25);
     var lift = d > 26 ? clamp(4.5 + d * 0.12, 6, 10) : (d > 14 ? 1.2 : 0.35);
     G.Match.kick(M.ball, p, tx - p.pos.x, tz - p.pos.z, sp, lift);
     M.ball.lastPasser = p;
@@ -3266,12 +3542,14 @@ G.MatchAI = (function () {
         var ownHalf = (p.pos.x * dir) < 0;
         var clear = !opp.p || opp.d > 2.6;
         var shootNow = dGoal < 16 && clear;
-        if (dGoal < 28 && Math.abs(p.pos.z) < 20 && (shootNow || Math.random() < (ownHalf ? 0.012 : 0.20) * F.acc)) {
+        var shootZone = dGoal < 26 && Math.abs(p.pos.z) < 20;
+        if (dGoal < 30 && Math.abs(p.pos.z) < 22 &&
+            (shootNow || (shootZone && Math.random() < 0.55 * F.acc) || Math.random() < (ownHalf ? 0.012 : 0.30) * F.acc)) {
           shootAt(p, M, clamp(18 + (26 - dGoal) * 0.5, 17, 30), p.attr.shooting / 100);
           return;
         }
         // pass out of pressure, and keep the ball moving in build-up
-        var passChance = opp.d < 3.2 ? 0.52 : (opp.d < 6 ? 0.20 : 0.09);
+        var passChance = opp.d < 2.2 ? 0.80 : (opp.d < 3.6 ? 0.55 : (opp.d < 6 ? 0.22 : 0.09));
         if (Math.random() < passChance) {
           aiPass(p, M, Math.random() < 0.35);
           return;
@@ -3282,7 +3560,7 @@ G.MatchAI = (function () {
         tz = clamp(tz + (opp.p.pos.z > p.pos.z ? -1 : 1) * 6, -PITCH.W / 2 + 2.5, PITCH.W / 2 - 2.5);
         tx = clamp(tx, -PITCH.L / 2 + 2, PITCH.L / 2 - 2);
       }
-      steer(p, tx, tz, 0.98 * F.spd, dt, M);
+      steer(p, tx, tz, 1.02 * F.spd, dt, M);
       return;
     }
 
@@ -3307,18 +3585,21 @@ G.MatchAI = (function () {
     }
 
     if (oppHasBall) {
-      // pressing assignment
+      // pressing: the nearest man goes for the carrier wherever the ball is, and the
+      // next two close the space around him. Without this nobody ever takes the ball back.
       var mine = M._presser && M._presser[p.team];
-      var second = M._chasers && M._chasers[p.team] && M._chasers[p.team][1];
-      var inOurThird = dist(b.x, b.z, -dir * PITCH.L / 2, 0) < 42;
       var rank = (M._chasers[p.team] || []).indexOf(p);
-      if (inOurThird && rank >= 0 && rank < 3) {
-        steer(p, b.x + (b.vx || 0) * 0.18, b.z + (b.vz || 0) * 0.18, 1.04 * dfac(M, p.team).press, dt, M);
+      var dToCarrier = dist(p.pos.x, p.pos.z, b.owner.pos.x, b.owner.pos.z);
+      var inOurThird = dist(b.x, b.z, -dir * PITCH.L / 2, 0) < 42;
+      if (mine === p || (rank >= 0 && rank < 2 && (inOurThird || dToCarrier < 24))) {
+        var hurry = mine === p ? 1.02 : 0.94;
+        steer(p, b.owner.pos.x + (b.owner.vel.x || 0) * 0.16, b.owner.pos.z + (b.owner.vel.z || 0) * 0.16,
+          hurry * dfac(M, p.team).press, dt, M);
         p.tackleCd = (p.tackleCd || 0) - dt;
-        if (p.tackleCd <= 0 && dist(p.pos.x, p.pos.z, b.owner.pos.x, b.owner.pos.z) < 1.4) {
-          p.tackleCd = 0.9;
-          var ch2 = 0.12 + (p.attr.defending - b.owner.attr.dribbling) / 420;
-          if (Math.random() < clamp(ch2, 0.05, 0.45)) {
+        if (p.tackleCd <= 0 && dToCarrier < 1.45) {
+          p.tackleCd = 0.75;
+          var ch2 = 0.14 + (p.attr.defending - b.owner.attr.dribbling) / 380;
+          if (Math.random() < clamp(ch2, 0.05, 0.50)) {
             var prev2 = b.owner;
             b.owner = p; b.lastTouch = p; b.lastPasser = null; prev2.kickCd = 0.3;
             M.stats.tackles++; G.Audio.tackle();
@@ -3326,6 +3607,7 @@ G.MatchAI = (function () {
         }
         return;
       }
+      var second = M._chasers && M._chasers[p.team] && M._chasers[p.team][1];
       if (second === p && mine !== p) {
         var bx = b.x + (b.vx || 0) * 0.3, bz = b.z + (b.vz || 0) * 0.3;
         steer(p, lerp(bx, p.homeX, 0.35), lerp(bz, p.homeZ, 0.35), 0.95, dt, M);
@@ -3476,8 +3758,10 @@ G.Cam = (function () {
     // the rig rides inside the near half, so the near stand is always behind the camera and the
     // far stand stays a band at the top instead of turning into a wall at the corners
     var wantZ = clamp(fz - pr.side, -14, -6);
-    wantX = clamp(wantX, -PITCH.L / 2 - 18, PITCH.L / 2 + 18);
-    wantZ = clamp(wantZ, -PITCH.W / 2 - 30, -PITCH.W / 2 - 4);
+    // the rig never leaves the field of play: at the end lines it stops short and the ball
+    // rides toward the frame edge instead of the camera ending up beside the corner stand
+    wantX = clamp(wantX, -PITCH.L / 2 + 6, PITCH.L / 2 - 6);
+    wantZ = clamp(wantZ, -PITCH.W / 2 + 4, -4);
     var k = snapNext ? 1 : 1 - Math.exp(-7.5 * dt);
     pos.x += (wantX - pos.x) * k;
     pos.z += (wantZ - pos.z) * k;
@@ -4279,9 +4563,11 @@ G.UI = (function () {
     flashT = setTimeout(function () { f.classList.remove('on'); }, 90);
   }
 
+  var CENTERED = { menu: 1, signing: 1, welcome: 1, result: 1, season: 1, ballondor: 1, create: 1 };
   function setScreen(html, name) {
     curScreen = name || '';
     var root = $('#screenRoot');
+    root.classList.toggle('center', !!CENTERED[name]);
     var head = (G.Screens && G.Screens.headFor) ? G.Screens.headFor(name) : '';
     root.innerHTML = head + html;
     root.setAttribute('data-screen', curScreen || '');
@@ -6055,10 +6341,11 @@ G.Screens = (function () {
     return '<div class="hdr" id="hTop">' +
       '<div class="hclub">' + crest(club.name, club.colors, 'lg') +
       '<div><b>' + club.name + '</b><span>' + lg.name + ' • موسم ' + C.season + '</span></div></div>' +
-      '<div class="hovr"><b class="big acc">' + G.Career.ovr() + '</b><span>التقييم</span></div>' +
-      '</div><div class="tabs">' + tabs.map(function (t, i) {
+      '<div class="tabs">' + tabs.map(function (t, i) {
         return '<button class="tab' + (i === 0 ? ' on' : '') + '" data-go="' + t[0] + '">' + t[1] + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' +
+      '<div class="hovr"><b class="big acc">' + G.Career.ovr() + '</b><span>التقييم</span></div>' +
+      '</div>';
   }
 
   function fixtureStrip(C) {
@@ -6079,24 +6366,21 @@ G.Screens = (function () {
     var gT = Math.max(4, Math.round(total * 0.35));
     function bar(v, t) { return Math.min(100, Math.round(v / t * 100)); }
     return '<div class="hcard" id="secGoal"><div class="ct"><b>هدف الموسم</b><span>من المدرب</span></div>' +
-      '<div class="hrow"><span>ماتشات لعبتها</span><b class="num">' + ss.apps + '<i> / ' + total + '</i></b></div>' +
+      '<div class="hrow"><span>ماتشات</span><b class="num">' + ss.apps + '<i>/' + total + '</i></b></div>' +
       '<div class="hbar"><i style="width:' + bar(ss.apps, total) + '%"></i></div>' +
-      '<div class="hrow"><span>أهداف</span><b class="num">' + ss.goals + '<i> / ' + gT + '</i></b></div>' +
-      '<div class="hbar"><i style="width:' + bar(ss.goals, gT) + '%"></i></div></div>';
+      '<div class="hrow"><span>أهداف</span><b class="num">' + ss.goals + '<i>/' + gT + '</i></b></div>' +
+      '<div class="hbar" style="margin-bottom:0"><i style="width:' + bar(ss.goals, gT) + '%"></i></div></div>';
   }
 
   function statCards(C) {
     var st = G.Career.sortedTable(), pos = G.Career.myPosition(), avg = G.Career.seasonAvg();
     var me = null;
     for (var i = 0; i < st.length; i++) if (st[i].club === C.clubSlot) me = st[i];
-    return '<div class="hgrid">' +
-      '<div class="hcard"><div class="ct"><b>لاعبي</b><span>' + posName(C.position) + '</span></div>' +
-        '<div class="kv"><b class="big acc">' + (avg || G.Career.ovr()) + '</b><span>متوسط التقييم</span></div>' +
-        '<div class="sub">' + C.seasonStats.goals + ' هدف • ' + C.seasonStats.assists + ' صناعة</div></div>' +
-      '<div class="hcard" id="secTable"><div class="ct"><b>الترتيب</b><span>' + G.Career.myLeague().name + '</span></div>' +
-        '<div class="kv"><b class="big">' + (pos || '—') + '</b><span>من ' + st.length + ' فريق</span></div>' +
-        '<div class="sub">' + (me ? me.pts + ' نقطة' : '') + '</div></div>' +
-      '</div>';
+    return '<div class="hcard hstat2" id="secTable">' +
+      '<div class="hst"><b class="big acc">' + (avg || G.Career.ovr()) + '</b><span>تقييمي • ' +
+        C.seasonStats.goals + ' هدف • ' + C.seasonStats.assists + ' صناعة</span></div>' +
+      '<div class="hst"><b class="big">' + (pos || '—') + '</b><span>الترتيب من ' + st.length +
+        (me ? ' • ' + me.pts + ' نقطة' : '') + '</span></div></div>';
   }
 
   function newsCard(C) {
@@ -6174,12 +6458,21 @@ G.Screens = (function () {
       '<button class="btn ghost sm" id="btnPhone">الموبايل' + (G.Career.unread() ? '<i class="ndot"></i>' + G.Career.unread() : '') + '</button>' +
       '<button class="btn ghost sm" id="btnMedia">الإعلام</button>' +
       '<button class="btn ghost sm" id="btnSettings">الإعدادات</button>' +
-      '<button class="btn ghost sm" id="btnBD" style="grid-column:span 2">🏆 الكرة الذهبية' + (C.ballonDor ? ' — ' + C.ballonDor.rank : '') + '</button>' +
+      '<button class="btn ghost sm" id="btnBD">🏆 الكرة الذهبية' + (C.ballonDor ? ' — ' + C.ballonDor.rank : '') + '</button>' +
       '</div><div style="height:8px"></div>';
 
+    // landscape hub: one header, one row of three panels, one row of nav buttons
+    var nav = more;
     G.UI.setScreen(
-      hubHeader(C) + fixtureStrip(C) + goalCard(C) + weekBlock + statCards(C) + pressBlock + evBlock +
-      matchBlock + newsCard(C) + more, 'hub');
+      hubHeader(C) +
+      // a pending decision takes the middle panel and pushes the week card right,
+      // so nothing has to be squeezed or scrolled to be seen
+      '<div class="hw">' +
+        '<div class="hwcol">' + matchBlock + pressBlock + '</div>' +
+        '<div class="hwcol">' + (evBlock || weekBlock) + '</div>' +
+        '<div class="hwcol">' + (evBlock ? weekBlock : goalCard(C)) + statCards(C) + '</div>' +
+      '</div>' +
+      nav, 'hub');
 
     $$('#screenRoot .tab').forEach(function (b) {
       b.onclick = function () {
@@ -6397,7 +6690,7 @@ G.Screens = (function () {
       '<div><b style="color:var(--red)">' + l + '</b><span>خسارة</span></div>' +
       '<div><b dir="ltr">' + gf + '-' + ga + '</b><span>أهداف</span></div>' +
       '</div></div>' +
-      '<div class="card"><h3>ماتشات الموسم</h3>' + rows + '</div>' +
+      '<div class="card wide fxlist"><h3>ماتشات الموسم</h3>' + rows + '</div>' +
       '<button class="btn ghost" id="btnBack">رجوع</button>', 'fixtures');
     $('#btnBack').onclick = hub;
   }
@@ -6634,9 +6927,8 @@ G.Screens = (function () {
       return '<div class="row"><span class="k" style="' + (got ? 'color:#f7c948' : '') + '">' + (got ? '★ ' : '☆ ') + a.name + '</span><span class="mini">' + a.desc + '</span></div>';
     }).join('');
     G.UI.setScreen(
-      '<div class="brand" style="padding:6px 0 0"><h1 style="font-size:clamp(19px,5vw,24px)">' + C.name + '</h1>' +
-      '<p>' + posName(C.position) + ' • ' + C.age + ' سنة • ' + G.Career.myClub().name + '</p></div>' +
-      '<div class="card"><h3>الموسم الحالي</h3>' +
+      '<div class="card"><h3>' + C.name + ' • ' + posName(C.position) + '</h3>' +
+      '<div class="mini">' + C.age + ' سنة • ' + G.Career.myClub().name + '</div>' +
       '<div class="row"><span class="k">ماتشات</span><span class="v">' + C.seasonStats.apps + '</span></div>' +
       '<div class="row"><span class="k">أهداف</span><span class="v">' + C.seasonStats.goals + '</span></div>' +
       '<div class="row"><span class="k">صناعة</span><span class="v">' + C.seasonStats.assists + '</span></div>' +
@@ -6648,11 +6940,11 @@ G.Screens = (function () {
       '<div class="row"><span class="k">صناعة</span><span class="v">' + cs.assists + '</span></div>' +
       '<div class="row"><span class="k">متوسط التقييم</span><span class="v">' + avg + '</span></div>' +
       '<div class="row"><span class="k">أفضل تقييم</span><span class="v">' + (cs.bestRating || '—') + '</span></div>' +
-      '<div class="row"><span class="k">كرة ذهبية</span><span class="v">' + cs.bdWins + '</span></div></div>' +
-      '<div class="card"><h3>المهارات</h3>' + attrs + '</div>' +
-      '<div class="card"><h3>البطولات</h3>' + troph + '</div>' +
-      '<div class="card"><h3>المواسم</h3>' + hist + '</div>' +
-      '<div class="card"><h3>الإنجازات</h3>' + ach + '</div>' +
+      '<div class="row"><span class="k">كرة ذهبية</span><span class="v">' + cs.bdWins + '</span></div>' +
+      '<h3 style="margin-top:6px">المهارات</h3>' + attrs + '</div>' +
+      '<div class="card"><h3>البطولات</h3>' + troph +
+      '<h3 style="margin-top:6px">المواسم</h3>' + hist +
+      '<h3 style="margin-top:6px">الإنجازات</h3>' + ach + '</div>' +
       (G.Career.canRetire() ? '<button class="btn ghost" id="btnRetire" style="color:#e05a5a">اعتزل الكورة</button>' : '') +
       '<button class="btn ghost" id="btnBack">رجوع</button>', 'profile');
     if ($('#btnRetire')) $('#btnRetire').onclick = function () {
@@ -6797,41 +7089,39 @@ G.Screens = (function () {
   function settingsScreen() {
     var s = G.Career.settings;
     G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">الإعدادات</h1></div>' +
       '<div class="card"><h3>طول الماتش</h3><div class="grid3" id="lenPick">' +
       [3, 4, 6].map(function (m) { return '<div class="chip ' + (s.matchMinutes === m ? 'on' : '') + '" data-m="' + m + '">' + m + ' دقايق</div>'; }).join('') +
-      '</div><h3 style="margin-top:14px">التحكم</h3><div class="grid2" id="modePick">' +
+      '</div><h3>التحكم</h3><div class="grid2" id="modePick">' +
       '<div class="chip ' + (s.controlMode === 'team' ? 'on' : '') + '" data-c="team">الفريق كله</div>' +
       '<div class="chip ' + (s.controlMode === 'player' ? 'on' : '') + '" data-c="player">لاعب واحد</div></div>' +
-      '<h3 style="margin-top:14px">الكاميرا</h3><div class="grid2" id="camPick">' +
-      '<div class="chip ' + ((s.cam || 'player') === 'player' ? 'on' : '') + '" data-cam="player">خلف اللاعب</div>' +
-      '<div class="chip ' + (s.cam === 'broadcast' ? 'on' : '') + '" data-cam="broadcast">بث تليفزيوني</div></div>' +
-      '<div class="mini" style="margin-top:6px">خلف اللاعب: كاميرا قريبة ومنخفضة ورا اللاعب اللي بتتحكم فيه، وبتشوف المرمى اللي بتهجم عليه. البث: من فوق بتشوف الملعب كله وتشوف شكل الفريقين.</div>' +
-      '<h3 style="margin-top:14px">الصعوبة</h3><div class="grid3" id="diffPick">' +
+      '<h3>الصعوبة</h3><div class="grid3" id="diffPick">' +
       '<div class="chip ' + (s.difficulty === 0 ? 'on' : '') + '" data-d="0">سهل</div>' +
       '<div class="chip ' + (s.difficulty === 1 ? 'on' : '') + '" data-d="1">عادي</div>' +
-      '<div class="chip ' + (s.difficulty === 2 ? 'on' : '') + '" data-d="2">صعب</div></div>' +
-      '<h3 style="margin-top:14px">الجرافيك</h3><div class="grid4" id="qPick">' +
+      '<div class="chip ' + (s.difficulty === 2 ? 'on' : '') + '" data-d="2">صعب</div></div></div>' +
+      '<div class="card"><h3>الكاميرا</h3><div class="grid2" id="camPick">' +
+      [['normal', 'عادي'], ['close', 'قريبة'], ['far', 'بعيدة'], ['behind', 'خلف اللاعب']].map(function (c) {
+        return '<div class="chip ' + ((s.cam || 'normal') === c[0] ? 'on' : '') + '" data-cam="' + c[0] + '">' + c[1] + '</div>';
+      }).join('') + '</div>' +
+      '<div class="mini" style="margin-top:6px">الكاميرا العادية هي كاميرا البث من فوق خط التماس، وهي اللي بتتحرك مع الكورة.</div>' +
+      '<h3>الجرافيك</h3><div class="grid4" id="qPick">' +
       [['auto', 'تلقائي'], ['low', 'خفيف'], ['mid', 'متوسط'], ['high', 'عالي']].map(function (q) {
         return '<div class="chip ' + ((s.quality || 'auto') === q[0] ? 'on' : '') + '" data-q="' + q[0] + '">' + q[1] + '</div>';
       }).join('') + '</div>' +
-      '<div class="mini" style="margin-top:6px">جهازك اتقرأ كـ<b class="hl">' + ({ low: 'جهاز ضعيف', mid: 'جهاز متوسط', high: 'جهاز قوي' }[G.Perf.detected()]) + '</b> — ' +
-      'الخفيف بيقلل دقة الرسم وتفاصيل اللاعبين، والعالي بيطلع أحسن شكل. التغيير الكامل بيبان من أول ماتش جديد.</div>' +
-      '<h3 style="margin-top:14px">مكان الأزرار</h3><div class="grid2" id="handPick">' +
+      '<div class="mini" style="margin-top:6px">جهازك: <b class="hl">' + ({ low: 'ضعيف', mid: 'متوسط', high: 'قوي' }[G.Perf.detected()]) + '</b></div></div>' +
+      '<div class="card"><h3>مكان الأزرار</h3><div class="grid2" id="handPick">' +
       '<div class="chip handchip ' + (!s.lefty ? 'on' : '') + '" data-l="0">' +
       '<span class="handprev"><i class="hp-stick" style="left:6px"></i><i class="hp-btns" style="right:6px"></i></span>الأزرار على اليمين</div>' +
       '<div class="chip handchip ' + (s.lefty ? 'on' : '') + '" data-l="1">' +
       '<span class="handprev"><i class="hp-btns" style="left:6px"></i><i class="hp-stick" style="right:6px"></i></span>الأزرار على الشمال</div></div>' +
-      '<div class="mini" style="margin-top:6px">الشكل الصغير ده هو مكان العصاية (الدائرة) والزراير (المستطيل) على الشاشة. العصاية دايمًا في الناحية التانية للأزرار.</div>' +
-      '<h3 style="margin-top:14px">الصوت</h3><div class="grid2" id="sndPick">' +
+      '<h3>الصوت</h3><div class="grid2" id="sndPick">' +
       '<div class="chip ' + (s.sound ? 'on' : '') + '" data-s="1">شغال</div>' +
       '<div class="chip ' + (!s.sound ? 'on' : '') + '" data-s="0">مقفول</div></div></div>' +
-      '<div class="card"><h3>الحفظ</h3><div class="mini" id="saveState">' +
+      '<h3 style="margin-top:7px">الحفظ</h3><div class="mini" id="saveState" style="display:block">' +
       (Store.ok ? 'الحفظ شغال على الجهاز' : 'الحفظ مش متاح في المتصفح ده، استخدم تصدير الحفظ') + '</div>' +
       '<button class="btn ghost sm" id="btnExport" style="margin-top:8px">تصدير الحفظ</button>' +
       '<textarea id="saveBox" style="width:100%;height:80px;margin-top:8px;background:#0b1522;color:#93a5bb;border:1px solid #22374f;border-radius:10px;padding:8px;font-size:11px" placeholder="كود الحفظ"></textarea>' +
       '<button class="btn ghost sm" id="btnImport" style="margin-top:8px">استيراد</button>' +
-      '<button class="btn ghost sm" id="btnReset" style="margin-top:8px">امسح المسيرة وابدأ من جديد</button></div>' +
+      '<button class="btn ghost sm" id="btnReset" style="margin-top:8px">امسح المسيرة وابدأ من جديد</button></div></div>' +
       '<button class="btn ghost" id="btnBack">رجوع</button>', 'settings');
     $$('#lenPick .chip').forEach(function (c) {
       c.onclick = function () { G.Career.setSettings({ matchMinutes: parseInt(c.getAttribute('data-m'), 10) }); settingsScreen(); };
@@ -6902,18 +7192,26 @@ G.Screens = (function () {
       '<span>التحكم في الماتش، وإزاي المسيرة ماشية</span></div></div>' +
       '<div class="card"><h3>الحركة</h3>' +
       row('العصاية (شمال)', 'بتنقل اللاعب في أي اتجاه') +
-      row('الكاميرا (فوق يمين)', 'خلف اللاعب أو بعيدة') +
+      row('اللف', 'اللف بيكلف سرعة، مفيش لفة فجائية') +
       '</div>' +
-      '<div class="card"><h3>وانت من غير الكورة</h3>' +
-      row('تمرير', 'بيعمل تدخل على اللي معاه الكورة') +
-      row('تبديل', 'تنقل التحكم لأقرب لاعب للكورة') +
+      '<div class="card"><h3>الأزرار بتتغير مع اللعب</h3>' +
+      row('معاك الكورة', '✕ تمرير • ▲ بينية • ■ عرضية • ● تسديد') +
+      row('الكورة مع الخصم أو سايبة', '✕ ضغط • ▲ ضغط زميل • ■ انزلاق • ● افتكاك') +
+      row('ضغط', 'بتجري على اللي معاه الكورة وتزنقه') +
+      row('ضغط زميل', 'أقرب زميل ليك بيضغط على اللي معاه الكورة ٣ ثواني') +
+      row('انزلاق', 'تدخل أرضي، ممكن ياخد الكورة أو يعمل خطأ') +
+      row('افتكاك', 'تدخل واقف على اللي معاه الكورة') +
       '</div>' +
       '<div class="card"><h3>وانت معاك الكورة</h3>' +
-      row('تسديد', 'اضغط واستمر لحد ما القوة توصل اللي عايزه') +
-      row('تمرير', 'لأقرب زميل قدامك') +
+      row('تسديد', 'اضغط واستمر لحد ما القوة توصل اللي عايزه، والسهم بيوريك اتجاه التسديدة') +
+      row('تمرير', 'بيتبع اتجاه العصاية، ولو مفيش اتجاه بيروح لأقرب زميل قدامك') +
       row('عرضية', 'كرة عالية على منطقة الجزاء') +
-      row('خلف الدفاع', 'كرة في المساحة ورا الظهير') +
+      row('بينية', 'كرة في المساحة ورا الظهير') +
       row('مهارة', 'تعدية سريعة، ليها وقت تهدئة') +
+      '</div>' +
+      '<div class="card"><h3>أزرار تانية</h3>' +
+      row('تبديل', 'تنقل التحكم لأقرب لاعب للكورة') +
+      row('الكاميرا (فوق يمين)', 'عادي / قريبة / بعيدة / خلف اللاعب') +
       '</div>' +
       '<div class="card"><h3>على الكمبيوتر</h3>' +
       row('الحركة', 'الأسهم أو WASD') +
