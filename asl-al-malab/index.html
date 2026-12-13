@@ -150,6 +150,15 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s ease-out}
 #flash.on{opacity:.5;transition:opacity .04s ease-in}
+
+/* ---- v3 additions ---- */
+.fdot{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:22px;border-radius:7px;
+  color:#08111c;font-size:11px;font-weight:800;margin-inline-start:4px}
+.zone-up td:first-child{border-inline-start:3px solid #39d98a;padding-inline-start:6px}
+.zone-down td:first-child{border-inline-start:3px solid #e05a5a;padding-inline-start:6px}
+.zkey{display:inline-block;width:9px;height:9px;border-radius:3px;vertical-align:middle}
+.zkey.zone-up{background:#39d98a}
+.zkey.zone-down{background:#e05a5a}
 </style>
 </head>
 <body>
@@ -400,8 +409,8 @@ var FORMATIONS = {
   ]
 };
 
-// ---- league ladder ----
-// clubs: [name, short, shirtHex, shortsHex, strength]
+// ---- league ladder: 9 divisions, 12 clubs each ----
+// club: [name, short, shirtHex, shortsHex, strength]
 var LEAGUES = [
   {
     id: 'eg4', name: 'القسم الرابع', sub: 'مجموعة الشرقية', country: 'مصر', tier: 0,
@@ -415,7 +424,9 @@ var LEAGUES = [
       ['شباب ديرب نجم', 'ديرب', 0xe07b39, 0x1b1b1b, 39],
       ['أولاد أبو حماد', 'أبو حماد', 0x555f6b, 0xffffff, 38],
       ['نادي القرين', 'القرين', 0xb03a2e, 0xf2f2f2, 44],
-      ['سكة حديد الزقازيق', 'حديد', 0x2c3e50, 0xf2c53d, 42]
+      ['سكة حديد الزقازيق', 'حديد', 0x2c3e50, 0xf2c53d, 42],
+      ['شباب الإبراهيمية', 'الإبراهيمية', 0x16a085, 0xffffff, 40],
+      ['نادي أولاد صقر', 'صقر', 0x7f8c8d, 0x1b1b1b, 41]
     ]
   },
   {
@@ -430,7 +441,9 @@ var LEAGUES = [
       ['شباب طنطا', 'طنطا', 0x6c3483, 0xffffff, 51],
       ['أولاد المحلة', 'المحلة', 0xe67e22, 0x1b1b1b, 58],
       ['نادي بنها', 'بنها', 0x16a085, 0xffffff, 50],
-      ['ميناء الإسكندرية', 'الميناء', 0x2c3e50, 0xffffff, 56]
+      ['ميناء الإسكندرية', 'الميناء', 0x2c3e50, 0xffffff, 56],
+      ['نادي كفر الشيخ', 'كفر الشيخ', 0x2980b9, 0xf2c53d, 53],
+      ['شباب دسوق', 'دسوق', 0x8e44ad, 0xffffff, 51]
     ]
   },
   {
@@ -445,7 +458,9 @@ var LEAGUES = [
       ['نادي المنيا', 'المنيا', 0x2980b9, 0xffffff, 63],
       ['نادي بورفؤاد', 'بورفؤاد', 0x16a085, 0xffffff, 65],
       ['نادي الحوامدية', 'الحوامدية', 0x7f8c8d, 0xffffff, 59],
-      ['نادي الشمس', 'الشمس', 0xd35400, 0xffffff, 64]
+      ['نادي الشمس', 'الشمس', 0xd35400, 0xffffff, 64],
+      ['نادي بني سويف', 'بني سويف', 0x2c3e50, 0xf2c53d, 61],
+      ['نادي أسيوط', 'أسيوط', 0x1f8a4c, 0xffffff, 62]
     ]
   },
   {
@@ -460,7 +475,9 @@ var LEAGUES = [
       ['المقاولون العرب', 'المقاولون', 0xf2c53d, 0x1b1b1b, 69],
       ['طلائع الجيش', 'الطلائع', 0x2e4053, 0xffffff, 68],
       ['الاتحاد السكندري', 'الاتحاد', 0x27ae60, 0xffffff, 70],
-      ['البنك الأهلي', 'البنك', 0x154360, 0xf2c53d, 69]
+      ['البنك الأهلي', 'البنك', 0x154360, 0xf2c53d, 69],
+      ['زد', 'زد', 0xe74c3c, 0xffffff, 68],
+      ['فاركو', 'فاركو', 0x16a085, 0x1b1b1b, 67]
     ]
   },
   {
@@ -475,7 +492,9 @@ var LEAGUES = [
       ['الفتح', 'الفتح', 0x8e44ad, 0xffffff, 75],
       ['ضمك', 'ضمك', 0xe67e22, 0x1b1b1b, 74],
       ['الطائي', 'الطائي', 0x16a085, 0xffffff, 73],
-      ['الخليج', 'الخليج', 0x2980b9, 0xffffff, 74]
+      ['الخليج', 'الخليج', 0x2980b9, 0xffffff, 74],
+      ['الرياض', 'الرياض', 0x7f8c8d, 0xffffff, 72],
+      ['العروبة', 'العروبة', 0x1b4f9c, 0xf5c518, 71]
     ]
   },
   {
@@ -490,11 +509,30 @@ var LEAGUES = [
       ['جلوريا', 'جلوريا', 0xf5c518, 0x1b4f9c, 74],
       ['ريو أفي', 'ريو أفي', 0x1e8449, 0xffffff, 73],
       ['إستوريل', 'إستوريل', 0xf5c518, 0x111111, 75],
-      ['أروكا', 'أروكا', 0xf5c518, 0x111111, 72]
+      ['أروكا', 'أروكا', 0xf5c518, 0x111111, 72],
+      ['فاماليكاو', 'فاماليكاو', 0xffffff, 0x1b4f9c, 71],
+      ['جيماريش', 'جيماريش', 0xffffff, 0x111111, 72]
     ]
   },
   {
-    id: 'eur1', name: 'الدوري الإنجليزي الممتاز', sub: 'البريميرليج', country: 'إنجلترا', tier: 6,
+    id: 'ned', name: 'الدوري الهولندي', sub: 'الإيرديفيزي', country: 'هولندا', tier: 6,
+    clubs: [
+      ['أياكس', 'أياكس', 0xd0021b, 0xffffff, 84],
+      ['آيندهوفن', 'آيندهوفن', 0xd0021b, 0xffffff, 85],
+      ['فينورد', 'فينورد', 0xd0021b, 0x111111, 83],
+      ['ألكمار', 'ألكمار', 0xc0392b, 0xffffff, 79],
+      ['تفينتي', 'تفينتي', 0xd0021b, 0xffffff, 77],
+      ['أوترخت', 'أوترخت', 0xd0021b, 0xffffff, 76],
+      ['فيتيسه', 'فيتيسه', 0xffffff, 0x111111, 75],
+      ['هيرينفين', 'هيرينفين', 0x1b4f9c, 0xffffff, 73],
+      ['خرونينجن', 'خرونينجن', 0x1e8449, 0xffffff, 72],
+      ['سبارتا', 'سبارتا', 0xd0021b, 0xffffff, 71],
+      ['نايميخن', 'نايميخن', 0xd0021b, 0x1b4f9c, 70],
+      ['ألميري', 'ألميري', 0xffffff, 0xd0021b, 69]
+    ]
+  },
+  {
+    id: 'eur1', name: 'الدوري الإنجليزي الممتاز', sub: 'البريميرليج', country: 'إنجلترا', tier: 7,
     clubs: [
       ['مانشستر سيتي', 'السيتي', 0x6cabdd, 0xffffff, 94],
       ['ليفربول', 'ليفربول', 0xc8102e, 0xffffff, 93],
@@ -505,11 +543,13 @@ var LEAGUES = [
       ['نيوكاسل', 'نيوكاسل', 0x241f20, 0xffffff, 86],
       ['أستون فيلا', 'فيلا', 0x670e36, 0x95bfe5, 85],
       ['برايتون', 'برايتون', 0x0057b8, 0xffffff, 83],
-      ['وست هام', 'وست هام', 0x7a263a, 0x1bb1e7, 82]
+      ['وست هام', 'وست هام', 0x7a263a, 0x1bb1e7, 82],
+      ['إيفرتون', 'إيفرتون', 0x003399, 0xffffff, 81],
+      ['كريستال بالاس', 'بالاس', 0x1b458f, 0xc4122b, 80]
     ]
   },
   {
-    id: 'eur0', name: 'دوري الأبطال', sub: 'نخبة أوروبا', country: 'أوروبا', tier: 7,
+    id: 'eur0', name: 'نخبة أوروبا', sub: 'دوري الأبطال', country: 'أوروبا', tier: 8,
     clubs: [
       ['ريال مدريد', 'ريال', 0xffffff, 0xffffff, 96],
       ['برشلونة', 'برشلونة', 0xa50044, 0x004d98, 94],
@@ -520,14 +560,16 @@ var LEAGUES = [
       ['يوفنتوس', 'يوفنتوس', 0x111111, 0xffffff, 89],
       ['أتلتيكو مدريد', 'أتلتيكو', 0xcb3524, 0xffffff, 89],
       ['دورتموند', 'دورتموند', 0xfde100, 0x111111, 88],
-      ['نابولي', 'نابولي', 0x12a0d7, 0xffffff, 88]
+      ['نابولي', 'نابولي', 0x12a0d7, 0xffffff, 88],
+      ['ليفركوزن', 'ليفركوزن', 0xe32221, 0x111111, 87],
+      ['أياكس أمستردام', 'أياكس', 0xd0021b, 0xffffff, 86]
     ]
   }
 ];
 
 // ---- Arabic names pool ----
-var FIRST_NAMES = ['أحمد', 'محمد', 'مصطفى', 'كريم', 'عمر', 'يوسف', 'حسام', 'إبراهيم', 'زياد', 'طارق', 'محمود', 'سيف', 'مروان', 'عبد الله', 'حازم', 'رضا', 'شادي', 'خالد', 'أنس', 'بلال', 'هاني', 'أيمن', 'فارس', 'ياسين'];
-var LAST_NAMES = ['الشرقاوي', 'الزقزوقي', 'عبد الحميد', 'الشامي', 'حسن', 'منصور', 'السيد', 'عوض', 'الجندي', 'الشريف', 'فهمي', 'رمضان', 'سالم', 'الحلواني', 'بدوي', 'قنديل', 'عبد العال', 'النمر', 'غانم', 'الشوربجي'];
+var FIRST_NAMES = ['أحمد', 'محمد', 'مصطفى', 'كريم', 'عمر', 'يوسف', 'حسام', 'إبراهيم', 'زياد', 'طارق', 'محمود', 'سيف', 'مروان', 'عبد الله', 'حازم', 'رضا', 'شادي', 'خالد', 'أنس', 'بلال', 'هاني', 'أيمن', 'فارس', 'ياسين', 'طه', 'عمرو', 'حسن', 'وليد', 'مصعب', 'أدهم'];
+var LAST_NAMES = ['الشرقاوي', 'الزقزوقي', 'عبد الحميد', 'الشامي', 'حسن', 'منصور', 'السيد', 'عوض', 'الجندي', 'الشريف', 'فهمي', 'رمضان', 'سالم', 'الحلواني', 'بدوي', 'قنديل', 'عبد العال', 'النمر', 'غانم', 'الشوربجي', 'الديب', 'سليمان', 'الطحاوي', 'مبروك'];
 
 // ---- attribute keys ----
 var ATTRS = [
@@ -540,16 +582,18 @@ var POSITIONS = [
   ['FW', 'مهاجم'], ['MF', 'وسط'], ['DF', 'مدافع'], ['GK', 'حارس']
 ];
 
-// ---- perks / achievements ----
+// ---- achievements ----
 var ACHIEVEMENTS = [
   { id: 'firstGoal', name: 'أول هدف', desc: 'سجل أول هدف في مسيرتك' },
   { id: 'hattrick', name: 'هاتريك', desc: 'سجل ٣ أهداف في ماتش واحد' },
-  { id: 'promoted', name: 'الصعود', desc: 'اترقى لدوري أعلى' },
-  { id: 'pro', name: 'محترف', desc: 'وقعت أول عقد احترافي بره مصر' },
+  { id: 'promoted', name: 'الصعود', desc: 'اترقى مع فريقك لدوري أعلى' },
+  { id: 'pro', name: 'محترف', desc: 'وقعت عقد احترافي بره مصر' },
   { id: 'topScorer', name: 'هدّاف الدوري', desc: 'كنت هداف الدوري في نهاية الموسم' },
   { id: 'champion', name: 'بطل الدوري', desc: 'كسبت الدوري مع فريقك' },
   { id: 'ballondor', name: 'الكرة الذهبية', desc: 'كسبت الكرة الذهبية' },
-  { id: 'century', name: 'الـ١٠٠', desc: 'سجلت ١٠٠ هدف في مسيرتك' }
+  { id: 'century', name: 'الـ١٠٠', desc: 'سجلت ١٠٠ هدف في مسيرتك' },
+  { id: 'captain', name: 'كابتن', desc: 'بقيت كابتن فريقك' },
+  { id: 'ironman', name: 'الحديدي', desc: 'لعبت ٥٠ ماتش متتالي' }
 ];
 
 
@@ -1340,7 +1384,7 @@ G.MatchAI = (function () {
   function steer(p, tx, tz, mul, dt, M) {
     var dx = tx - p.pos.x, dz = tz - p.pos.z;
     var d = len2(dx, dz);
-    var maxS = speedOf(p) * (mul == null ? 1 : mul);
+    var maxS = speedOf(p) * (mul == null ? 1 : mul) * (0.74 + 0.26 * (p.stamina == null ? 1 : p.stamina));
     if (d < 0.6) maxS *= Math.max(0, d / 0.6);
     var ux = d > 0.001 ? dx / d : 0, uz = d > 0.001 ? dz / d : 0;
     var ax = ux * maxS - p.vel.x, az = uz * maxS - p.vel.z;
@@ -1355,6 +1399,9 @@ G.MatchAI = (function () {
       var want = Math.atan2(p.vel.x, p.vel.z);
       p.facing = angleLerp(p.facing, want, 1 - Math.exp(-10 * dt));
     }
+    // stamina drains with running and never recovers fully inside one match
+    if (p.stamina == null) p.stamina = 1;
+    p.stamina = Math.max(0.55, p.stamina - sp * dt * 0.00026);
   }
 
   function nearestOpp(p, M) {
@@ -1385,7 +1432,7 @@ G.MatchAI = (function () {
         if (od < nearest) nearest = od;
       });
       var score = fwd * 0.55 - d * 0.05 + Math.min(nearest, 8) * 0.9 + (q.isGK ? -14 : 0);
-      if (q.isUserPlayer) score += 2.2;
+      if (q.isUserPlayer) score += 5.0;
       if (score > bestScore) { bestScore = score; best = q; }
     });
     return best;
@@ -1506,9 +1553,9 @@ G.MatchAI = (function () {
     // parry
     if (!b.owner && b.cooldown <= 0) {
       var handZ = p.pos.z + (p.dive > 0 ? (p.diveDir || 0) * 0.85 : 0);
-      var reach = p.dive > 0 ? 1.8 : 1.2;
+      var reach = p.dive > 0 ? 2.1 : 1.6;
       var handDist = Math.sqrt((p.pos.x - b.x) * (p.pos.x - b.x) + (handZ - b.z) * (handZ - b.z));
-      if (handDist < reach && b.y < (p.dive > 0 ? 2.1 : 1.8) && len2(b.vx, b.vz) > 6) {
+      if (handDist < reach && b.y < (p.dive > 0 ? 2.2 : 1.95) && len2(b.vx, b.vz) > 6) {
         var away = norm2(dir, rand(-1, 1));
         b.vx = away[0] * rand(6, 13);
         b.vz = away[1] * rand(6, 13);
@@ -1537,13 +1584,16 @@ G.MatchAI = (function () {
       var opp = nearestOpp(p, M);
       p.aiCd = (p.aiCd || 0) - dt;
       if (p.aiCd <= 0) {
-        p.aiCd = rand(0.30, 0.6);
-        if (dGoal < 17 && Math.abs(p.pos.z) < 17 && Math.random() < 0.15) {
+        p.aiCd = rand(0.28, 0.55);
+        var ownHalf = (p.pos.x * dir) < 0;
+        if (dGoal < 17 && Math.abs(p.pos.z) < 17 && Math.random() < (ownHalf ? 0.02 : 0.06)) {
           shootAt(p, M, clamp(18 + (26 - dGoal) * 0.5, 17, 30), p.attr.shooting / 100);
           return;
         }
-        if (opp.d < 3.4 && Math.random() < 0.5) {
-          aiPass(p, M, Math.random() < 0.4);
+        // pass out of pressure, and keep the ball moving in build-up
+        var passChance = opp.d < 3.2 ? 0.62 : (ownHalf ? 0.30 : 0.20);
+        if (Math.random() < passChance) {
+          aiPass(p, M, Math.random() < 0.35);
           return;
         }
       }
@@ -1557,12 +1607,17 @@ G.MatchAI = (function () {
     }
 
     if (teamHasBall) {
-      // attack: push up, spread, make runs
-      var push = 0.30;
-      var tx2 = p.homeX + dir * 12 * push * 2 + (b.x - p.homeX) * 0.18;
-      var tz2 = p.homeZ + (b.z - p.homeZ) * 0.18;
-      if (p.role === 'FW') { tx2 += dir * 5; tz2 = p.homeZ * 0.7 + clamp(b.z * 0.3, -20, 20); }
-      steer(p, clamp(tx2, -PITCH.L / 2 + 2, PITCH.L / 2 - 2), clamp(tz2, -PITCH.W / 2 + 2, PITCH.W / 2 - 2), 0.72, dt, M);
+      var goalDist = Math.abs(dir * PITCH.L / 2 - b.x);
+      if (p.role === 'FW' && goalDist < 38) {
+        // run into the box: attack the space between the posts
+        var rx = dir * (PITCH.L / 2 - rand(6, 16));
+        var rz = clamp(p.homeZ * 0.55 + rand(-4, 4), -13, 13);
+        steer(p, rx, rz, 0.95, dt, M);
+        return;
+      }
+      var tx2 = p.homeX + dir * 7 + (b.x - p.homeX) * 0.2;
+      var tz2 = p.homeZ + (b.z - p.homeZ) * 0.2;
+      steer(p, clamp(tx2, -PITCH.L / 2 + 2, PITCH.L / 2 - 2), clamp(tz2, -PITCH.W / 2 + 2, PITCH.W / 2 - 2), 0.78, dt, M);
       return;
     }
 
@@ -1616,7 +1671,13 @@ G.MatchAI = (function () {
         });
         var tx3 = p.homeX - dir * 2 + (b.x - p.homeX) * 0.28;
         var tz3 = p.homeZ + (b.z - p.homeZ) * 0.22;
-        if (mark) { tx3 = lerp(tx3, mark.pos.x - dir * 1.2, 0.5); tz3 = lerp(tz3, mark.pos.z, 0.5); }
+        var danger = dist(b.x, b.z, -dir * PITCH.L / 2, 0) < 45;
+        if (mark) {
+          var w = danger ? 0.78 : 0.5;
+          // stand between the attacker and our goal
+          tx3 = lerp(tx3, mark.pos.x - dir * 1.6, w);
+          tz3 = lerp(tz3, mark.pos.z, w);
+        }
         steer(p, clamp(tx3, -PITCH.L / 2 + 2, PITCH.L / 2 - 2), clamp(tz3, -PITCH.W / 2 + 2, PITCH.W / 2 - 2), 0.8, dt, M);
       }
       return;
@@ -2201,27 +2262,34 @@ G.UI = (function () {
 
 
 /* ===== 60-career.js ===== */
-/* ============ أسطورة الملعب - career logic ============ */
+/* ============ أسطورة الملعب - career logic (v3: contracts, form, injuries, promotion) ============ */
 'use strict';
 G.Career = (function () {
   var SAVE_KEY = 'asl_al_malab_save_v1';
-  var SET_KEY = 'asl_al_malab_settings_v1';
-  var C = null;   // save state
+  var C = null;
   var settings = { matchMinutes: 4, controlMode: 'team', sound: true, difficulty: 1 };
 
-  function leagueByIdx(i) { return LEAGUES[clamp(i, 0, LEAGUES.length - 1)]; }
-  function clubOf(li, ci) {
-    var l = leagueByIdx(li), c = l.clubs[ci] || l.clubs[0];
-    return { name: c[0], short: c[1], colors: { shirt: c[2], shorts: c[3] }, strength: c[4], league: l };
-  }
+  var TIER_BONUS = [0, 15, 40, 80, 140, 200, 240, 280, 320];
 
-  // ---------- fixtures (double round robin) ----------
+  function leagueByIdx(i) { return LEAGUES[clamp(i, 0, LEAGUES.length - 1)]; }
+  function rawClub(li, ci) {
+    var l = leagueByIdx(li), c = l.clubs[clamp(ci, 0, l.clubs.length - 1)];
+    return { name: c[0], short: c[1], colors: { shirt: c[2], shorts: c[3] }, strength: c[4], league: l, leagueIdx: li, slot: ci };
+  }
+  function clubOf(li, ci) {
+    if (C && li === C.leagueIdx && ci === C.clubSlot) {
+      return { name: C.club.name, short: C.club.short, colors: C.club.colors, strength: C.club.strength, league: leagueByIdx(li), leagueIdx: li, slot: ci };
+    }
+    return rawClub(li, ci);
+  }
+  function myClub() { return clubOf(C.leagueIdx, C.clubSlot); }
+  function myLeague() { return leagueByIdx(C.leagueIdx); }
+
+  // ---------- fixtures ----------
   function makeFixtures(n, myIdx) {
     var idxs = [];
     for (var i = 0; i < n; i++) idxs.push(i);
-    var rounds = [];
-    var arr = idxs.slice();
-    var half = n / 2;
+    var rounds = [], arr = idxs.slice(), half = n / 2;
     for (var r = 0; r < n - 1; r++) {
       var pairs = [];
       for (var k = 0; k < half; k++) {
@@ -2237,20 +2305,29 @@ G.Career = (function () {
         if (p[0] === myIdx || p[1] === myIdx) fixtures.push({ opp: p[0] === myIdx ? p[1] : p[0], home: p[0] === myIdx });
       });
     });
-    // second half: reversed venues
     var rev = fixtures.map(function (f) { return { opp: f.opp, home: !f.home }; });
     return fixtures.concat(rev).map(function (f, i) {
-      return { round: i, opp: f.opp, home: f.home, played: false, gf: 0, ga: 0 };
+      return { round: i, opp: f.opp, home: f.home, played: false, gf: 0, ga: 0, sim: false };
     });
   }
 
-  function makeTable(league) {
+  function makeTable(league, slot) {
     return league.clubs.map(function (c, i) {
-      return { club: i, name: c[0], short: c[1], p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+      var isMe = i === slot;
+      var nm = isMe ? C.club.name : c[0];
+      return { club: i, name: nm, short: isMe ? C.club.short : c[1], p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
     });
   }
 
-  function emptyUserStats() { return { goals: 0, assists: 0, shots: 0, passes: 0, passesOk: 0, tackles: 0, distance: 0 }; }
+  function makeScorers(league, slot) {
+    var list = [];
+    league.clubs.forEach(function (c, i) {
+      if (i === slot) return;
+      var n = randInt(0, 2);
+      for (var k = 0; k < n; k++) list.push({ name: choice(FIRST_NAMES) + ' ' + choice(LAST_NAMES), club: c[0], goals: 0, me: false });
+    });
+    return list;
+  }
 
   // ---------- new career ----------
   function newCareer(opts) {
@@ -2261,45 +2338,61 @@ G.Career = (function () {
     if (pos === 'DF') { base.defending = 66; base.physical = 62; base.shooting = 38; base.passing = 58; }
     if (pos === 'GK') { base.defending = 40; base.shooting = 20; base.passing = 50; base.pace = 52; base.dribbling = 35; }
     var l = leagueByIdx(0);
-    // start at a weak fourth-division club
     var order = l.clubs.map(function (c, i) { return { i: i, s: c[4] }; }).sort(function (a, b) { return a.s - b.s; });
-    var startClub = order[Math.min(order.length - 1, randInt(0, 3))].i;
+    var slot = order[Math.min(order.length - 1, randInt(0, 3))].i;
+    var c = l.clubs[slot];
     C = {
-      v: 1,
+      v: 3,
       name: opts.name || 'نجم',
       position: pos,
       foot: opts.foot || 'right',
       age: 18,
       season: 1,
       leagueIdx: 0,
-      clubIdx: startClub,
+      clubSlot: slot,
+      club: { name: c[0], short: c[1], colors: { shirt: c[2], shorts: c[3] }, strength: c[4] },
       attr: base,
       points: 3,
       money: 0,
       wage: 1800,
       value: 40000,
-      fixtures: makeFixtures(l.clubs.length, startClub),
-      table: makeTable(l),
+      contract: { seasons: 3, wage: 1800 },
+      fixtures: [],
+      table: [],
+      scorers: [],
       week: 0,
       matches: [],
-      totals: { apps: 0, goals: 0, assists: 0, ratingSum: 0, motm: 0 },
+      seasonStats: { apps: 0, goals: 0, assists: 0, ratingSum: 0, motm: 0 },
+      career: { apps: 0, goals: 0, assists: 0, ratingSum: 0, motm: 0, seasons: [], clubs: [], trophies: [], bdWins: 0, bestRating: 0 },
+      form: [],
+      injury: 0,
       offers: [],
       trophies: [],
       news: [],
       ach: {},
-      ballonDor: { rank: null, won: false, score: 0 },
+      ballonDor: null,
       lastResult: null,
-      seasonHistory: []
+      retired: false
     };
-    addNews('بدأت مسيرتك مع ' + clubOf(0, startClub).name + ' في ' + l.name + '. بالتوفيق!');
+    startSeason(0, slot, true);
+    addNews('بدأت مسيرتك مع ' + C.club.name + ' في ' + myLeague().name + '. بالتوفيق!');
     save();
     return C;
+  }
+
+  function startSeason(li, slot, keepTable) {
+    var l = leagueByIdx(li);
+    C.fixtures = makeFixtures(l.clubs.length, slot);
+    C.table = makeTable(l, slot);
+    C.scorers = makeScorers(l, slot);
+    C.week = 0;
+    C.seasonStats = { apps: 0, goals: 0, assists: 0, ratingSum: 0, motm: 0 };
   }
 
   function addNews(t) {
     if (!C) return;
     C.news.unshift({ t: t, s: C.season });
-    if (C.news.length > 40) C.news.length = 40;
+    if (C.news.length > 60) C.news.length = 60;
   }
 
   // ---------- save / load ----------
@@ -2310,16 +2403,36 @@ G.Career = (function () {
   function load() {
     var d = Store.get(SAVE_KEY, null);
     if (!d || !d.career) return null;
-    C = d.career;
+    C = migrate(d.career);
     if (d.settings) settings = Object.assign(settings, d.settings);
     return C;
+  }
+  function migrate(c) {
+    if (!c.club) {
+      var rc = rawClub(c.leagueIdx || 0, c.clubIdx || 0);
+      c.clubSlot = c.clubIdx || 0;
+      c.club = { name: rc.name, short: rc.short, colors: rc.colors, strength: rc.strength };
+    }
+    if (!c.contract) c.contract = { seasons: 2, wage: c.wage || 1800 };
+    if (!c.form) c.form = [];
+    if (c.injury == null) c.injury = 0;
+    if (!c.seasonStats) c.seasonStats = { apps: 0, goals: 0, assists: 0, ratingSum: 0, motm: 0 };
+    if (!c.career) {
+      c.career = {
+        apps: 0, goals: 0, assists: 0, ratingSum: 0, motm: 0, seasons: [],
+        clubs: [], trophies: c.trophies || [], bdWins: 0, bestRating: 0
+      };
+    }
+    if (!c.scorers) c.scorers = [];
+    if (!c.table || !c.table.length) c.table = makeTable(leagueByIdx(c.leagueIdx || 0), c.clubSlot || 0);
+    if (!c.fixtures || !c.fixtures.length) c.fixtures = makeFixtures(leagueByIdx(c.leagueIdx || 0).clubs.length, c.clubSlot || 0);
+    c.v = 3;
+    return c;
   }
   function hasSave() { return !!Store.get(SAVE_KEY, null); }
   function reset() { Store.del(SAVE_KEY); C = null; }
 
-  // ---------- club / league helpers ----------
-  function myClub() { return clubOf(C.leagueIdx, C.clubIdx); }
-  function myLeague() { return leagueByIdx(C.leagueIdx); }
+  // ---------- helpers ----------
   function nextFixture() {
     for (var i = 0; i < C.fixtures.length; i++) if (!C.fixtures[i].played) return C.fixtures[i];
     return null;
@@ -2331,6 +2444,20 @@ G.Career = (function () {
     if (C.position === 'GK') o = a.defending * 0.3 + a.passing * 0.3 + a.physical * 0.4;
     return Math.round(o);
   }
+  function formAvg() {
+    if (!C.form.length) return 0;
+    var s = 0;
+    C.form.forEach(function (r) { s += r; });
+    return Math.round((s / C.form.length) * 10) / 10;
+  }
+  function seasonAvg() {
+    return C.seasonStats.apps ? Math.round((C.seasonStats.ratingSum / C.seasonStats.apps) * 100) / 100 : 0;
+  }
+  function topScorerGoals() {
+    var best = 0;
+    (C.scorers || []).forEach(function (s) { if (s.goals > best) best = s.goals; });
+    return best;
+  }
 
   // ---------- match ----------
   var matchCtx = null;
@@ -2338,6 +2465,7 @@ G.Career = (function () {
   function playMatch() {
     var fx = nextFixture();
     if (!fx) { endSeason(); return; }
+    if (C.injury > 0) { G.toast('انت مصاب، الماتش هيتلعب من غيرك'); simulateMatch(fx); return; }
     var mine = myClub();
     var opp = clubOf(C.leagueIdx, fx.opp);
     matchCtx = { fx: fx, opp: opp, mine: mine };
@@ -2349,9 +2477,6 @@ G.Career = (function () {
     var awayData = home
       ? { name: opp.name, short: opp.short, colors: opp.colors, strength: opp.strength }
       : { name: mine.name, short: mine.short, colors: mine.colors, strength: mine.strength, isUser: true };
-    // keeper colours distinct
-    homeData.colors = { shirt: homeData.colors.shirt, shorts: homeData.colors.shorts };
-    awayData.colors = { shirt: awayData.colors.shirt, shorts: awayData.colors.shorts };
     if (homeData.colors.shirt === awayData.colors.shirt) {
       awayData.colors = { shirt: 0x2b2b2b, shorts: 0xffffff };
     }
@@ -2361,7 +2486,7 @@ G.Career = (function () {
       userSlot: slot,
       userName: C.name,
       userAttr: C.attr,
-      userRole: C.position === 'GK' ? 'GK' : C.position,
+      userRole: C.position,
       minutes: settings.matchMinutes,
       mode: settings.controlMode,
       difficulty: settings.difficulty,
@@ -2377,32 +2502,67 @@ G.Career = (function () {
     G.Loop.stop();
     G.UI.showMatchUI(false);
     var fx = matchCtx.fx;
-    var myTeamIdx = M.userTeam;
-    var oppIdx = 1 - myTeamIdx;
+    var myTeamIdx = M.userTeam, oppIdx = 1 - myTeamIdx;
     var gf = M.teams[myTeamIdx].score, ga = M.teams[oppIdx].score;
     fx.played = true; fx.gf = gf; fx.ga = ga;
     var us = M.userStats || emptyUserStats();
     var up = M.userPlayer;
     us.goals = up.goals || 0;
     us.assists = up.assists || 0;
-    var rating = calcRating(us, gf, ga, M);
-    // apply
-    var result = { gf: gf, ga: ga, rating: rating, goals: us.goals, assists: us.assists, shots: us.shots, opp: matchCtx.opp.name, home: matchCtx.fx.home };
+    var rating = calcRating(us, gf, ga);
+    applyMatch(fx, gf, ga, us, rating, false);
+    var result = { gf: gf, ga: ga, rating: rating, goals: us.goals, assists: us.assists, shots: us.shots, opp: matchCtx.opp.name, home: fx.home };
     C.lastResult = result;
-    C.matches.push({ season: C.season, opp: matchCtx.opp.name, gf: gf, ga: ga, rating: rating, goals: us.goals, assists: us.assists });
-    C.totals.apps++; C.totals.goals += us.goals; C.totals.assists += us.assists; C.totals.ratingSum += rating;
-    if (rating >= 8.5) C.totals.motm++;
-    C.points += rating >= 7.5 ? 2 : 1;
-    C.money += C.wage;
-    updateTable(fx, gf, ga);
-    simulateOtherFixtures(fx.round);
-    progressValue(rating, us.goals);
-    checkAchievements(us, rating);
-    C.week++;
     save();
     G.Screens.showResult(result, M);
   }
-  function calcRating(us, gf, ga, M) {
+
+  function applyMatch(fx, gf, ga, us, rating, simulated) {
+    C.matches.push({ season: C.season, opp: clubOf(C.leagueIdx, fx.opp).name, gf: gf, ga: ga, rating: rating, goals: us.goals, assists: us.assists, sim: simulated });
+    var ss = C.seasonStats, cs = C.career;
+    if (!simulated) {
+      ss.apps++; ss.goals += us.goals; ss.assists += us.assists; ss.ratingSum += rating;
+      if (rating >= 8.5) ss.motm++;
+      cs.apps++; cs.goals += us.goals; cs.assists += us.assists; cs.ratingSum += rating;
+      if (rating >= 8.5) cs.motm++;
+      if (rating > cs.bestRating) cs.bestRating = rating;
+      C.form.push(rating);
+      if (C.form.length > 5) C.form.shift();
+      C.points += rating >= 7.5 ? 2 : 1;
+      C.money += C.wage;
+      progressValue(rating, us.goals);
+      checkAchievements(us, rating);
+      // injuries
+      var injChance = 0.06 + (1 - C.attr.physical / 100) * 0.06;
+      if (Math.random() < injChance) {
+        C.injury = randInt(1, 3);
+        addNews('اتصبت في ماتش ' + clubOf(C.leagueIdx, fx.opp).short + ' وهتغيب ' + C.injury + ' ماتش.');
+      }
+    }
+    updateTable(fx, gf, ga);
+    updateScorers(fx, us.goals, simulated);
+    simulateOtherFixtures(fx.round, fx.opp);
+    C.week++;
+  }
+
+  function simulateMatch(fx) {
+    var league = myLeague();
+    var mine = myClub();
+    var opp = clubOf(C.leagueIdx, fx.opp);
+    var sa = mine.strength + (fx.home ? 3 : 0), sb = opp.strength + (fx.home ? 0 : 3);
+    var gf = poisson(clamp(1.3 + (sa - sb) / 14, 0.15, 4));
+    var ga = poisson(clamp(1.2 + (sb - sa) / 14, 0.15, 4));
+    fx.played = true; fx.gf = gf; fx.ga = ga; fx.sim = true;
+    var us = { goals: 0, assists: 0, shots: 0, passesOk: 0, tackles: 0 };
+    applyMatch(fx, gf, ga, us, 0, true);
+    if (C.injury > 0) C.injury--;
+    addNews('ماتش ' + opp.short + ' خلص ' + gf + '-' + ga + ' وانت بره الملعب.');
+    save();
+    G.toast('النتيجة: ' + gf + ' - ' + ga);
+    G.Screens.hub();
+  }
+
+  function calcRating(us, gf, ga) {
     var r = 6.0;
     r += (us.goals || 0) * 1.25;
     r += (us.assists || 0) * 0.85;
@@ -2410,13 +2570,12 @@ G.Career = (function () {
     r += Math.min(0.6, (us.tackles || 0) * 0.12);
     r += Math.min(0.4, (us.shots || 0) * 0.08);
     if (gf > ga) r += 0.35; else if (gf < ga) r -= 0.3;
-    if (gf === 0 && ga === 0) r += 0.05;
     return Math.round(clamp(r, 3, 10) * 10) / 10;
   }
 
   function updateTable(fx, gf, ga) {
-    var my = C.table[C.clubIdx];
-    var op = C.table[fx.opp];
+    var my = C.table[C.clubSlot], op = C.table[fx.opp];
+    if (!my || !op) return;
     my.p++; op.p++;
     my.gf += gf; my.ga += ga; op.gf += ga; op.ga += gf;
     if (gf > ga) { my.w++; my.pts += 3; op.l++; }
@@ -2424,15 +2583,29 @@ G.Career = (function () {
     else { my.d++; op.d++; my.pts++; op.pts++; }
   }
 
-  function simulateOtherFixtures(round) {
+  function updateScorers(fx, goals, simulated) {
+    if (!C.scorers) return;
+    if (!simulated && goals > 0) {
+      var me = null;
+      for (var i = 0; i < C.scorers.length; i++) if (C.scorers[i].me) me = C.scorers[i];
+      if (!me) { me = { name: C.name, club: C.club.name, goals: 0, me: true }; C.scorers.push(me); }
+      me.goals += goals;
+      me.club = C.club.name;
+    }
+    // rivals score
+    C.scorers.forEach(function (s) {
+      if (s.me) return;
+      if (Math.random() < 0.30) s.goals += 1;
+    });
+  }
+
+  function simulateOtherFixtures(round, oppSlot) {
     var league = myLeague();
-    var played = C.fixtures.filter(function (f) { return f.round === round; });
-    // build all pairs of this round: everyone except my opponent plays someone
     var involved = {};
-    involved[C.clubIdx] = 1; involved[matchCtx.fx.opp] = 1;
+    involved[C.clubSlot] = 1;
+    involved[oppSlot] = 1;
     var others = [];
     for (var i = 0; i < league.clubs.length; i++) if (!involved[i]) others.push(i);
-    // shuffle-ish pairing by strength order
     others.sort(function (a, b) { return league.clubs[b][4] - league.clubs[a][4]; });
     for (var k = 0; k + 1 < others.length; k += 2) {
       var a = others[k], b = others[k + 1];
@@ -2441,6 +2614,7 @@ G.Career = (function () {
       var ga = poisson(clamp(1.35 + (sa - sb) / 14, 0.2, 4.2));
       var gb = poisson(clamp(1.15 + (sb - sa) / 14, 0.15, 4.0));
       var ta = C.table[a], tb = C.table[b];
+      if (!ta || !tb) continue;
       ta.p++; tb.p++; ta.gf += ga; ta.ga += gb; tb.gf += gb; tb.ga += ga;
       if (ga > gb) { ta.w++; ta.pts += 3; tb.l++; }
       else if (gb > ga) { tb.w++; tb.pts += 3; ta.l++; }
@@ -2465,10 +2639,11 @@ G.Career = (function () {
       C.ach[id] = C.season;
       addNews('إنجاز جديد: ' + msg);
     }
-    if (C.totals.goals >= 1) unlock('firstGoal', 'أول هدف');
+    if (C.career.goals >= 1) unlock('firstGoal', 'أول هدف');
     if (us.goals >= 3) unlock('hattrick', 'هاتريك');
-    if (C.totals.goals >= 100) unlock('century', '١٠٠ هدف');
+    if (C.career.goals >= 100) unlock('century', '١٠٠ هدف');
     if (C.leagueIdx >= 4) unlock('pro', 'محترف بره مصر');
+    if (C.career.apps >= 50) unlock('ironman', '٥٠ ماتش في مسيرتك');
   }
 
   function sortedTable() {
@@ -2479,61 +2654,125 @@ G.Career = (function () {
       return b.gf - a.gf;
     });
   }
-
   function myPosition() {
     var st = sortedTable();
-    for (var i = 0; i < st.length; i++) if (st[i].club === C.clubIdx) return i + 1;
+    for (var i = 0; i < st.length; i++) if (st[i].club === C.clubSlot) return i + 1;
     return st.length;
+  }
+  function sortedScorers() {
+    return (C.scorers || []).slice().sort(function (a, b) { return b.goals - a.goals; }).slice(0, 10);
   }
 
   // ---------- season end ----------
   function endSeason() {
     var st = sortedTable();
     var pos = myPosition();
-    var avg = C.totals.apps ? C.totals.ratingSum / C.totals.apps : 6;
+    var n = st.length;
+    var avg = seasonAvg();
+    var league = myLeague();
+    var clubName = C.club.name;
+
     var hist = {
-      season: C.season, league: myLeague().name, club: myClub().name, pos: pos,
-      goals: C.totals.goals, assists: C.totals.assists, rating: Math.round(avg * 10) / 10
+      season: C.season, league: league.name, leagueIdx: C.leagueIdx, club: clubName, pos: pos,
+      apps: C.seasonStats.apps, goals: C.seasonStats.goals, assists: C.seasonStats.assists,
+      rating: avg, trophy: null, bd: null, moved: null
     };
-    C.seasonHistory.push(hist);
-    var promoted = false, relegated = false;
-    var tiers = LEAGUES.length;
+
+    // honours
     if (pos === 1) {
-      C.trophies.push({ season: C.season, name: 'بطل ' + myLeague().name });
-      addNews('كسبت لقب ' + myLeague().name + '!');
-      if (C.ach.champion == null) C.ach.champion = C.season;
+      hist.trophy = 'بطل ' + league.name;
+      C.trophies.push({ season: C.season, name: hist.trophy });
+      C.career.trophies.push({ season: C.season, name: hist.trophy });
+      addNews('كسبت لقب ' + league.name + '!');
+      if (!C.ach.champion) C.ach.champion = C.season;
     }
-    // offers
-    C.offers = makeOffers(pos, avg);
-    computeBallonDor();
-    C.season++;
+    // top scorer
+    var myGoals = C.seasonStats.goals;
+    if (myGoals > 0 && myGoals >= topScorerGoals()) {
+      hist.topScorer = true;
+      addNews('كنت هداف ' + league.name + ' بـ' + myGoals + ' هدف!');
+      if (!C.ach.topScorer) C.ach.topScorer = C.season;
+    }
+
+    // promotion / relegation
+    var promoted = false, relegated = false;
+    if (pos <= 2 && C.leagueIdx < LEAGUES.length - 1) {
+      promoted = true;
+    } else if (pos >= n - 1 && C.leagueIdx > 0) {
+      relegated = true;
+    }
+    if (promoted) {
+      var up = leagueByIdx(C.leagueIdx + 1);
+      var weakest = 0;
+      for (var i = 0; i < up.clubs.length; i++) if (up.clubs[i][4] < up.clubs[weakest][4]) weakest = i;
+      C.leagueIdx++;
+      C.clubSlot = weakest;
+      C.club.strength = Math.min(92, C.club.strength + 3);
+      addNews('صعدت مع ' + clubName + ' إلى ' + up.name + '!');
+      if (!C.ach.promoted) C.ach.promoted = C.season;
+      hist.moved = 'صعود إلى ' + up.name;
+    } else if (relegated) {
+      var dn = leagueByIdx(C.leagueIdx - 1);
+      var strongest = 0;
+      for (var j = 0; j < dn.clubs.length; j++) if (dn.clubs[j][4] > dn.clubs[strongest][4]) strongest = j;
+      C.leagueIdx--;
+      C.clubSlot = strongest;
+      C.club.strength = Math.max(30, C.club.strength - 2);
+      addNews('هبطت مع ' + clubName + ' إلى ' + dn.name + '.');
+      hist.moved = 'هبوط إلى ' + dn.name;
+    }
+
+    // ballon d'or
+    computeBallonDor(hist);
+
+    // career record
+    C.career.seasons.push(hist);
+    if (C.career.clubs.indexOf(clubName) < 0) C.career.clubs.push(clubName);
+
+    // contracts
+    C.contract.seasons--;
     C.age++;
-    C.totals = { apps: 0, goals: 0, assists: 0, ratingSum: 0, motm: 0 };
-    // reset league data
-    var l = myLeague();
-    C.fixtures = makeFixtures(l.clubs.length, C.clubIdx);
-    C.table = makeTable(l);
-    C.week = 0;
+    C.season++;
+
+    // offers
+    C.offers = makeOffers(pos, avg, promoted, relegated);
+    C.renewal = renewalOffer(avg, pos);
+
+    // new season setup
+    startSeason(C.leagueIdx, C.clubSlot);
     save();
     G.Screens.showSeasonEnd(hist, pos, avg);
   }
 
-  function makeOffers(pos, avg) {
+  function renewalOffer(avg, pos) {
+    if (C.contract.seasons > 0) return null;
+    var base = Math.round(C.wage * (0.95 + (avg - 6) * 0.35 + (pos <= 3 ? 0.15 : 0)));
+    return { wage: Math.max(1200, base), seasons: 3, club: C.club.name };
+  }
+
+  function makeOffers(pos, avg, promoted, relegated) {
     var offers = [];
-    var better = avg >= 7.4 || pos <= 3;
-    var nextTier = clamp(C.leagueIdx + 1, 0, LEAGUES.length - 1);
-    var count = better ? randInt(2, 3) : randInt(0, 1);
+    var good = avg >= 7.2 || pos <= 3;
+    var great = avg >= 7.8 && C.seasonStats.goals >= 15;
+    var tiers = [C.leagueIdx];
+    if (good && C.leagueIdx < LEAGUES.length - 1) tiers.push(C.leagueIdx + 1);
+    if (great && C.leagueIdx + 2 < LEAGUES.length) tiers.push(C.leagueIdx + 2);
+    var count = great ? 3 : (good ? 2 : randInt(0, 1));
     var used = {};
     for (var i = 0; i < count; i++) {
-      var li = better ? nextTier : C.leagueIdx;
+      var li = tiers[Math.min(tiers.length - 1, i === 0 && good ? 1 : randInt(0, tiers.length - 1))];
       var l = leagueByIdx(li);
       var ci = randInt(0, l.clubs.length - 1);
       var guard = 0;
-      while ((ci === C.clubIdx || used[li + ':' + ci]) && guard++ < 30) ci = (ci + 1) % l.clubs.length;
+      while ((used[li + ':' + ci] || (li === C.leagueIdx && ci === C.clubSlot)) && guard++ < 40) ci = (ci + 1) % l.clubs.length;
       used[li + ':' + ci] = 1;
       var c = l.clubs[ci];
       var wage = Math.round((li + 1) * 2200 * (0.8 + c[4] / 100) + C.value * 0.004);
-      offers.push({ leagueIdx: li, clubIdx: ci, wage: wage, value: Math.round(C.value * (1.1 + li * 0.12)), tier: li });
+      offers.push({
+        leagueIdx: li, clubIdx: ci, wage: wage, seasons: randInt(2, 4),
+        value: Math.round(C.value * (1.1 + li * 0.12)),
+        club: { name: c[0], short: c[1], colors: { shirt: c[2], shorts: c[3] }, strength: c[4] }
+      });
     }
     return offers;
   }
@@ -2542,29 +2781,44 @@ G.Career = (function () {
     var o = C.offers[i];
     if (!o) return;
     C.leagueIdx = o.leagueIdx;
-    C.clubIdx = o.clubIdx;
+    C.clubSlot = o.clubIdx;
+    C.club = { name: o.club.name, short: o.club.short, colors: o.club.colors, strength: o.club.strength };
     C.wage = o.wage;
+    C.contract = { seasons: o.seasons || 3, wage: o.wage };
     C.value = o.value;
     C.offers = [];
-    var l = myLeague();
-    C.fixtures = makeFixtures(l.clubs.length, C.clubIdx);
-    C.table = makeTable(l);
-    C.week = 0;
-    addNews('انتقلت إلى ' + clubOf(o.leagueIdx, o.clubIdx).name + ' في ' + l.name + '.');
-    if (C.leagueIdx >= 4 && C.ach.pro) C.ach.pro = C.ach.pro || C.season;
+    C.renewal = null;
+    C.form = [];
+    startSeason(C.leagueIdx, C.clubSlot);
+    addNews('انتقلت إلى ' + o.club.name + ' في ' + leagueByIdx(o.leagueIdx).name + '.');
+    if (C.leagueIdx >= 4 && !C.ach.pro) C.ach.pro = C.season;
+    if (C.career.clubs.indexOf(o.club.name) < 0) C.career.clubs.push(o.club.name);
+    save();
+  }
+
+  function renew() {
+    if (!C.renewal) return;
+    C.contract = { seasons: C.renewal.seasons, wage: C.renewal.wage };
+    C.wage = C.renewal.wage;
+    C.renewal = null;
+    addNews('جددت عقدك مع ' + C.club.name + ' لمدة ' + C.contract.seasons + ' مواسم.');
     save();
   }
 
   function requestMove() {
     if (C.offers && C.offers.length) { G.toast('عندك عروض بالفعل'); return; }
-    var l = leagueByIdx(C.leagueIdx);
+    var l = myLeague();
     var n = randInt(1, 2);
     C.offers = [];
     for (var i = 0; i < n; i++) {
       var ci = randInt(0, l.clubs.length - 1);
-      if (ci === C.clubIdx) ci = (ci + 1) % l.clubs.length;
+      if (ci === C.clubSlot) ci = (ci + 1) % l.clubs.length;
       var c = l.clubs[ci];
-      C.offers.push({ leagueIdx: C.leagueIdx, clubIdx: ci, wage: Math.round(C.wage * 1.25), value: Math.round(C.value * 1.05), tier: C.leagueIdx });
+      C.offers.push({
+        leagueIdx: C.leagueIdx, clubIdx: ci, wage: Math.round(C.wage * 1.25), seasons: 3,
+        value: Math.round(C.value * 1.05),
+        club: { name: c[0], short: c[1], colors: { shirt: c[2], shorts: c[3] }, strength: c[4] }
+      });
     }
     addNews('طلبت الانتقال، وصلتك ' + C.offers.length + ' عروض.');
     save();
@@ -2582,20 +2836,14 @@ G.Career = (function () {
   }
 
   // ---------- ballon d'or ----------
-  var TIER_BONUS = [0, 15, 40, 80, 140, 200, 260, 320];
-
-  function ballonDorScore() {
+  function ballonDorScore(stats) {
+    var s = stats || C.seasonStats;
     var tier = C.leagueIdx;
-    var avg = C.totals.apps ? C.totals.ratingSum / C.totals.apps : 6;
-    return Math.round(C.totals.goals * 2.2 + C.totals.assists * 1.4 + (TIER_BONUS[tier] || 0) + avg * 4);
+    var avg = s.apps ? s.ratingSum / s.apps : 6;
+    return Math.round(s.goals * 2.2 + s.assists * 1.4 + (TIER_BONUS[tier] || 0) + avg * 4);
   }
 
-  function rivalName() {
-    var n = choice(FIRST_NAMES) + ' ' + choice(LAST_NAMES);
-    return n;
-  }
-
-  function computeBallonDor() {
+  function computeBallonDor(hist) {
     var mine = ballonDorScore();
     var tier = C.leagueIdx;
     var base = (TIER_BONUS[tier] || 0) + 90;
@@ -2603,35 +2851,45 @@ G.Career = (function () {
     var list = [];
     for (var i = 0; i < 5; i++) {
       var c = bigClubs[randInt(0, bigClubs.length - 1)];
-      list.push({ name: rivalName(), club: c[0], colors: { shirt: c[2], shorts: c[3] }, score: Math.round(base + rand(-32, 42)) });
+      list.push({ name: choice(FIRST_NAMES) + ' ' + choice(LAST_NAMES), club: c[0], score: Math.round(base + rand(-32, 42)) });
     }
-    list.push({ name: C.name, club: myClub().name, colors: myClub().colors, score: mine, me: true });
+    list.push({ name: C.name, club: C.club.name, score: mine, me: true });
     list.sort(function (a, b) { return b.score - a.score; });
     var rank = 1;
     for (var k = 0; k < list.length; k++) if (list[k].me) rank = k + 1;
-    var eligible = tier >= 5;
-    var won = rank === 1 && eligible;
+    var eligible = tier >= 6;
     if (rank === 1 && !eligible) {
-      // cannot win it from a small league: he is named among the best but the prize stays in Europe
       list[0].score = mine + 6;
       list.sort(function (a, b) { return b.score - a.score; });
       rank = 2;
     }
+    var won = rank === 1 && eligible;
     C.ballonDor = {
       season: C.season, score: mine, rank: rank, won: won,
-      winner: list[0].me ? C.name : list[0].name,
-      winnerClub: list[0].club,
+      winner: list[0].me ? C.name : list[0].name, winnerClub: list[0].club,
       list: list.map(function (x) { return { name: x.name, club: x.club, score: x.score, me: !!x.me }; }),
       eligible: eligible
     };
+    if (hist) { hist.bd = 'المركز ' + rank; if (won) hist.bd = 'الكرة الذهبية'; }
     if (won) {
       C.trophies.push({ season: C.season, name: 'الكرة الذهبية' });
+      C.career.trophies.push({ season: C.season, name: 'الكرة الذهبية' });
+      C.career.bdWins++;
       C.ach.ballondor = C.season;
       addNews('كسبت الكرة الذهبية! أفضل لاعب في العالم.');
     } else if (rank <= 3) {
       addNews('وصلت للمركز ' + rank + ' في ترتيب الكرة الذهبية.');
     }
     return C.ballonDor;
+  }
+
+  // ---------- retirement ----------
+  function canRetire() { return C.age >= 32 || C.career.apps >= 200; }
+  function retire() {
+    C.retired = true;
+    C.retiredAt = { age: C.age, season: C.season };
+    save();
+    G.Screens.endCareer();
   }
 
   function togglePause() {
@@ -2655,16 +2913,23 @@ G.Career = (function () {
     } else G.UI.closeOverlay();
   }
 
+  function emptyUserStats() { return { goals: 0, assists: 0, shots: 0, passes: 0, passesOk: 0, tackles: 0, distance: 0 }; }
+
   return {
-    get C() { return C; }, get settings() { return settings; }, setSettings: function (s) { Object.assign(settings, s); save(); },
+    get C() { return C; },
+    get settings() { return settings; },
+    setSettings: function (s) { Object.assign(settings, s); save(); },
     newCareer: newCareer, load: load, save: save, hasSave: hasSave, reset: reset,
     myClub: myClub, myLeague: myLeague, nextFixture: nextFixture, ovr: ovr,
     playMatch: playMatch, onMatchEnd: onMatchEnd, sortedTable: sortedTable, myPosition: myPosition,
-    acceptOffer: acceptOffer, requestMove: requestMove, train: train, addNews: addNews,
+    sortedScorers: sortedScorers,
+    acceptOffer: acceptOffer, requestMove: requestMove, renew: renew, train: train, addNews: addNews,
     ballonDor: function () { return C && C.ballonDor; }, computeBallonDor: computeBallonDor,
     ballonDorScore: ballonDorScore, togglePause: togglePause, endSeason: endSeason,
     clubOf: clubOf, leagueByIdx: leagueByIdx, emptyUserStats: emptyUserStats,
-    set lastResultShown(v) {}, get lastResult() { return C && C.lastResult; }
+    formAvg: formAvg, seasonAvg: seasonAvg, simulateMatch: simulateMatch,
+    canRetire: canRetire, retire: retire,
+    get lastResult() { return C && C.lastResult; }
   };
 })();
 
@@ -2687,20 +2952,30 @@ G.Screens = (function () {
     return '<span class="crest' + (size ? ' ' + size : '') + '" style="background:#' + hex6(bg) +
       ';color:' + (dark ? '#101820' : '#ffffff') + '">' + ini + '</span>';
   }
-  function kit(c) { return crest('', c); }
   function posName(p) { for (var i = 0; i < POSITIONS.length; i++) if (POSITIONS[i][0] === p) return POSITIONS[i][1]; return p; }
   function money(n) {
     if (n >= 1000000) return (n / 1000000).toFixed(n >= 10000000 ? 0 : 1) + ' مليون';
     if (n >= 1000) return Math.round(n / 1000) + ' ألف';
     return String(n);
   }
+  function stars(r) {
+    return r >= 9 ? '★★★★★' : r >= 8 ? '★★★★☆' : r >= 7 ? '★★★☆☆' : r >= 6 ? '★★☆☆☆' : '★☆☆☆☆';
+  }
+  function formDots(form) {
+    if (!form || !form.length) return '<span class="mini">لسه مفيش ماتشات</span>';
+    return form.map(function (r) {
+      var c = r >= 7.5 ? '#39d98a' : r >= 6.5 ? '#f7c948' : '#e05a5a';
+      return '<span class="fdot" style="background:' + c + '">' + r.toFixed(1) + '</span>';
+    }).join('');
+  }
 
+  // ---------------- menu ----------------
   function menu() {
     var has = G.Career.hasSave();
     G.UI.setScreen(
       '<div class="brand"><h1>أسطورة الملعب</h1>' +
       '<p>من ملاعب القسم الرابع لكرة القدم الذهبية</p>' +
-      '<span class="badge">مسيرتك تبدأ من الحواري</span></div>' +
+      '<span class="badge">٩ درجات • ١٠٨ أندية • مسيرة كاملة</span></div>' +
       '<button class="btn" id="btnNew">ابدأ مسيرتك</button>' +
       '<button class="btn ghost" id="btnContinue"' + (has ? '' : ' disabled') + '>كمّل مسيرتك</button>' +
       '<div class="btnrow" style="margin-top:10px">' +
@@ -2709,24 +2984,26 @@ G.Screens = (function () {
       '</div>' +
       '<div class="card"><h3>اللعبة دي إيه؟</h3><div class="news">' +
       'تلعب ماتشات كاملة ١١ ضد ١١ بعصاية تحكم وزراير تمرير وتسديد، وتبني مسيرتك من القسم الرابع لحد الكرة الذهبية. ' +
-      'كل ماتش بيطلعلك تقييم، وكل موسم بيجيبلك عروض من أندية أكبر.</div></div>',
+      'كل ماتش بيطلعلك تقييم، وكل موسم بيجيبلك عروض من أندية أكبر. الصعود والهبوط والإصابات والعقود كلها في الحساب.</div></div>',
       'menu');
     $('#btnNew').onclick = function () { G.Audio.resume(); create(); };
     $('#btnContinue').onclick = function () {
       if (!G.Career.hasSave()) return;
       G.Audio.resume();
-      G.Career.load(); hub();
+      var c = G.Career.load();
+      if (c && c.retired) endCareer(); else hub();
     };
     $('#btnHow').onclick = howto;
     $('#btnSet').onclick = settingsScreen;
   }
 
+  // ---------------- create ----------------
   function create() {
     G.UI.setScreen(
       '<div class="brand" style="padding-top:8px"><h1 style="font-size:clamp(24px,6vw,36px)">اعمل نجمك</h1>' +
       '<p>اكتب اسمك واختار مركزك</p></div>' +
       '<div class="card">' +
-      '<label class="fld">اسم اللاعب<input type="text" id="inName" maxlength="16" value="' + (G.Career.C ? G.Career.C.name : 'إسلام') + '"></label>' +
+      '<label class="fld">اسم اللاعب<input type="text" id="inName" maxlength="16" value="إسلام"></label>' +
       '<label class="fld">المركز</label>' +
       '<div class="grid3" id="posPick">' +
       '<div class="chip on" data-p="FW">مهاجم</div><div class="chip" data-p="MF">وسط</div><div class="chip" data-p="DF">مدافع</div>' +
@@ -2746,9 +3023,7 @@ G.Screens = (function () {
       $$(sel + ' .chip').forEach(function (c) {
         c.onclick = function () {
           $$(sel + ' .chip').forEach(function (x) { x.classList.remove('on'); });
-          c.classList.add('on');
-          cb(c.getAttribute(attr));
-          G.Audio.click();
+          c.classList.add('on'); cb(c.getAttribute(attr)); G.Audio.click();
         };
       });
     }
@@ -2766,32 +3041,38 @@ G.Screens = (function () {
     };
   }
 
+  // ---------------- hub ----------------
   function playerCard(C) {
+    var club = G.Career.myClub();
+    var contractTxt = C.contract.seasons + ' موسم';
     return '<div class="card"><div class="pc">' +
       '<div class="ovr"><b>' + G.Career.ovr() + '</b><span>التقييم</span></div>' +
       '<div class="info"><b>' + C.name + '</b>' +
       '<div class="mini">' + posName(C.position) + ' • ' + C.age + ' سنة • ' + (C.foot === 'right' ? 'يمين' : 'شمال') + '</div>' +
-      '<div class="mini" style="margin-top:6px;display:flex;align-items:center;gap:6px">' + crest(G.Career.myClub().name, G.Career.myClub().colors) + ' <span>' + G.Career.myClub().name + '</span></div>' +
+      '<div class="mini" style="margin-top:6px;display:flex;align-items:center;gap:6px">' + crest(club.name, club.colors) + ' <span>' + club.name + '</span></div>' +
       '</div></div>' +
       '<div class="row"><span class="k">الدوري</span><span class="v">' + G.Career.myLeague().name + '</span></div>' +
-      '<div class="row"><span class="k">الموسم</span><span class="v">' + C.season + '</span></div>' +
+      '<div class="row"><span class="k">الموسم</span><span class="v">' + C.season + ' • المركز ' + G.Career.myPosition() + '</span></div>' +
+      '<div class="row"><span class="k">العقد</span><span class="v">' + contractTxt + ' • ' + money(C.wage) + '/أسبوع</span></div>' +
       '<div class="row"><span class="k">قيمتك السوقية</span><span class="v hl">' + money(C.value) + ' جنيه</span></div>' +
-      '<div class="row"><span class="k">المركز في الجدول</span><span class="v">' + G.Career.myPosition() + ' من ' + C.table.length + '</span></div>' +
+      (C.form.length ? '<div class="row"><span class="k">آخر ماتشات</span><span class="v">' + formDots(C.form) + '</span></div>' : '') +
+      (C.injury > 0 ? '<div class="row"><span class="k">الإصابة</span><span class="v" style="color:#e05a5a">غايب ' + C.injury + ' ماتش</span></div>' : '') +
       '</div>';
   }
 
   function hub() {
     var C = G.Career.C;
     if (!C) { menu(); return; }
+    if (C.retired) { endCareer(); return; }
     var fx = G.Career.nextFixture();
     var opp = fx ? G.Career.clubOf(C.leagueIdx, fx.opp) : null;
     var st = G.Career.sortedTable();
     var rows = '';
     st.slice(0, 5).forEach(function (r, i) {
-      rows += '<tr class="' + (r.club === C.clubIdx ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="nm">' + r.name + '</td><td>' + r.p + '</td><td>' + r.pts + '</td></tr>';
+      rows += '<tr class="' + (r.club === C.clubSlot ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="nm">' + r.name + '</td><td>' + r.p + '</td><td>' + r.pts + '</td></tr>';
     });
     var myRow = -1;
-    for (var i = 0; i < st.length; i++) if (st[i].club === C.clubIdx) myRow = i;
+    for (var i = 0; i < st.length; i++) if (st[i].club === C.clubSlot) myRow = i;
     if (myRow > 4) {
       var r = st[myRow];
       rows += '<tr><td class="dim">…</td><td class="dim">…</td><td></td><td></td></tr>';
@@ -2799,27 +3080,38 @@ G.Screens = (function () {
     }
     var newsHtml = C.news.slice(0, 3).map(function (n) { return '<div class="row"><span class="k" style="color:#cfe0f2">' + n.t + '</span></div>'; }).join('');
 
-    var matchBlock = fx ?
-      '<div class="card"><h3>الماتش الجاي</h3>' +
-      '<div class="vs"><div class="t">' + crest(G.Career.myClub().name, G.Career.myClub().colors, 'lg') + '<b>' + G.Career.myClub().short + '</b></div>' +
-      '<div class="x">' + (fx.home ? 'على أرضك' : 'بره الأرض') + '</div>' +
-      '<div class="t">' + crest(opp.name, opp.colors, 'lg') + '<b>' + opp.short + '</b></div></div>' +
-      '<div class="mini" style="text-align:center;margin-top:6px">الجولة ' + (C.week + 1) + ' من ' + C.fixtures.length + '</div>' +
-      '<button class="btn" id="btnPlay">العب الماتش</button></div>'
-      : '<div class="card"><h3>خلص الموسم</h3><button class="btn" id="btnEndSeason">شوف نتيجة الموسم</button></div>';
+    var matchBlock;
+    if (!fx) {
+      matchBlock = '<div class="card"><h3>خلص الموسم</h3><button class="btn" id="btnEndSeason">شوف نتيجة الموسم</button></div>';
+    } else if (C.injury > 0) {
+      matchBlock = '<div class="card"><h3>الماتش الجاي</h3>' +
+        '<div class="vs"><div class="t">' + crest(C.club.name, C.club.colors, 'lg') + '<b>' + C.club.short + '</b></div>' +
+        '<div class="x">' + (fx.home ? 'على أرضك' : 'بره الأرض') + '</div>' +
+        '<div class="t">' + crest(opp.name, opp.colors, 'lg') + '<b>' + opp.short + '</b></div></div>' +
+        '<div class="mini" style="text-align:center;margin-top:8px;color:#e05a5a">انت مصاب — الماتش هيتلعب من غيرك</div>' +
+        '<button class="btn" id="btnPlay">عدّي الماتش</button></div>';
+    } else {
+      matchBlock = '<div class="card"><h3>الماتش الجاي</h3>' +
+        '<div class="vs"><div class="t">' + crest(C.club.name, C.club.colors, 'lg') + '<b>' + C.club.short + '</b></div>' +
+        '<div class="x">' + (fx.home ? 'على أرضك' : 'بره الأرض') + '</div>' +
+        '<div class="t">' + crest(opp.name, opp.colors, 'lg') + '<b>' + opp.short + '</b></div></div>' +
+        '<div class="mini" style="text-align:center;margin-top:6px">الجولة ' + (C.week + 1) + ' من ' + C.fixtures.length + '</div>' +
+        '<button class="btn" id="btnPlay">العب الماتش</button></div>';
+    }
 
     G.UI.setScreen(
       '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(22px,6vw,32px)">أسطورة الملعب</h1></div>' +
       playerCard(C) + matchBlock +
       '<div class="card"><h3>الجدول</h3><table class="tbl"><tr><th>#</th><th class="nm">الفريق</th><th>لعب</th><th>نقط</th></tr>' + rows + '</table>' +
-      '<button class="btn ghost sm" id="btnTable" style="margin-top:10px">الجدول كامل</button></div>' +
+      '<button class="btn ghost sm" id="btnTable" style="margin-top:10px">الجدول والهدافين</button></div>' +
       '<div class="grid2">' +
       '<button class="btn ghost sm" id="btnTrain">التدريب' + (C.points > 0 ? ' (' + C.points + ')' : '') + '</button>' +
       '<button class="btn ghost sm" id="btnOffers">العروض' + (C.offers.length ? ' (' + C.offers.length + ')' : '') + '</button>' +
       '<button class="btn ghost sm" id="btnProfile">ملفي</button>' +
+      '<button class="btn ghost sm" id="btnClub">الفريق</button>' +
       '<button class="btn ghost sm" id="btnSettings">الإعدادات</button>' +
+      '<button class="btn ghost sm" id="btnBD">🏆 الكرة الذهبية' + (C.ballonDor ? ' — ' + C.ballonDor.rank : '') + '</button>' +
       '</div>' +
-      (C.ballonDor ? '<button class="btn ghost sm" id="btnBD" style="margin-top:10px">🏆 الكرة الذهبية — المركز ' + C.ballonDor.rank + '</button>' : '') +
       (newsHtml ? '<div class="card"><h3>آخر الأخبار</h3>' + newsHtml + '</div>' : ''),
       'hub');
 
@@ -2829,27 +3121,40 @@ G.Screens = (function () {
     $('#btnTrain').onclick = training;
     $('#btnOffers').onclick = offers;
     $('#btnProfile').onclick = profile;
+    $('#btnClub').onclick = clubScreen;
     $('#btnSettings').onclick = settingsScreen;
-    if ($('#btnBD')) $('#btnBD').onclick = ballondor;
+    $('#btnBD').onclick = ballondor;
   }
 
+  // ---------------- table + scorers ----------------
   function table() {
     var C = G.Career.C;
     var st = G.Career.sortedTable();
+    var n = st.length;
+    var league = G.Career.myLeague();
     var rows = st.map(function (r, i) {
-      var cl = G.Career.leagueByIdx(C.leagueIdx).clubs[r.club];
-      return '<tr class="' + (r.club === C.clubIdx ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="nm">' + crest(r.name, { shirt: cl[2], shorts: cl[3] }, 'sm') + ' ' + r.name + '</td>' +
+      var zone = i < 2 ? 'zone-up' : (i >= n - 2 ? 'zone-down' : '');
+      var cl = league.clubs[r.club];
+      return '<tr class="' + (r.club === C.clubSlot ? 'me' : '') + ' ' + zone + '"><td>' + (i + 1) + '</td><td class="nm">' +
+        crest(r.name, { shirt: cl ? cl[2] : 0x22374f, shorts: cl ? cl[3] : 0x111111 }, 'sm') + ' ' + r.name + '</td>' +
         '<td>' + r.p + '</td><td>' + r.w + '</td><td>' + r.d + '</td><td>' + r.l + '</td>' +
         '<td><span dir="ltr">' + r.gf + '-' + r.ga + '</span></td><td><b>' + r.pts + '</b></td></tr>';
     }).join('');
+    var sc = G.Career.sortedScorers().map(function (s, i) {
+      return '<div class="row" style="' + (s.me ? 'color:#f7c948' : '') + '"><span class="k"' + (s.me ? ' style="color:#f7c948;font-weight:800"' : '') + '>' +
+        (i + 1) + '. ' + s.name + ' <span class="mini">' + s.club + '</span></span><span class="v">' + s.goals + '</span></div>';
+    }).join('');
     G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">' + G.Career.myLeague().name + '</h1>' +
-      '<p>' + (G.Career.myLeague().sub || '') + '</p></div>' +
-      '<div class="card"><table class="tbl"><tr><th>#</th><th class="nm">الفريق</th><th>ل</th><th>ف</th><th>ت</th><th>خ</th><th>أهداف</th><th>ن</th></tr>' + rows + '</table></div>' +
+      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">' + league.name + '</h1>' +
+      '<p>' + (league.sub || '') + ' • ' + league.country + '</p></div>' +
+      '<div class="card"><table class="tbl"><tr><th>#</th><th class="nm">الفريق</th><th>لع</th><th>فو</th><th>تع</th><th>خس</th><th>أهداف</th><th>ن</th></tr>' + rows + '</table>' +
+      '<div class="mini" style="margin-top:8px;line-height:1.9"><span class="zkey zone-up"></span> صعود &nbsp; <span class="zkey zone-down"></span> هبوط<br>لع = لعب · فو = فوز · تع = تعادل · خس = خسارة · ن = نقاط</div></div>' +
+      '<div class="card"><h3>الهدافين</h3>' + (sc || '<div class="mini">لسه محدش سجل</div>') + '</div>' +
       '<button class="btn ghost" id="btnBack">رجوع</button>', 'table');
     $('#btnBack').onclick = hub;
   }
 
+  // ---------------- training ----------------
   function training() {
     var C = G.Career.C;
     var rows = ATTRS.map(function (a) {
@@ -2871,67 +3176,135 @@ G.Screens = (function () {
     $('#btnBack').onclick = hub;
   }
 
+  // ---------------- club ----------------
+  function clubScreen() {
+    var C = G.Career.C;
+    var club = G.Career.myClub();
+    var league = G.Career.myLeague();
+    var squad = [];
+    var slots = FORMATIONS['4-4-2'];
+    var usedNames = {};
+    for (var i = 0; i < 11; i++) {
+      var role = slots[i][0];
+      var nm;
+      do { nm = FIRST_NAMES[(i * 7 + C.season * 3) % FIRST_NAMES.length] + ' ' + LAST_NAMES[(i * 5 + 3) % LAST_NAMES.length]; } while (usedNames[nm]);
+      usedNames[nm] = 1;
+      var base = club.strength;
+      var rating = Math.round(base + rand(-8, 6));
+      if (i === 0) rating = Math.round(base + rand(-4, 4));
+      squad.push({ name: nm, role: role, rating: clamp(rating, 30, 99), me: false });
+    }
+    var myIdx = C.position === 'GK' ? 0 : (C.position === 'DF' ? 2 : (C.position === 'MF' ? 6 : 9));
+    squad[myIdx] = { name: C.name, role: C.position, rating: G.Career.ovr(), me: true };
+    squad.sort(function (a, b) { return b.rating - a.rating; });
+    var rows = squad.map(function (p, i) {
+      return '<div class="row" style="' + (p.me ? 'color:#f7c948' : '') + '"><span class="k"' + (p.me ? ' style="color:#f7c948;font-weight:800"' : '') + '>' +
+        p.name + ' <span class="mini">' + posName(p.role) + '</span></span><span class="v">' + p.rating + '</span></div>';
+    }).join('');
+    G.UI.setScreen(
+      '<div class="brand" style="padding:14px 0 6px">' + crest(club.name, club.colors, 'lg') +
+      '<h1 style="font-size:clamp(20px,5.5vw,28px);margin-top:8px">' + club.name + '</h1>' +
+      '<p>' + league.name + ' • قوة الفريق ' + club.strength + '</p></div>' +
+      '<div class="card"><h3>التشكيل</h3>' + rows + '</div>' +
+      '<div class="card"><h3>معلومات</h3>' +
+      '<div class="row"><span class="k">المدرب</span><span class="v">' + FIRST_NAMES[(C.season * 3) % FIRST_NAMES.length] + ' ' + LAST_NAMES[(C.season * 5) % LAST_NAMES.length] + '</span></div>' +
+      '<div class="row"><span class="k">خطة الفريق</span><span class="v">4-4-2</span></div>' +
+      '<div class="row"><span class="k">مركزك في الجدول</span><span class="v">' + G.Career.myPosition() + ' من ' + C.table.length + '</span></div>' +
+      '<div class="row"><span class="k">عقدك</span><span class="v">' + C.contract.seasons + ' موسم</span></div>' +
+      '</div>' +
+      '<button class="btn ghost" id="btnBack">رجوع</button>', 'club');
+    $('#btnBack').onclick = hub;
+  }
+
+  // ---------------- profile ----------------
   function profile() {
     var C = G.Career.C;
-    var avg = C.totals.apps ? (C.totals.ratingSum / C.totals.apps).toFixed(2) : '—';
+    var cs = C.career;
+    var avg = cs.apps ? (cs.ratingSum / cs.apps).toFixed(2) : '—';
+    var attrs = ATTRS.map(function (a) {
+      return '<div class="attr"><span>' + a[1] + '</span><b>' + C.attr[a[0]] + '</b><div class="bar"><i style="width:' + C.attr[a[0]] + '%"></i></div></div>';
+    }).join('');
+    var hist = cs.seasons.length ? cs.seasons.map(function (h) {
+      return '<div class="row"><span class="k">م' + h.season + ' • ' + h.club + ' <span class="mini">' + h.league + '</span></span>' +
+        '<span class="mini">' + h.goals + ' هدف • ' + h.rating + ' • المركز ' + h.pos + '</span></div>';
+    }).join('') : '<div class="mini">لسه مخلصتش موسم</div>';
+    var troph = cs.trophies.length ? cs.trophies.map(function (t) {
+      return '<div class="row"><span class="k">🏆 ' + t.name + '</span><span class="mini">م' + t.season + '</span></div>';
+    }).join('') : '<div class="mini">مفيش بطولات لسه</div>';
     var ach = ACHIEVEMENTS.map(function (a) {
       var got = C.ach[a.id];
       return '<div class="row"><span class="k" style="' + (got ? 'color:#f7c948' : '') + '">' + (got ? '★ ' : '☆ ') + a.name + '</span><span class="mini">' + a.desc + '</span></div>';
     }).join('');
-    var hist = C.seasonHistory.length ? C.seasonHistory.map(function (h) {
-      return '<div class="row"><span class="k">م' + h.season + ' • ' + h.club + '</span><span class="mini">' + h.goals + ' هدف • تقييم ' + h.rating + '</span></div>';
-    }).join('') : '<div class="mini">لسه مخلصتش موسم</div>';
-    var troph = C.trophies.length ? C.trophies.map(function (t) { return '<div class="row"><span class="k">🏆 ' + t.name + '</span><span class="mini">م' + t.season + '</span></div>'; }).join('') : '<div class="mini">مفيش بطولات لسه</div>';
     G.UI.setScreen(
       '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">' + C.name + '</h1>' +
-      '<p>' + posName(C.position) + ' • ' + C.age + ' سنة</p></div>' +
-      '<div class="card"><h3>الأرقام</h3>' +
-      '<div class="row"><span class="k">ماتشات</span><span class="v">' + C.totals.apps + '</span></div>' +
-      '<div class="row"><span class="k">أهداف</span><span class="v">' + C.totals.goals + '</span></div>' +
-      '<div class="row"><span class="k">صناعة</span><span class="v">' + C.totals.assists + '</span></div>' +
-      '<div class="row"><span class="k">متوسط التقييم</span><span class="v hl">' + avg + '</span></div>' +
-      '<div class="row"><span class="k">أفضل لاعب في الماتش</span><span class="v">' + C.totals.motm + '</span></div>' +
-      '<div class="row"><span class="k">قيمتك</span><span class="v">' + money(C.value) + ' جنيه</span></div>' +
-      '</div>' +
+      '<p>' + posName(C.position) + ' • ' + C.age + ' سنة • ' + G.Career.myClub().name + '</p></div>' +
+      '<div class="card"><h3>الموسم الحالي</h3>' +
+      '<div class="row"><span class="k">ماتشات</span><span class="v">' + C.seasonStats.apps + '</span></div>' +
+      '<div class="row"><span class="k">أهداف</span><span class="v">' + C.seasonStats.goals + '</span></div>' +
+      '<div class="row"><span class="k">صناعة</span><span class="v">' + C.seasonStats.assists + '</span></div>' +
+      '<div class="row"><span class="k">متوسط التقييم</span><span class="v hl">' + (G.Career.seasonAvg() || '—') + '</span></div>' +
+      '<div class="row"><span class="k">آخر ماتشات</span><span class="v">' + formDots(C.form) + '</span></div></div>' +
+      '<div class="card"><h3>المسيرة كلها</h3>' +
+      '<div class="row"><span class="k">ماتشات</span><span class="v">' + cs.apps + '</span></div>' +
+      '<div class="row"><span class="k">أهداف</span><span class="v">' + cs.goals + '</span></div>' +
+      '<div class="row"><span class="k">صناعة</span><span class="v">' + cs.assists + '</span></div>' +
+      '<div class="row"><span class="k">متوسط التقييم</span><span class="v">' + avg + '</span></div>' +
+      '<div class="row"><span class="k">أفضل تقييم</span><span class="v">' + (cs.bestRating || '—') + '</span></div>' +
+      '<div class="row"><span class="k">كرة ذهبية</span><span class="v">' + cs.bdWins + '</span></div></div>' +
+      '<div class="card"><h3>المهارات</h3>' + attrs + '</div>' +
       '<div class="card"><h3>البطولات</h3>' + troph + '</div>' +
       '<div class="card"><h3>المواسم</h3>' + hist + '</div>' +
       '<div class="card"><h3>الإنجازات</h3>' + ach + '</div>' +
+      (G.Career.canRetire() ? '<button class="btn ghost" id="btnRetire" style="color:#e05a5a">اعتزل الكورة</button>' : '') +
       '<button class="btn ghost" id="btnBack">رجوع</button>', 'profile');
+    if ($('#btnRetire')) $('#btnRetire').onclick = function () {
+      G.UI.overlay('<div class="card"><h3>متأكد؟</h3><div class="news">لو اعتزلت، المسيرة بتتقفل وتظهرلك خلاصة كل حاجة عملتها.</div>' +
+        '<button class="btn" id="ovYes" style="background:linear-gradient(180deg,#ff8a8a,#c0392b);color:#fff">أيوه اعتزل</button>' +
+        '<button class="btn ghost" id="ovNo">لا، كمّل</button></div>');
+      $('#ovYes').onclick = function () { G.UI.closeOverlay(); G.Career.retire(); };
+      $('#ovNo').onclick = function () { G.UI.closeOverlay(); };
+    };
     $('#btnBack').onclick = hub;
   }
 
+  // ---------------- offers ----------------
   function offers() {
     var C = G.Career.C;
     var body = '';
+    if (C.renewal) {
+      body += '<div class="card" style="border-color:#f7c948"><h3>تجديد العقد</h3>' +
+        '<div class="news">عقدك خلص. ' + C.club.name + ' عارض عليك تجديد ' + C.renewal.seasons + ' مواسم بـ' + money(C.renewal.wage) + ' في الأسبوع.</div>' +
+        '<button class="btn sm" id="btnRenew">جدد مع ' + C.club.short + '</button></div>';
+    }
     if (!C.offers.length) {
-      body = '<div class="news">مفيش عروض دلوقتي. العب كويس والتقييم يعلى والعروض تيجي.</div>' +
-        '<button class="btn" id="btnAsk">اطلب الانتقال</button>';
+      body += '<div class="card"><div class="news">مفيش عروض دلوقتي. العب كويس والتقييم يعلى والعروض تيجي.</div>' +
+        '<button class="btn" id="btnAsk">اطلب الانتقال</button></div>';
     } else {
-      body = C.offers.map(function (o, i) {
-        var c = G.Career.clubOf(o.leagueIdx, o.clubIdx);
-        return '<div class="card" style="margin:10px 0"><div class="row"><span class="v">' + crest(c.name, c.colors) + ' ' + c.name + '</span>' +
-          '<span class="pill ' + (o.leagueIdx > C.leagueIdx ? 'win' : 'draw') + '">' + (o.leagueIdx > C.leagueIdx ? 'دوري أعلى' : 'نفس الدوري') + '</span></div>' +
+      body += C.offers.map(function (o, i) {
+        return '<div class="card" style="margin:10px 0"><div class="row"><span class="v">' + crest(o.club.name, o.club.colors) + ' ' + o.club.name + '</span>' +
+          '<span class="pill ' + (o.leagueIdx > C.leagueIdx ? 'win' : 'draw') + '">' + G.Career.leagueByIdx(o.leagueIdx).name + '</span></div>' +
           '<div class="row"><span class="k">الراتب</span><span class="v">' + money(o.wage) + ' / أسبوع</span></div>' +
-          '<div class="row"><span class="k">القيمة</span><span class="v">' + money(o.value) + '</span></div>' +
+          '<div class="row"><span class="k">مدة العقد</span><span class="v">' + o.seasons + ' مواسم</span></div>' +
+          '<div class="row"><span class="k">قوة الفريق</span><span class="v">' + o.club.strength + '</span></div>' +
           '<button class="btn sm" data-o="' + i + '">اقبل العرض</button></div>';
       }).join('');
     }
     G.UI.setScreen(
       '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">العروض</h1>' +
-      '<p>' + G.Career.myClub().name + ' • ' + G.Career.myLeague().name + '</p></div>' + body +
+      '<p>' + C.club.name + ' • ' + G.Career.myLeague().name + '</p></div>' + body +
       '<button class="btn ghost" id="btnBack">رجوع</button>', 'offers');
     $$('#screenRoot [data-o]').forEach(function (b) {
       b.onclick = function () {
         G.Career.acceptOffer(parseInt(b.getAttribute('data-o'), 10));
-        G.Audio.buy();
-        G.toast('اتنقلت لفريق جديد!');
-        hub();
+        G.Audio.buy(); G.toast('اتنقلت لفريق جديد!'); hub();
       };
     });
+    if ($('#btnRenew')) $('#btnRenew').onclick = function () { G.Career.renew(); G.toast('جددت العقد'); hub(); };
     if ($('#btnAsk')) $('#btnAsk').onclick = function () { G.Career.requestMove(); offers(); };
     $('#btnBack').onclick = hub;
   }
 
+  // ---------------- settings ----------------
   function settingsScreen() {
     var s = G.Career.settings;
     G.UI.setScreen(
@@ -2960,16 +3333,13 @@ G.Screens = (function () {
     $$('#sndPick .chip').forEach(function (c) {
       c.onclick = function () {
         var on = c.getAttribute('data-s') === '1';
-        G.Career.setSettings({ sound: on });
-        G.Audio.setEnabled(on);
-        settingsScreen();
+        G.Career.setSettings({ sound: on }); G.Audio.setEnabled(on); settingsScreen();
       };
     });
     $('#btnExport').onclick = function () {
       var d = Store.get('asl_al_malab_save_v1', null);
       if (!d) { G.toast('مفيش حفظ'); return; }
-      var txt = btoa(unescape(encodeURIComponent(JSON.stringify(d))));
-      $('#saveBox').value = txt;
+      $('#saveBox').value = btoa(unescape(encodeURIComponent(JSON.stringify(d))));
       $('#saveBox').select();
       G.toast('الكود جاهز، انسخه واحفظه');
     };
@@ -2983,14 +3353,33 @@ G.Screens = (function () {
         hub();
       } catch (e) { G.toast('الكود غلط'); }
     };
-    $('#btnReset').onclick = function () {
-      G.Career.reset();
-      G.toast('اتمسحت المسيرة');
-      menu();
-    };
+    $('#btnReset').onclick = function () { G.Career.reset(); G.toast('اتمسحت المسيرة'); menu(); };
     $('#btnBack').onclick = function () { if (G.Career.C) hub(); else menu(); };
   }
 
+  // ---------------- how to play ----------------
+  function howto() {
+    G.UI.setScreen(
+      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">إزاي تلعب</h1></div>' +
+      '<div class="card"><h3>التحكم</h3><div class="news">' +
+      '• <b>العصاية</b> (شمال الشاشة): تحرك اللاعب.<br>' +
+      '• <b>تمرير</b>: تمريرة لأقرب زميل قدامك. لو مش معاك الكورة، الزر بيعمل تدخل.<br>' +
+      '• <b>بينية</b>: كرة في المساحة قدام المهاجم.<br>' +
+      '• <b>تسديد</b>: اضغط وافضل ضاغط لحد ما القوة توصل اللي عايزه، وبعدين سيب.<br>' +
+      '• <b>عرضية</b>: كرة عالية على منطقة الجزاء.<br>' +
+      '• <b>تبديل</b>: تغير اللاعب اللي بتتحكم فيه.<br>' +
+      '• <b>الكاميرا</b> (فوق يمين) بتغير زاوية الكاميرا، وزر الإيقاف فوق شمال.<br>' +
+      '• على الكمبيوتر: الأسهم أو WASD للحركة، J تمرير، K بينية، L عرضية، مسافة تسديد.</div></div>' +
+      '<div class="card"><h3>المسيرة</h3><div class="news">' +
+      'بتلعب ماتشات فريقك في الدوري، ٢٢ ماتش في الموسم. تقييمك في كل ماتش بيحدد العروض اللي توصلك. ' +
+      'أول فريقين بيصعدوا لدوري أعلى، وآخر فريقين بيهبطوا. ' +
+      'العقد ليه مدة، ولما يخلص لازم تجدد أو تنتقل. الإصابة بتحرمك من ماتشات. ' +
+      'نقاط التدريب بتجيبها من كل ماتش وتطور بيها مهاراتك، وكل ما تطلع فوق تقرب من الكرة الذهبية.</div></div>' +
+      '<button class="btn ghost" id="btnBack">رجوع</button>', 'howto');
+    $('#btnBack').onclick = menu;
+  }
+
+  // ---------------- ballon d'or ----------------
   function ballondor() {
     var C = G.Career.C;
     var bd = C.ballonDor;
@@ -3034,37 +3423,14 @@ G.Screens = (function () {
       '<div class="mini" style="margin-top:6px">' + bd.score + ' نقطة</div>' +
       '<button class="btn" id="ovOk" style="margin-top:14px">يلا بينا</button></div>'
     );
-    G.Audio.buy();
-    buzz(80);
+    G.Audio.buy(); buzz(80);
     $('#ovOk').onclick = function () { G.UI.closeOverlay(); };
   }
 
-  function howto() {
-    G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">إزاي تلعب</h1></div>' +
-      '<div class="card"><h3>التحكم</h3><div class="news">' +
-      '• <b>العصاية</b> (شمال الشاشة): تحرك اللاعب.<br>' +
-      '• <b>تمرير</b>: تمريرة لأقرب زميل قدامك. لو مش معاك الكورة، الزر بيعمل تدخل.<br>' +
-      '• <b>بينية</b>: كرة في المساحة قدام المهاجم.<br>' +
-      '• <b>تسديد</b>: اضغط وافضل ضاغط لحد ما القوة توصل اللي عايزه، وبعدين سيب. القوة بتظهر في الشريط.<br>' +
-      '• <b>عرضية</b>: كرة عالية على منطقة الجزاء.<br>' +
-      '• <b>تبديل</b>: تغير اللاعب اللي بتتحكم فيه.<br>' +
-      '• <b>الكاميرا</b> (فوق يمين) بتغير زاوية الكاميرا، وزر الإيقاف فوق شمال.<br>' +
-      '• لو على الكمبيوتر: الأسهم أو WASD للحركة، J تمرير، K بينية، L عرضية، مسافة تسديد.</div></div>' +
-      '<div class="card"><h3>المسيرة</h3><div class="news">' +
-      'بتلعب ماتشات فريقك في الدوري. تقييمك في كل ماتش بيحدد العروض اللي توصلك. ' +
-      'نقاط التدريب بتجيبها من كل ماتش وتطور بيها مهاراتك. خلص الموسم في مركز متقدم وتاخد عرض من دوري أعلى، ' +
-      'وكل ما تطلع فوق تقرب من الكرة الذهبية.</div></div>' +
-      '<button class="btn ghost" id="btnBack">رجوع</button>', 'howto');
-    $('#btnBack').onclick = menu;
-  }
-
+  // ---------------- result overlay ----------------
   function showResult(r, M) {
-    var C = G.Career.C;
     var rating = r.rating;
-    var stars = rating >= 9 ? '★★★★★' : rating >= 8 ? '★★★★☆' : rating >= 7 ? '★★★☆☆' : rating >= 6 ? '★★☆☆☆' : '★☆☆☆☆';
     var res = r.gf > r.ga ? 'فوز' : (r.gf < r.ga ? 'خسارة' : 'تعادل');
-    var pill = r.gf > r.ga ? 'win' : (r.gf < r.ga ? 'loss' : 'draw');
     var events = (M && M.events) ? M.events.filter(function (e) { return e.team === M.userTeam; }) : [];
     var evHtml = events.length ? events.map(function (e) {
       var p = null;
@@ -3076,7 +3442,7 @@ G.Screens = (function () {
       '<div class="big-score" dir="ltr"><span>' + r.gf + '</span> - <span>' + r.ga + '</span></div>' +
       '<div class="mini" style="text-align:center">' + (r.home ? 'على أرضك' : 'بره الأرض') + ' ضد ' + r.opp + '</div>' +
       '<div id="resultRating" style="margin-top:14px">' + rating.toFixed(1) + '</div>' +
-      '<div class="stars" style="text-align:center">' + stars + '</div>' +
+      '<div class="stars" style="text-align:center">' + stars(rating) + '</div>' +
       '<div class="row"><span class="k">أهدافك</span><span class="v">' + r.goals + '</span></div>' +
       '<div class="row"><span class="k">صناعتك</span><span class="v">' + r.assists + '</span></div>' +
       '<div class="row"><span class="k">تسديداتك</span><span class="v">' + r.shots + '</span></div>' +
@@ -3087,41 +3453,84 @@ G.Screens = (function () {
     $('#ovNext').onclick = function () { G.UI.closeOverlay(); hub(); };
   }
 
+  // ---------------- season end ----------------
   function showSeasonEnd(hist, pos, avg) {
     var C = G.Career.C;
     var bd = G.Career.ballonDorScore();
     var offersHtml = C.offers.length ? C.offers.map(function (o, i) {
-      var c = G.Career.clubOf(o.leagueIdx, o.clubIdx);
-      return '<div class="card" style="margin:8px 0"><div class="row"><span class="v">' + crest(c.name, c.colors) + ' ' + c.name + '</span>' +
-        '<span class="pill ' + (o.leagueIdx > C.leagueIdx ? 'win' : 'draw') + '">' + (o.leagueIdx > C.leagueIdx ? 'دوري أعلى' : 'نفس الدوري') + '</span></div>' +
+      return '<div class="card" style="margin:8px 0"><div class="row"><span class="v">' + crest(o.club.name, o.club.colors) + ' ' + o.club.name + '</span>' +
+        '<span class="pill ' + (o.leagueIdx > C.leagueIdx ? 'win' : 'draw') + '">' + G.Career.leagueByIdx(o.leagueIdx).name + '</span></div>' +
+        '<div class="row"><span class="k">' + money(o.wage) + '/أسبوع • ' + o.seasons + ' مواسم</span><span class="v">قوة ' + o.club.strength + '</span></div>' +
         '<button class="btn sm" data-o="' + i + '">اقبل</button></div>';
     }).join('') : '<div class="mini">مفيش عروض جديدة</div>';
+    var renewalHtml = C.renewal ? '<div class="card" style="border-color:#f7c948"><h3>عقدك خلص</h3>' +
+      '<div class="news">' + C.club.name + ' عارض تجديد ' + C.renewal.seasons + ' مواسم بـ' + money(C.renewal.wage) + ' في الأسبوع.</div>' +
+      '<button class="btn sm" id="btnRenew2">جدد</button></div>' : '';
     G.UI.setScreen(
       '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(22px,6vw,32px)">نهاية الموسم ' + hist.season + '</h1>' +
       '<p>' + hist.club + ' • ' + hist.league + '</p></div>' +
-      '<div class="card"><div class="row"><span class="k">مركزك</span><span class="v hl">' + pos + '</span></div>' +
-      '<div class="row"><span class="k">أهدافك</span><span class="v">' + hist.goals + '</span></div>' +
+      (hist.moved ? '<div class="card" style="border-color:' + (hist.moved.indexOf('صعود') === 0 ? '#39d98a' : '#e05a5a') + '"><h3>' + hist.moved + '</h3></div>' : '') +
+      '<div class="card"><div class="row"><span class="k">مركزك</span><span class="v hl">' + pos + ' من ' + C.table.length + '</span></div>' +
+      '<div class="row"><span class="k">ماتشات</span><span class="v">' + hist.apps + '</span></div>' +
+      '<div class="row"><span class="k">أهدافك</span><span class="v">' + hist.goals + (hist.topScorer ? ' <span class="mini" style="color:#f7c948">(هدّاف الدوري)</span>' : '') + '</span></div>' +
       '<div class="row"><span class="k">صناعتك</span><span class="v">' + hist.assists + '</span></div>' +
       '<div class="row"><span class="k">متوسط التقييم</span><span class="v">' + hist.rating + '</span></div>' +
       '<div class="row"><span class="k">نقاط الكرة الذهبية</span><span class="v">' + bd + '</span></div>' +
       (C.ballonDor ? '<div class="row"><span class="k">ترتيب الكرة الذهبية</span><span class="v hl">المركز ' + C.ballonDor.rank + '</span></div>' : '') +
-      '</div>' +
+      '</div>' + renewalHtml +
       '<div class="card"><h3>العروض</h3>' + offersHtml + '</div>' +
       '<button class="btn" id="btnNextSeason">ابدأ الموسم الجديد</button>', 'season');
     $$('#screenRoot [data-o]').forEach(function (b) {
       b.onclick = function () {
         G.Career.acceptOffer(parseInt(b.getAttribute('data-o'), 10));
-        G.toast('اتنقلت!');
-        hub();
+        G.toast('اتنقلت!'); hub();
       };
     });
+    if ($('#btnRenew2')) $('#btnRenew2').onclick = function () { G.Career.renew(); G.toast('جددت العقد'); hub(); };
     $('#btnNextSeason').onclick = hub;
     if (C.ballonDor && C.ballonDor.won) setTimeout(ballonCeremony, 500);
   }
 
-  return { menu: menu, create: create, hub: hub, table: table, training: training, profile: profile,
-    offers: offers, settings: settingsScreen, howto: howto, showResult: showResult, showSeasonEnd: showSeasonEnd,
-    ballondor: ballondor };
+  // ---------------- end of career ----------------
+  function endCareer() {
+    var C = G.Career.C;
+    if (!C) { menu(); return; }
+    var cs = C.career;
+    var avg = cs.apps ? (cs.ratingSum / cs.apps).toFixed(2) : '—';
+    var seasons = cs.seasons.map(function (h) {
+      return '<div class="row"><span class="k">م' + h.season + ' • ' + h.club + '</span>' +
+        '<span class="mini">' + h.goals + ' هدف • تقييم ' + h.rating + ' • ' + h.league + '</span></div>';
+    }).join('');
+    var troph = cs.trophies.length ? cs.trophies.map(function (t) {
+      return '<div class="row"><span class="k">🏆 ' + t.name + '</span><span class="mini">م' + t.season + '</span></div>';
+    }).join('') : '<div class="mini">مفيش بطولات</div>';
+    var best = null;
+    cs.seasons.forEach(function (h) { if (!best || h.goals > best.goals) best = h; });
+    G.UI.setScreen(
+      '<div class="brand" style="padding:20px 0 6px"><h1 style="font-size:clamp(24px,7vw,38px)">خلاص، اعتزلت</h1>' +
+      '<p>' + C.name + ' • ' + cs.seasons.length + ' موسم • ' + (C.retiredAt ? C.retiredAt.age : C.age) + ' سنة</p></div>' +
+      '<div class="card"><h3>المسيرة</h3>' +
+      '<div class="row"><span class="k">ماتشات</span><span class="v">' + cs.apps + '</span></div>' +
+      '<div class="row"><span class="k">أهداف</span><span class="v hl">' + cs.goals + '</span></div>' +
+      '<div class="row"><span class="k">صناعة</span><span class="v">' + cs.assists + '</span></div>' +
+      '<div class="row"><span class="k">متوسط التقييم</span><span class="v">' + avg + '</span></div>' +
+      '<div class="row"><span class="k">كرة ذهبية</span><span class="v">' + cs.bdWins + '</span></div>' +
+      '<div class="row"><span class="k">بطولات</span><span class="v">' + cs.trophies.length + '</span></div>' +
+      '</div>' +
+      '<div class="card"><h3>أحسن موسم</h3>' + (best ? '<div class="news">موسم ' + best.season + ' مع ' + best.club + ': ' + best.goals + ' هدف وتقييم ' + best.rating + ' في ' + best.league + '.</div>' : '<div class="mini">—</div>') + '</div>' +
+      '<div class="card"><h3>البطولات</h3>' + troph + '</div>' +
+      '<div class="card"><h3>المواسم</h3>' + seasons + '</div>' +
+      '<button class="btn" id="btnNewCareer">ابدأ مسيرة جديدة</button>' +
+      '<button class="btn ghost sm" id="btnMenu" style="margin-top:10px">القائمة الرئيسية</button>', 'end');
+    $('#btnNewCareer').onclick = function () { G.Career.reset(); create(); };
+    $('#btnMenu').onclick = menu;
+  }
+
+  return {
+    menu: menu, create: create, hub: hub, table: table, training: training, profile: profile,
+    offers: offers, settings: settingsScreen, howto: howto, showResult: showResult,
+    showSeasonEnd: showSeasonEnd, ballondor: ballondor, clubScreen: clubScreen, endCareer: endCareer
+  };
 })();
 
 
