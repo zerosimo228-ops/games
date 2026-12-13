@@ -581,6 +581,66 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .ghostmini{background:#0a1826;border:1px solid var(--hair);color:var(--txt);font:inherit;font-size:11px;
   font-weight:700;border-radius:8px;padding:6px 10px}
 .hbar,.popbar{direction:rtl}
+
+/* ---- v38 crests: one shield, club colours, a letter ---- */
+.crest{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:30px;
+  padding:0;background:none;border:0;border-radius:0;box-shadow:none;line-height:0}
+.crest svg{width:100%;height:100%;display:block}
+.crest.lg{min-width:46px;height:52px}
+.crest.sm{min-width:17px;height:20px}
+.crest.sm{min-width:23px;height:26px}
+
+/* ---- v38 contract signing + welcome ---- */
+.signstage,.welstage{position:relative;padding:6px 2px 10px;overflow:hidden}
+.signhdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.rec{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--txt);
+  background:#122b45;border-radius:6px;padding:4px 8px}
+.rec i{width:7px;height:7px;border-radius:50%;background:#ff4d4d;display:block}
+.signhdrt{font-size:11px;color:var(--dim)}
+.wm{position:absolute;inset:auto 0 40%;text-align:center;font-size:44px;font-weight:900;
+  color:rgba(255,255,255,.035);letter-spacing:-1px;pointer-events:none;transform:rotate(-8deg)}
+.paper{position:relative;background:#f6f1e4;color:#16222f;border-radius:6px;padding:18px 16px 10px;
+  box-shadow:0 10px 24px rgba(0,0,0,.45);transform:rotate(-1.2deg);margin:6px 2px 18px}
+.pph{border-bottom:2px solid #e0b93a;padding-bottom:10px;margin-bottom:6px}
+.pttl{font-size:17px;font-weight:900;letter-spacing:-.3px}
+.psub{font-size:10.5px;color:#5c6b7a;margin-top:4px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;
+  border-bottom:1px dashed rgba(22,34,47,.22)}
+.pk{font-size:11px;color:#6b7a89}
+.pv{font-size:13px;font-weight:800;text-align:left}
+.nchips{display:flex;gap:6px}
+.nchip{background:#fff;border:1px solid #c9d2db;border-radius:8px;font:inherit;font-size:13px;
+  font-weight:900;color:#16222f;padding:3px 9px;font-variant-numeric:tabular-nums}
+.nchip.on{background:#16222f;color:#f6f1e4;border-color:#16222f}
+.psig{margin-top:8px}
+.psig svg{width:150px;height:45px;display:block;margin-inline-start:auto}
+.pline{border-bottom:1px solid rgba(22,34,47,.35);margin-top:-6px}
+.welstage .cta2{margin-top:18px}
+.confetti{position:absolute;inset:0 0 auto;height:320px;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-16px;border-radius:1px;animation:conffall 2.6s linear infinite}
+@keyframes conffall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(340px) rotate(220deg)}}
+.welbig{font-size:34px;font-weight:900;letter-spacing:-1px;text-align:center;margin:6px 0 14px}
+.welclub{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}
+.welclub b{font-size:15px;font-weight:800}
+.welchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px}
+.welchips span{background:#122b45;border:1px solid var(--hair);border-radius:999px;padding:5px 11px;
+  font-size:11px;font-weight:700;color:var(--txt)}
+.shirtcard{border-radius:16px;padding:22px 16px;text-align:center;position:relative;overflow:hidden}
+.shirtcard .shname{font-size:15px;font-weight:900;letter-spacing:.5px}
+.shirtcard .shnum{font-size:64px;font-weight:900;line-height:1.05;letter-spacing:-2px}
+.signstage{min-height:calc(100vh - 24px);display:flex;flex-direction:column}
+.signstage .cta2{margin-top:auto}
+.wm{inset:auto 0 16%}
+.welstage{min-height:calc(100vh - 24px);display:flex;flex-direction:column;justify-content:center}
+.shirtwrap{display:flex;justify-content:center;margin:4px 0 6px}
+.shirtwrap svg{width:186px;height:160px;display:block}
+.welstage{justify-content:flex-start;padding-top:14px}
+.welstage .cta2{margin-top:auto}
+.confetti{inset:0;height:100%}
+@keyframes conffall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(880px) rotate(220deg)}}
+.welstage{justify-content:center}
+.welstage .cta2{margin-top:26px}
+.welstage > *:not(.confetti){position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -3564,6 +3624,7 @@ G.Career = (function () {
       wage: 1800,
       value: 40000,
       contract: { seasons: 3, wage: 1800 },
+      number: (pos === 'FW' ? 9 : (pos === 'MF' ? 8 : (pos === 'DF' ? 4 : 1))),
       fixtures: [],
       table: [],
       scorers: [],
@@ -4638,19 +4699,41 @@ G.Screens = (function () {
     for (var i = 0; i < nm.length; i++) h = (h * 31 + nm.charCodeAt(i)) % 100000;
     return h;
   }
+  function crestLetter(nm) {
+    var toks = (nm || '').trim().split(/\s+/);
+    if (toks.length > 1 && /^(نادي|نادى|فريق|مركز|أكاديمية|اكاديمية)$/.test(toks[0])) toks = toks.slice(1);
+    var t = toks[toks.length - 1] || '';
+    t = t.replace(/^ال/, '');
+    return t.charAt(0) || '؟';
+  }
   function crest(name, colors, size) {
     var bg = colors && colors.shirt != null ? colors.shirt : 0x22374f;
-    var alt = colors && colors.shorts != null ? colors.shorts : 0x111111;
-    if (lum(bg) > 0.70) bg = lum(alt) > 0.70 ? 0x1b2634 : alt;
-    var nm = (name || '').trim();
-    var h = nameHash(nm);
-    var band = Math.abs(lum(bg) - lum(alt)) > 0.12 ? alt : (lum(bg) > 0.5 ? 0x1b2634 : 0xffffff);
-    var ink = lum(bg) > 0.55 ? '#0f1720' : '#ffffff';
-    var shape = 's' + (h % 3);
-    var em = EMBLEMS[h % EMBLEMS.length];
-    return '<span class="crest ' + shape + (size ? ' ' + size : '') + '" style="background:linear-gradient(160deg,#' +
-      hex6(bg) + ' 0 50%,#' + hex6(band) + ' 50% 68%,#' + hex6(bg) + ' 68% 100%)">' +
-      '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="' + em + '" fill="' + ink + '" opacity=".9"/></svg></span>';
+    var alt = colors && colors.shorts != null ? colors.shorts : null;
+    var lb = lum(bg);
+    if (lb > 0.78) bg = 0x1d3550;
+    lb = lum(bg);
+    var band = alt;
+    if (band == null || Math.abs(lum(band) - lb) < 0.14) band = lb > 0.5 ? 0x10202f : 0xffffff;
+    var ink = lb > 0.55 ? '#0d1824' : '#ffffff';
+    var dark = lb > 0.55;
+    var key = dark ? 'rgba(13,24,36,.55)' : 'rgba(255,255,255,.5)';
+    var letter = crestLetter(name);
+    var h = nameHash(name || '');
+    var shield = 'M22 1.5 L41.5 7.5 V25.5 C41.5 35.6 33 43.4 22 46.5 C11 43.4 2.5 35.6 2.5 25.5 V7.5 Z';
+    var stripe = (h % 3);
+    var bandShape = stripe === 0
+      ? '<path d="M3.6 12.5 H40.4 V18 H3.6 Z" fill="#' + hex6(band) + '"/>'
+      : stripe === 1
+        ? '<path d="M3.6 10 L40.4 18 V23 L3.6 15 Z" fill="#' + hex6(band) + '"/>'
+        : '<path d="M3.6 9.5 H40.4 V14.5 H3.6 Z M3.6 17.5 H40.4 V22.5 H3.6 Z" fill="#' + hex6(band) + '"/>';
+    return '<span class="crest' + (size ? ' ' + size : '') + '">' +
+      '<svg viewBox="0 0 44 48" aria-hidden="true">' +
+      '<path d="' + shield + '" fill="#' + hex6(bg) + '"/>' +
+      bandShape +
+      '<path d="' + shield + '" fill="none" stroke="' + key + '" stroke-width="1.6"/>' +
+      '<text x="22" y="38" text-anchor="middle" fill="' + ink + '" font-size="19" font-weight="900" ' +
+      'font-family="\'Noto Kufi Arabic\',Tahoma,sans-serif">' + letter + '</text>' +
+      '</svg></span>';
   }
   function posName(p) { for (var i = 0; i < POSITIONS.length; i++) if (POSITIONS[i][0] === p) return POSITIONS[i][1]; return p; }
   function money(n) {
@@ -4773,8 +4856,98 @@ G.Screens = (function () {
       G.Career.setSettings({ matchMinutes: mins, controlMode: mode, difficulty: diff });
       G.Career.newCareer({ name: nm, position: pos, foot: foot });
       G.Audio.click();
-      hub();
+      signingScreen();
     };
+  }
+
+  // ---------------- first contract: signing + welcome ----------------
+  var NUMBERS = { FW: [9, 10, 11], MF: [8, 6, 10], DF: [4, 5, 3], GK: [1, 12, 16] };
+  function signPaper(C, num) {
+    var club = C.club;
+    function row(k, v, cls) {
+      return '<div class="prow"><span class="pk">' + k + '</span><span class="pv ' + (cls || '') + '">' + v + '</span></div>';
+    }
+    var nums = NUMBERS[C.position] || NUMBERS.FW;
+    var chips = nums.map(function (n) {
+      return '<button class="nchip' + (n === num ? ' on' : '') + '" data-n="' + n + '">' + n + '</button>';
+    }).join('');
+    return '<div class="paper">' +
+      '<div class="pph"><div class="pttl">عقد لاعب محترف</div>' +
+      '<div class="psub">' + club.name + ' • موسم ' + C.season + '</div></div>' +
+      row('اللاعب', C.name) +
+      row('المركز', posName(C.position) + ' • ' + (C.foot === 'right' ? 'يمين' : 'شمال')) +
+      row('النادي', club.name) +
+      row('مدة العقد', C.contract.seasons + ' مواسم') +
+      row('الأجر الأسبوعي', money(C.contract.wage)) +
+      '<div class="prow"><span class="pk">رقم القميص</span><span class="pv"><span class="nchips">' + chips + '</span></span></div>' +
+      '<div class="psig"><svg viewBox="0 0 200 60" aria-hidden="true">' +
+      '<path d="M6 46 C22 18 34 14 40 26 C46 38 34 52 30 44 C26 34 44 20 58 30 C72 40 66 50 78 44 ' +
+      'C92 37 96 16 108 22 C120 28 112 48 126 44 C140 40 150 18 166 26 C178 32 176 44 194 34" ' +
+      'fill="none" stroke="#1b3f7a" stroke-width="3" stroke-linecap="round"/></svg></div>' +
+      '<div class="pline"></div>' +
+      '</div>';
+  }
+  function signingScreen() {
+    var C = G.Career.C;
+    if (!C) { menu(); return; }
+    var num = C.number || (NUMBERS[C.position] || NUMBERS.FW)[0];
+    var club = C.club;
+    G.UI.setScreen(
+      '<div class="signstage">' +
+      '<div class="signhdr"><span class="rec"><i></i>أسطورة الملعب</span>' +
+      '<span class="signhdrt">توقيع العقد</span></div>' +
+      '<div class="wm">أسطورة الملعب</div>' +
+      signPaper(C, num) +
+      '<button class="cta2" id="btnSign"><i class="tri"></i>وقّع العقد</button>' +
+      '<div class="sub" style="text-align:center;margin-top:10px">اختر رقمك، وبصمتك على العقد تبدأ مسيرتك مع ' + club.short + '</div>' +
+      '</div>', 'signing');
+    $$('#screenRoot .nchip').forEach(function (b) {
+      b.onclick = function () {
+        num = parseInt(b.getAttribute('data-n'), 10);
+        $$('#screenRoot .nchip').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        G.Audio.click();
+      };
+    });
+    $('#btnSign').onclick = function () {
+      G.Career.C.number = num;
+      G.Audio.click();
+      welcomeScreen();
+    };
+  }
+  function welcomeScreen() {
+    var C = G.Career.C;
+    if (!C) { menu(); return; }
+    var club = C.club;
+    var shirtC = club.colors && club.colors.shirt != null ? club.colors.shirt : 0x16304a;
+    var bg = '#' + hex6(shirtC);
+    var ink = lum(shirtC) > 0.55 ? '#0d1824' : '#ffffff';
+    var conf = '';
+    for (var i = 0; i < 26; i++) {
+      var l = (i * 37) % 100, d = (i % 7) * 0.35, w = 4 + (i % 4) * 2, h = 8 + (i % 3) * 4;
+      var col = i % 3 === 0 ? 'var(--acc)' : (i % 3 === 1 ? '#ffffff' : bg);
+      conf += '<i style="left:' + l + '%;width:' + w + 'px;height:' + h + 'px;background:' + col + ';animation-delay:' + d + 's"></i>';
+    }
+    G.UI.setScreen(
+      '<div class="welstage"><div class="confetti">' + conf + '</div>' +
+      '<div class="signhdr"><span class="rec"><i></i>أسطورة الملعب</span>' +
+      '<span class="signhdrt">أول عقد</span></div>' +
+      '<div class="welbig">أهلاً بيك</div>' +
+      '<div class="welclub">' + crest(club.name, club.colors, 'lg') + '<b>' + club.name + '</b></div>' +
+      '<div class="welchips">' +
+      '<span>' + C.contract.seasons + ' مواسم</span>' +
+      '<span>' + money(C.contract.wage) + ' / أسبوع</span>' +
+      '<span>رقم ' + (C.number || 9) + '</span>' +
+      '</div>' +
+      '<div class="shirtwrap"><svg viewBox="0 0 200 172" aria-hidden="true">' +
+      '<path d="M62 24 L30 44 L40 78 L56 72 L56 150 L144 150 L144 72 L160 78 L170 44 L138 24 ' +
+      'C132 40 68 40 62 24 Z" fill="' + bg + '" stroke="rgba(255,255,255,.28)" stroke-width="2"/>' +
+      '<text x="100" y="92" text-anchor="middle" fill="' + ink + '" font-size="15" font-weight="900">' + C.name + '</text>' +
+      '<text x="100" y="142" text-anchor="middle" fill="' + ink + '" font-size="46" font-weight="900">' + (C.number || 9) + '</text>' +
+      '</svg></div>' +
+      '<button class="cta2" id="btnWel">كمّل</button>' +
+      '</div>', 'welcome');
+    $('#btnWel').onclick = function () { G.Audio.click(); hub(); };
   }
 
   // ---------------- hub ----------------
@@ -5777,7 +5950,7 @@ G.Screens = (function () {
     $('#btnMenu').onclick = menu;
   }
 
-  return { headFor: headFor, fixturesScreen: fixturesScreen,
+  return { headFor: headFor, signingScreen: signingScreen, welcomeScreen: welcomeScreen, fixturesScreen: fixturesScreen,
     menu: menu, create: create, hub: hub, table: table, training: training, profile: profile,
     offers: offers, settings: settingsScreen, howto: howto, showResult: showResult,
     showSeasonEnd: showSeasonEnd, ballondor: ballondor, clubScreen: clubScreen, endCareer: endCareer,
