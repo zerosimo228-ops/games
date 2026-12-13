@@ -3055,6 +3055,7 @@ G.Match = (function () {
   function goalScored(team, scorer) {
     M.teams[team].score++;
     M.stats.goals[team]++;
+    M.stats.onTarget[team]++;
     M.phase = 'goal';
     M.phaseTimer = 2.6;
     M.goalFlash = 1;
@@ -3292,6 +3293,7 @@ G.Match = (function () {
       }
       b.owner = best;
       b.lastTouch = best;
+      b.passTo = null;
       if (best.team === M.userTeam && M.cfg.mode === 'team' && !best.isGK) M.ctrl = best;   // never hand control to the keeper
     }
   }
@@ -3327,6 +3329,32 @@ G.MatchAI = (function () {
     if (team === M.userTeam) return DFAC[1];
     return DFAC[d] || DFAC[1];
   }
+
+  // tuning knobs, all in one place so a harness can sweep them without a rebuild
+  var TUNE = {
+    // passing
+    fwdW: 0.55,          // how much a forward position is worth when picking a pass
+    openW: 0.9,          // how much being in space is worth
+    distW: 0.05,
+    laneW: 1.9,          // an opponent this close to the passing lane blocks it
+    lanePen: 12,
+    passMaxDist: 50,
+    fwdPassP: 0.30,      // chance per decision tick of releasing a clear forward pass
+    fwdPassMin: 8,       // how far ahead a target has to be to count as a forward option
+    leadBase: 1.2, leadThru: 6,
+    passSpeedK: 1.42, passSpeedMin: 10, passSpeedMax: 25,
+    // pressing and tackling
+    pressSpeed: 0.94,    // the man closing the carrier down
+    pressSpeed2: 0.90,   // the support presser behind him
+    press2Range: 16,     // the second and third presser join inside this distance
+    pressThirdDepth: 42, // ...or anywhere in our own third, this far from our goal
+    tackleBase: 0.10, tackleSkill: 380, tackleCd: 0.90, tackleReach: 1.45,
+    // carrying
+    carryVeer: 6, carrySpaceSpeed: 1.06,
+    // shooting
+    shootNear: 16, shootZone: 30, shootZoneP: 0.65, shootLongP: 0.30,
+    markW: 0.25, markDangerW: 0.55
+  };
 
   function steer(p, tx, tz, mul, dt, M) {
     var dx = tx - p.pos.x, dz = tz - p.pos.z;
@@ -3364,6 +3392,16 @@ G.MatchAI = (function () {
 
   function teamOf(team, M) { return M.teams[team].players; }
 
+  // perpendicular distance from a point to the line p->q, and whether it sits between them
+  function laneInfo(px, pz, qx, qz, ox, oz) {
+    var dx = qx - px, dz = qz - pz;
+    var L2 = dx * dx + dz * dz;
+    if (L2 < 0.001) return { d: 1e9, t: -1 };
+    var t = ((ox - px) * dx + (oz - pz) * dz) / L2;
+    var cx = px + dx * t, cz = pz + dz * t;
+    return { d: dist(ox, oz, cx, cz), t: t };
+  }
+
   function bestPassTarget(p, M) {
     var dir = G.Match.dirOf(p.team);
     var best = null, bestScore = -1e9;
@@ -3371,16 +3409,46 @@ G.MatchAI = (function () {
     M.players.forEach(function (q) {
       if (q === p || q.team !== p.team) return;
       var d = dist(p.pos.x, p.pos.z, q.pos.x, q.pos.z);
-      if (d < 4 || d > 45) return;
+      if (d < 4 || d > TUNE.passMaxDist) return;
       var fwd = (q.pos.x - p.pos.x) * dir;
       var nearest = 1e9;
       opps.forEach(function (o) {
         var od = dist(q.pos.x, q.pos.z, o.pos.x, o.pos.z);
         if (od < nearest) nearest = od;
       });
-      var score = fwd * 0.55 - d * 0.05 + Math.min(nearest, 8) * 0.9 + (q.isGK ? -14 : 0);
+      var score = fwd * TUNE.fwdW - d * TUNE.distW + Math.min(nearest, 8) * TUNE.openW + (q.isGK ? -14 : 0);
+      // a pass through an opponent's feet is a giveaway: score the lane, not just the man
+      opps.forEach(function (o) {
+        var li = laneInfo(p.pos.x, p.pos.z, q.pos.x, q.pos.z, o.pos.x, o.pos.z);
+        if (li.t > 0.06 && li.t < 0.94 && li.d < TUNE.laneW) {
+          score -= TUNE.lanePen * (1 - li.d / TUNE.laneW);
+        }
+      });
       if (q.isUserPlayer) score += 5.0;
       if (score > bestScore) { bestScore = score; best = q; }
+    });
+    if (best) { best._ps = bestScore; }
+    return best;
+  }
+
+  // the best man ahead of the ball with a clear lane to him, or null
+  function forwardOption(p, M) {
+    var dir = G.Match.dirOf(p.team);
+    var best = null, bestFwd = 0;
+    M.players.forEach(function (q) {
+      if (q === p || q.team !== p.team || q.isGK) return;
+      var fwd = (q.pos.x - p.pos.x) * dir;
+      if (fwd < TUNE.fwdPassMin) return;
+      var d = dist(p.pos.x, p.pos.z, q.pos.x, q.pos.z);
+      if (d > TUNE.passMaxDist) return;
+      var blocked = false;
+      M.players.forEach(function (o) {
+        if (o.team === p.team) return;
+        var li = laneInfo(p.pos.x, p.pos.z, q.pos.x, q.pos.z, o.pos.x, o.pos.z);
+        if (li.t > 0.06 && li.t < 0.94 && li.d < TUNE.laneW * 0.8) blocked = true;
+      });
+      if (blocked) return;
+      if (fwd > bestFwd) { bestFwd = fwd; best = q; }
     });
     return best;
   }
@@ -3412,14 +3480,19 @@ G.MatchAI = (function () {
       G.Match.kick(M.ball, p, dir * 10 + rand(-4, 4), rand(-10, 10), 20, 4);
       return;
     }
-    var lead = isThrough ? 6 : 1.2;
-    var tx = t.pos.x + t.vel.x * 0.55 + G.Match.dirOf(p.team) * lead;
-    var tz = t.pos.z + t.vel.z * 0.55;
+    var lead = isThrough ? TUNE.leadThru : TUNE.leadBase;
+    var d0 = dist(p.pos.x, p.pos.z, t.pos.x, t.pos.z);
+    var sp0 = clamp(d0 * TUNE.passSpeedK, TUNE.passSpeedMin, TUNE.passSpeedMax);
+    // lead the man by how long the ball actually takes to get there
+    var flight = d0 / Math.max(6, sp0);
+    var tx = t.pos.x + t.vel.x * flight * 0.8 + G.Match.dirOf(p.team) * lead;
+    var tz = t.pos.z + t.vel.z * flight * 0.8;
     var d = dist(p.pos.x, p.pos.z, tx, tz);
-    var sp = clamp(d * 1.42, 10, 25);
+    var sp = clamp(d * TUNE.passSpeedK, TUNE.passSpeedMin, TUNE.passSpeedMax);
     var lift = d > 26 ? clamp(4.5 + d * 0.12, 6, 10) : (d > 14 ? 1.2 : 0.35);
     G.Match.kick(M.ball, p, tx - p.pos.x, tz - p.pos.z, sp, lift);
     M.ball.lastPasser = p;
+    M.ball.passTo = t;
     M.stats.passes[p.team]++;
     if (p.isUserPlayer) M.userStats.passes++;
   }
@@ -3516,6 +3589,7 @@ G.MatchAI = (function () {
         b.lastTouch = p;
         b.owner = null;
         M.stats.saves[p.team]++;
+        M.stats.onTarget[1 - p.team]++;
         G.Audio.save();
         if (G.Match && G.Match.bump) G.Match.bump(0.45);
         if (p.isGK) p.dive = Math.max(p.dive, 0.8);
@@ -3541,10 +3615,10 @@ G.MatchAI = (function () {
         p.aiCd = rand(0.28, 0.55) * F.cd;
         var ownHalf = (p.pos.x * dir) < 0;
         var clear = !opp.p || opp.d > 2.6;
-        var shootNow = dGoal < 16 && clear;
-        var shootZone = dGoal < 26 && Math.abs(p.pos.z) < 20;
+        var shootNow = dGoal < TUNE.shootNear && clear;
+        var shootZone = dGoal < TUNE.shootZone && Math.abs(p.pos.z) < 20;
         if (dGoal < 30 && Math.abs(p.pos.z) < 22 &&
-            (shootNow || (shootZone && Math.random() < 0.55 * F.acc) || Math.random() < (ownHalf ? 0.012 : 0.30) * F.acc)) {
+            (shootNow || (shootZone && Math.random() < TUNE.shootZoneP * F.acc) || Math.random() < (ownHalf ? 0.012 : TUNE.shootLongP) * F.acc)) {
           shootAt(p, M, clamp(18 + (26 - dGoal) * 0.5, 17, 30), p.attr.shooting / 100);
           return;
         }
@@ -3554,27 +3628,51 @@ G.MatchAI = (function () {
           aiPass(p, M, Math.random() < 0.35);
           return;
         }
+        // a man ahead with a clear lane is worth finding even with no one on your back
+        if (Math.random() < TUNE.fwdPassP * F.acc) {
+          var fo = forwardOption(p, M);
+          if (fo) { aiPass(p, M, fo.pos.x * dir > p.pos.x * dir + 14); return; }
+        }
       }
       var tx = gx, tz = clamp(p.pos.z * 0.85 + rand(-2, 2), -PITCH.W / 2 + 3, PITCH.W / 2 - 3);
+      // carry at the goal, but cut away from the man in front of you instead of running into him
+      var burst = 1;
       if (opp.p && opp.d < 6) {
-        tz = clamp(tz + (opp.p.pos.z > p.pos.z ? -1 : 1) * 6, -PITCH.W / 2 + 2.5, PITCH.W / 2 - 2.5);
+        var side = opp.p.pos.z > p.pos.z ? -1 : 1;
+        tz = clamp(tz + side * TUNE.carryVeer, -PITCH.W / 2 + 2.5, PITCH.W / 2 - 2.5);
         tx = clamp(tx, -PITCH.L / 2 + 2, PITCH.L / 2 - 2);
+        if (opp.d < 3.4) {
+          p.burst = (p.burst || 0) > 0 ? p.burst : 0.5;
+        }
       }
-      steer(p, tx, tz, 1.02 * F.spd, dt, M);
+      if ((p.burst = Math.max(0, (p.burst || 0) - dt)) > 0) burst = 1.16;
+      steer(p, tx, tz, TUNE.carrySpaceSpeed * burst * F.spd, dt, M);
       return;
     }
 
     if (teamHasBall) {
       var goalDist = Math.abs(dir * PITCH.L / 2 - b.x);
-      if (p.role === 'FW' && goalDist < 46) {
-        // run into the box, keeping the width he started with
-        var rx = dir * (PITCH.L / 2 - rand(4, 14));
-        var rz = clamp(p.homeZ * 0.85 + rand(-3, 3), -15, 15);
-        steer(p, rx, rz, 0.95 * dfac(M, p.team).spd, dt, M);
+      if (p.role === 'FW') {
+        // run ahead of the ball at all times, not only once it is already deep:
+        // without a man ahead there is never a forward pass to make
+        var rx, rz;
+        if (goalDist < 34) {
+          rx = dir * (PITCH.L / 2 - rand(4, 12));
+          rz = clamp(p.homeZ * 0.8 + rand(-3, 3), -15, 15);
+        } else {
+          rx = clamp(b.x + dir * rand(18, 26), -PITCH.L / 2 + 4, PITCH.L / 2 - 4);
+          rz = clamp(p.homeZ * 0.9 + rand(-4, 4), -18, 18);
+        }
+        steer(p, rx, rz, 0.98 * dfac(M, p.team).spd, dt, M);
         return;
       }
       var tx2 = p.homeX + dir * 7 + (b.x - p.homeX) * 0.2;
       var tz2 = p.homeZ + (b.z - p.homeZ) * 0.2;
+      if (p.role === 'MF') {
+        // midfield pushes up behind the ball and stays available
+        tx2 = clamp(b.x + dir * 11, -PITCH.L / 2 + 4, PITCH.L / 2 - 4);
+        tz2 = p.homeZ + (b.z - p.homeZ) * 0.35;
+      }
       // wide players hold the touchline when their team has the ball
       if (Math.abs(p.homeZ) > 11) {
         tz2 = (p.homeZ > 0 ? 1 : -1) * (PITCH.W / 2 - 4.5);
@@ -3590,15 +3688,15 @@ G.MatchAI = (function () {
       var mine = M._presser && M._presser[p.team];
       var rank = (M._chasers[p.team] || []).indexOf(p);
       var dToCarrier = dist(p.pos.x, p.pos.z, b.owner.pos.x, b.owner.pos.z);
-      var inOurThird = dist(b.x, b.z, -dir * PITCH.L / 2, 0) < 42;
-      if (mine === p || (rank >= 0 && rank < 2 && (inOurThird || dToCarrier < 24))) {
-        var hurry = mine === p ? 1.02 : 0.94;
+      var inOurThird = dist(b.x, b.z, -dir * PITCH.L / 2, 0) < TUNE.pressThirdDepth;
+      if (mine === p || (rank >= 0 && rank < 2 && (inOurThird || dToCarrier < TUNE.press2Range))) {
+        var hurry = mine === p ? TUNE.pressSpeed : TUNE.pressSpeed2;
         steer(p, b.owner.pos.x + (b.owner.vel.x || 0) * 0.16, b.owner.pos.z + (b.owner.vel.z || 0) * 0.16,
           hurry * dfac(M, p.team).press, dt, M);
         p.tackleCd = (p.tackleCd || 0) - dt;
-        if (p.tackleCd <= 0 && dToCarrier < 1.45) {
-          p.tackleCd = 0.75;
-          var ch2 = 0.14 + (p.attr.defending - b.owner.attr.dribbling) / 380;
+        if (p.tackleCd <= 0 && dToCarrier < TUNE.tackleReach) {
+          p.tackleCd = TUNE.tackleCd;
+          var ch2 = TUNE.tackleBase + (p.attr.defending - b.owner.attr.dribbling) / TUNE.tackleSkill;
           if (Math.random() < clamp(ch2, 0.05, 0.50)) {
             var prev2 = b.owner;
             b.owner = p; b.lastTouch = p; b.lastPasser = null; prev2.kickCd = 0.3;
@@ -3640,7 +3738,7 @@ G.MatchAI = (function () {
         var tz3 = p.homeZ + (b.z - p.homeZ) * 0.22;
         var danger = dist(b.x, b.z, -dir * PITCH.L / 2, 0) < 55;
         if (mark) {
-          var w = danger ? 0.85 : 0.55;
+          var w = danger ? TUNE.markDangerW : TUNE.markW;
           // stand between the attacker and our goal
           tx3 = lerp(tx3, mark.pos.x - dir * 1.6, w);
           tz3 = lerp(tz3, mark.pos.z, w);
@@ -3650,6 +3748,14 @@ G.MatchAI = (function () {
       return;
     }
 
+    // the man the pass was aimed at meets it, instead of standing in his zone
+    if (b.passTo === p && b.lastPasser && b.lastPasser.team === p.team &&
+        (M.elapsed - b.passTime) < 2.5 && len2(b.vx, b.vz) > 1.5) {
+      var bs = len2(b.vx, b.vz);
+      var tt = clamp(dist(p.pos.x, p.pos.z, b.x, b.z) / Math.max(4, bs), 0, 1.2);
+      steer(p, b.x + b.vx * tt, b.z + b.vz * tt, 1.05, dt, M);
+      return;
+    }
     // loose ball: two closest chase
     var chasers = M._chasers && M._chasers[p.team];
     if (chasers && chasers.indexOf(p) >= 0) {
@@ -3712,7 +3818,7 @@ G.MatchAI = (function () {
     separate(M, dt);
   }
 
-  return { update: update, speedOf: speedOf, steer: steer, bestPassTarget: bestPassTarget, shootAt: shootAt, nearestOpp: nearestOpp, aiPass: aiPass };
+  return { update: update, speedOf: speedOf, steer: steer, bestPassTarget: bestPassTarget, shootAt: shootAt, nearestOpp: nearestOpp, aiPass: aiPass, TUNE: TUNE, forwardOption: forwardOption };
 })();
 
 
