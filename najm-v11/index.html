@@ -641,6 +641,77 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .welstage{justify-content:center}
 .welstage .cta2{margin-top:26px}
 .welstage > *:not(.confetti){position:relative;z-index:1}
+
+/* ================= v40: one system on every screen ================= */
+*{background-image:none !important}
+.card,.panel,.hero,.sheet-head,.phone,.offer,.pscreen,.shead,.btn,.chip{box-shadow:none !important}
+.card{background:var(--card) !important;border:1px solid var(--hair) !important;border-radius:16px !important}
+.card h1,.card h2,.card h3,.brand h1,.sheet-head h1,.sheet-head .eyebrow{color:var(--txt) !important}
+.card h3{font-size:15px;font-weight:900;letter-spacing:-.2px;margin:0 0 10px}
+.hl,.brand .hl,.sheet-head .hl{color:var(--acc) !important}
+.btn{background:var(--acc) !important;color:var(--acc-ink) !important;border:0 !important;
+  border-radius:14px !important;font-weight:900;box-shadow:none !important}
+.btn.ghost{background:#0d1e30 !important;color:var(--txt) !important;border:1px solid var(--hair) !important}
+.btn.ghost.sm,.btn.sm{font-size:12.5px;padding:10px 12px}
+.btn.cta{background:var(--acc) !important;color:var(--acc-ink) !important}
+.chip{background:#0d1e30 !important;border:1px solid var(--hair) !important;color:var(--txt) !important;
+  border-radius:12px !important}
+.chip.on{background:var(--acc) !important;color:var(--acc-ink) !important;border-color:var(--acc) !important}
+.bar{background:#0a1826 !important;border:0 !important}
+.bar i{background:var(--acc) !important}
+.row{border-color:var(--hair) !important}
+.row .k{color:var(--dim) !important}
+.tbl th{color:var(--dim) !important;border-color:var(--hair) !important;font-weight:700}
+.tbl td{border-color:var(--hair) !important}
+.tbl tr.me td{background:rgba(203,247,74,.08) !important;color:var(--txt) !important}
+.statrow b,.sgrid b,.offer b,.res-rate b{font-weight:900;font-variant-numeric:tabular-nums}
+.step b{background:var(--acc) !important;color:var(--acc-ink) !important}
+.fld input{background:#0a1826 !important;border:1px solid var(--hair) !important;color:var(--txt) !important;border-radius:12px}
+.stickybar{background:#0b1a2b !important;border-top:1px solid var(--hair) !important}
+.toast{background:#122b45 !important;border:1px solid var(--hair) !important;color:var(--txt) !important}
+
+/* ---- v40 training ---- */
+.ptbadge{background:var(--acc);color:var(--acc-ink);font-size:12px;font-weight:900;border-radius:8px;padding:6px 10px}
+.drills{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.drill{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:12px;color:var(--txt);
+  font:inherit;text-align:right;display:flex;flex-direction:column;gap:6px}
+.drill .dk{font-size:11px;color:var(--dim);font-weight:700}
+.drill b{font-size:26px;font-weight:900;line-height:1}
+.drill .dbar{display:block;height:5px;border-radius:3px;background:#0a1826;overflow:hidden;direction:rtl}
+.drill .dbar i{display:block;height:100%;background:#3f6a94;border-radius:3px}
+.drill .dplus{font-size:10px;color:var(--dim);font-weight:800}
+.drill.on{border-color:var(--acc)}
+.drill.on b,.drill.on .dplus{color:var(--acc)}
+.drill.on .dbar i{background:var(--acc)}
+.drill.full b{color:var(--dim)}
+.sumcard .sumrow{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:var(--dim);
+  padding:8px 0;border-top:1px solid var(--hair)}
+.sumcard .sumrow:first-of-type{border-top:0}
+.sumcard .sumrow b{font-size:18px;font-weight:900;color:var(--txt)}
+.sumcard .sumrow b i{font-style:normal;color:var(--acc);font-size:14px;margin:0 4px}
+#screenRoot .cta2[disabled]{opacity:.45}
+
+/* ---- v40: kill the leftover gold accents ---- */
+.shead-ovr{color:var(--acc) !important}
+.ndot,.pbadge,.badge{background:var(--acc) !important;color:var(--acc-ink) !important;
+  border-color:var(--acc) !important}
+.pbadge{border-radius:999px;font-weight:900}
+.th-time,.pwhen,.ptime{color:var(--dim) !important}
+
+/* ---- v40 league table ---- */
+.trow{display:grid;grid-template-columns:20px 23px 1fr 44px 26px 30px;align-items:center;gap:7px;
+  padding:9px 0;border-top:1px solid var(--hair);font-size:12px}
+.trow.th{border-top:0;padding:0 0 8px;font-size:10px;color:var(--dim);font-weight:700}
+.trow .tpos{color:var(--dim);font-size:11px;text-align:center}
+.trow .tnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.trow .tgd,.trow .tpl{color:var(--dim);font-size:11px;text-align:center}
+.trow .tpt{font-size:14px;font-weight:900;text-align:center}
+.trow.me{background:rgba(203,247,74,.07);border-radius:8px}
+.trow.me .tpt{color:var(--acc)}
+.trow.up .tpos{color:#7fe0a8}
+.trow.dn .tpos{color:#ff9b8a}
+.row .v{color:var(--txt) !important;font-weight:800;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--acc) !important}
 </style>
 </head>
 <body>
@@ -4682,6 +4753,7 @@ G.Career = (function () {
 'use strict';
 G.Screens = (function () {
 
+  var selDrill = 'shooting';
   function hex6(h) { return ('000000' + (h >>> 0).toString(16)).slice(-6); }
   function lum(h) { var r = (h >> 16) & 255, g = (h >> 8) & 255, b = h & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
   // ---- club badge generator: shaped shield, club colours, simple emblem ----
@@ -4737,9 +4809,11 @@ G.Screens = (function () {
   }
   function posName(p) { for (var i = 0; i < POSITIONS.length; i++) if (POSITIONS[i][0] === p) return POSITIONS[i][1]; return p; }
   function money(n) {
-    if (n >= 1000000) return (n / 1000000).toFixed(n >= 10000000 ? 0 : 1) + ' مليون';
-    if (n >= 1000) return Math.round(n / 1000) + ' ألف';
-    return String(n);
+    var v;
+    if (n >= 1000000) v = (n / 1000000).toFixed(n >= 10000000 ? 0 : 1) + ' مليون';
+    else if (n >= 1000) v = Math.round(n / 1000) + ' ألف';
+    else v = String(Math.round(n));
+    return v + ' جنيه';
   }
   function stars(r) {
     return r >= 9 ? '★★★★★' : r >= 8 ? '★★★★☆' : r >= 7 ? '★★★☆☆' : r >= 6 ? '★★☆☆☆' : '★☆☆☆☆';
@@ -4961,7 +5035,7 @@ G.Screens = (function () {
       '<div class="mini" style="margin-top:6px;display:flex;align-items:center;gap:6px">' + crest(club.name, club.colors) + ' <span>' + club.name + '</span></div>' +
       '</div></div>' +
       '<div class="row"><span class="k">العقد</span><span class="v">' + contractTxt + ' • ' + money(C.wage) + '/أسبوع</span></div>' +
-      '<div class="row"><span class="k">قيمتك السوقية</span><span class="v hl">' + money(C.value) + ' جنيه</span></div>' +
+      '<div class="row"><span class="k">قيمتك السوقية</span><span class="v hl">' + money(C.value) + '</span></div>' +
       (C.form.length ? '<div class="row"><span class="k">آخر ماتشات</span><span class="v">' + formDots(C.form) + '</span></div>' : '') +
       '<div class="row"><span class="k">المعنويات</span><span class="v">' + G.Career.moraleWord() + ' • ' + Math.round(G.Career.morale()) +
       '<div class="bar" style="margin-top:4px"><i style="width:' + Math.round(G.Career.morale()) + '%;background:' + (G.Career.morale() >= 60 ? '#43c07a' : (G.Career.morale() >= 35 ? '#e0b24a' : '#e05a5a')) + '"></i></div></span></div>' +
@@ -5336,25 +5410,32 @@ G.Screens = (function () {
     var n = st.length;
     var league = G.Career.myLeague();
     var rows = st.map(function (r, i) {
-      var zone = i < 2 ? 'zone-up' : (i >= n - 2 ? 'zone-down' : '');
+      var zone = i < 2 ? ' up' : (i >= n - 2 ? ' dn' : '');
       var cl = league.clubs[r.club];
-      return '<tr class="' + (r.club === C.clubSlot ? 'me' : '') + ' ' + zone + '"><td>' + (i + 1) + '</td><td class="nm">' +
-        crest(r.name, { shirt: cl ? cl[2] : 0x22374f, shorts: cl ? cl[3] : 0x111111 }, 'sm') + ' ' + r.name + '</td>' +
-        '<td>' + r.p + '</td><td>' + r.w + '</td><td>' + r.d + '</td><td>' + r.l + '</td>' +
-        '<td><span dir="ltr">' + r.gf + '-' + r.ga + '</span></td><td><b>' + r.pts + '</b></td></tr>';
+      return '<div class="trow' + (r.club === C.clubSlot ? ' me' : '') + zone + '">' +
+        '<span class="tpos num">' + (i + 1) + '</span>' +
+        crest(r.name, { shirt: cl ? cl[2] : 0x22374f, shorts: cl ? cl[3] : 0x111111 }, 'sm') +
+        '<span class="tnm">' + r.name + '</span>' +
+        '<span class="tgd num" dir="ltr">' + r.gf + '-' + r.ga + '</span>' +
+        '<span class="tpl num">' + r.p + '</span>' +
+        '<b class="tpt num">' + r.pts + '</b></div>';
     }).join('');
-    var sc = G.Career.sortedScorers().map(function (s, i) {
-      return '<div class="row" style="' + (s.me ? 'color:#f7c948' : '') + '"><span class="k"' + (s.me ? ' style="color:#f7c948;font-weight:800"' : '') + '>' +
-        (i + 1) + '. ' + s.name + ' <span class="mini">' + s.club + '</span></span><span class="v">' + s.goals + '</span></div>';
+    var sc = G.Career.sortedScorers().slice(0, 8).map(function (s, i) {
+      return '<div class="scrow"><span class="min num">' + (i + 1) + '</span>' +
+        '<b' + (s.me ? ' style="color:var(--acc)"' : '') + '>' + s.name + '</b>' +
+        '<span class="scteam">' + s.club + '</span><b class="num">' + s.goals + '</b></div>';
     }).join('');
     G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">' + league.name + '</h1>' +
-      '<p>' + (league.sub || '') + ' • ' + league.country + '</p></div>' +
-      '<div class="card"><table class="tbl"><tr><th>#</th><th class="nm">الفريق</th><th>لع</th><th>فو</th><th>تع</th><th>خس</th><th>أهداف</th><th>ن</th></tr>' + rows + '</table>' +
-      '<div class="mini" style="margin-top:8px;line-height:1.9"><span class="zkey zone-up"></span> صعود &nbsp; <span class="zkey zone-down"></span> هبوط<br>لع = لعب · فو = فوز · تع = تعادل · خس = خسارة · ن = نقاط</div></div>' +
-      '<div class="card"><h3>الهدافين</h3>' + (sc || '<div class="mini">لسه محدش سجل</div>') + '</div>' +
-      '<button class="btn ghost" id="btnBack">رجوع</button>', 'table');
-    $('#btnBack').onclick = hub;
+      '<div class="rhdr"><div><b>' + league.name + '</b><span>' + (league.sub || '') + ' • ' + league.country + '</span></div>' +
+      '</div>' +
+      '<div class="hcard"><div class="trow th">' +
+      '<span class="tpos">#</span><span></span><span class="tnm">الفريق</span>' +
+      '<span class="tgd">أهداف</span><span class="tpl">لع</span><b class="tpt">ن</b></div>' + rows +
+      '<div class="sub">أول اتنين بيصعدوا، آخر اتنين بيهبطوا.</div></div>' +
+      '<div class="hcard"><div class="ct"><b>الهدافين</b><span>أول 8</span></div>' +
+      (sc || '<div class="sub">لسه محدش سجل</div>') + '</div>' +
+      '<button class="cta2 dark" id="btnBack">رجوع</button>', 'table');
+    $('#btnBack').onclick = function () { G.Audio.click(); hub(); };
   }
 
   // ---------------- training ----------------
@@ -5419,23 +5500,50 @@ G.Screens = (function () {
 
   function training() {
     var C = G.Career.C;
-    var rows = ATTRS.map(function (a) {
+    if (!C) { menu(); return; }
+    var ovrNow = G.Career.ovr();
+    var drillName = '';
+    ATTRS.forEach(function (a) { if (a[0] === selDrill) drillName = a[1]; });
+    var drills = ATTRS.map(function (a) {
       var v = C.attr[a[0]];
-      return '<div class="attr"><span>' + a[1] + '</span><b>' + v + '</b>' +
-        '<div class="bar"><i style="width:' + v + '%"></i></div>' +
-        '<button class="btn sm" data-k="' + a[0] + '" style="grid-column:1/-1;margin-top:4px" ' + (C.points <= 0 || v >= 99 ? 'disabled' : '') + '>طوّر +1</button></div>';
+      var full = v >= 99;
+      return '<button class="drill' + (selDrill === a[0] ? ' on' : '') + (full ? ' full' : '') + '" data-k="' + a[0] + '">' +
+        '<span class="dk">' + a[1] + '</span>' +
+        '<b class="num">' + v + '</b>' +
+        '<span class="dbar"><i style="width:' + v + '%"></i></span>' +
+        '<span class="dplus">' + (full ? 'الحد الأقصى' : '+1') + '</span></button>';
     }).join('');
+    var cur = C.attr[selDrill];
+    var after = Math.min(99, cur + 1);
+    var ovrAfter = ovrIf(selDrill);
+    var canTrain = C.points > 0 && cur < 99;
     G.UI.setScreen(
-      '<div class="brand" style="padding:14px 0 2px"><h1 style="font-size:clamp(20px,5.5vw,28px)">التدريب</h1>' +
-      '<p>عندك <b class="hl">' + C.points + '</b> نقطة تدريب</p></div>' +
-      '<div class="card">' + rows + '</div>' +
-      '<button class="btn ghost" id="btnBack">رجوع</button>', 'training');
-    $$('#screenRoot [data-k]').forEach(function (b) {
-      b.onclick = function () {
-        if (G.Career.train(b.getAttribute('data-k'))) { G.toast('اتطورت!'); training(); }
-      };
+      '<div class="rhdr"><div><span>حصة واحدة بنقطة واحدة • ' + ATTRS.length + ' تدريبات</span></div>' +
+      '<span class="ptbadge">' + C.points + ' نقطة</span></div>' +
+      '<div class="drills">' + drills + '</div>' +
+      '<div class="hcard sumcard">' +
+      '<div class="ct"><b>حصة ' + drillName + '</b><span>اللي هيتغير</span></div>' +
+      '<div class="sumrow"><span>' + drillName + '</span><b class="num">' + cur + ' <i>→</i> ' + after + '</b></div>' +
+      '<div class="sumrow"><span>التقييم الكلي</span><b class="num">' + ovrNow + ' <i>→</i> ' + ovrAfter + '</b></div>' +
+      '<div class="sub">' + (C.points > 0 ? 'نقطة واحدة بتتخصم من الـ' + C.points + ' اللي معاك.' :
+        'مفيش نقاط دلوقتي. بتاخد نقطة أو اتنين بعد كل ماتش حسب تقييمك فيه.') + '</div>' +
+      '</div>' +
+      '<button class="cta2" id="btnDoTrain"' + (canTrain ? '' : ' disabled') + '>ابدأ الحصة</button>' +
+      '<button class="cta2 dark" id="btnBack">رجوع</button>', 'training');
+    $$('#screenRoot .drill').forEach(function (b) {
+      b.onclick = function () { selDrill = b.getAttribute('data-k'); G.Audio.click(); training(); };
     });
-    $('#btnBack').onclick = hub;
+    if (canTrain) $('#btnDoTrain').onclick = function () {
+      if (G.Career.train(selDrill)) { G.toast('خلصت الحصة: ' + drillName + ' ' + C.attr[selDrill]); training(); }
+    };
+    $('#btnBack').onclick = function () { G.Audio.click(); hub(); };
+  }
+  function ovrIf(key) {
+    var C = G.Career.C, old = C.attr[key];
+    C.attr[key] = Math.min(99, old + 1);
+    var v = G.Career.ovr();
+    C.attr[key] = old;
+    return v;
   }
 
   // ---------------- club ----------------
