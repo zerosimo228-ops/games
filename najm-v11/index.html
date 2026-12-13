@@ -23,7 +23,7 @@ body{position:fixed;inset:0}
 /* ---------- generic screen shell ---------- */
 #screens{position:absolute;inset:0;z-index:30;overflow-y:auto;overflow-x:hidden;
   background:radial-gradient(120% 80% at 50% 0%,#12253a 0%,#070d16 60%);
-  padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom));
   -webkit-overflow-scrolling:touch;touch-action:pan-y}
 #screens.game-on{background:none;pointer-events:none}
 .screen{max-width:720px;margin:0 auto;padding-bottom:24px}
@@ -184,7 +184,7 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
   width:140px;height:8px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;opacity:0;transition:opacity .1s}
 #chargewrap.on{opacity:1}
 #chargebar{height:100%;width:0%;background:linear-gradient(90deg,#39d98a,#f7c948,#e05a5a)}
-#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
   background:rgba(10,20,32,.96);border:1px solid var(--line);color:#fff;padding:11px 18px;border-radius:12px;
   font-size:13px;opacity:0;transition:.22s;z-index:60;pointer-events:none;max-width:88vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -402,6 +402,52 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .msgrow b{display:block;font-size:12.5px;color:var(--gold)}
 .msgrow span{display:block;font-size:13px;line-height:1.55;color:#dbe7f3}
 .msgrow em{flex:0 0 auto;font-style:normal;color:#93a5bb;font-size:10.5px}
+
+/* ---- in-game phone ---- */
+.phone{display:flex;flex-direction:column;min-height:72vh;margin:4px 0 10px;border-radius:30px;padding:8px 8px 10px;background:linear-gradient(180deg,#0d1520,#070d16);
+  border:1px solid #24384f;box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05)}
+.pstatus{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 6px;font-size:11px;color:#93a5bb}
+.pstatus .ptime{font-weight:800;color:#e9f1fa}
+.pstatus .psig{display:flex;gap:6px;align-items:center;font-style:normal}
+.pstatus .psig i{font-style:normal;font-size:10px}
+.pnotch{width:64px;height:16px;border-radius:0 0 12px 12px;background:#050a11;border:1px solid #1b2634;border-top:0}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 10px;border-bottom:1px solid #1b2634}
+.phead b{font-size:17px;font-weight:900;color:#fff}
+.phead span{font-size:11px;color:#93a5bb}
+.pback{justify-content:flex-start;gap:10px}
+.pback b{flex:1 1 auto;text-align:start;font-size:15px;color:#fff}
+.pback #pBack{background:#16202d;border:1px solid #24384f;color:#e9f1fa;font-size:20px;line-height:1;
+  width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.plist{display:flex;flex-direction:column;flex:1 1 auto}
+.prow{display:flex;align-items:center;gap:10px;padding:11px 12px;background:transparent;border:0;
+  border-bottom:1px solid #131c27;text-align:start;color:inherit;font:inherit}
+.prow:last-child{border-bottom:0}
+.pic{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#16202d;border:1px solid #24384f;
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#eaf2fa}
+.pback .pic{width:30px;height:30px;font-size:13px}
+.ptxt{flex:1 1 auto;min-width:0}
+.ptxt b{display:block;font-size:13.5px;color:#fff}
+.ptxt em{display:block;font-style:normal;font-size:11.5px;color:#93a5bb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmeta{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pbadge{font-style:normal;background:#e0a52a;color:#0a1220;font-size:10px;font-weight:900;min-width:17px;height:17px;
+  border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.papps{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 10px 2px;border-top:1px solid #1b2634;margin-top:2px}
+.papp{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;border-radius:12px;
+  background:#16202d;border:1px solid #24384f;color:#e9f1fa;font:inherit;font-size:12.5px;font-weight:700}
+.papp .pbadge{position:absolute;top:-5px;inset-inline-end:-5px}
+.pchat{display:flex;flex-direction:column;gap:8px;padding:12px 10px;min-height:44vh;max-height:52vh;overflow-y:auto}
+.bub{max-width:82%;padding:8px 11px;border-radius:14px;font-size:13px;line-height:1.6;position:relative}
+.bub span{display:block;color:#eef5fb}
+.bub i{display:block;font-style:normal;font-size:9.5px;color:#8fa2b8;margin-top:3px;text-align:end}
+.bub.them{align-self:flex-start;background:#182635;border:1px solid #24384f;border-start-start-radius:5px}
+.bub.me{align-self:flex-end;background:linear-gradient(180deg,#2a4a34,#1f3a2a);border:1px solid #2f5c40;border-start-end-radius:5px}
+.preply{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:8px 10px 4px;border-top:1px solid #1b2634}
+.preply .btn{max-width:90%;margin-top:0;padding:9px 14px;font-size:13px}
+
+.phome{flex:0 0 auto;width:110px;height:4px;border-radius:3px;background:#2a3a4d;margin:8px auto 2px}
+
+.ndot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e0a52a;margin-inline-start:7px;
+  vertical-align:middle;box-shadow:0 0 0 3px rgba(224,165,42,.18)}
 </style>
 </head>
 <body>
@@ -4064,6 +4110,109 @@ G.Career = (function () {
     return true;
   }
 
+  // ---------- in-game phone ----------
+  function phone() {
+    if (!C) return null;
+    if (!C.phone) C.phone = { t: 540, th: {}, sig: {}, n: 0 };
+    var P = C.phone;
+    if (!P.th) P.th = {};
+    if (!P.sig) P.sig = {};
+    ['coach', 'fit', 'agent', 'pr', 'club', 'press'].forEach(function (k) {
+      if (!P.th[k]) P.th[k] = { m: [], u: 0 };
+    });
+    return P;
+  }
+  var THREADS = [
+    { id: 'coach', name: 'المدرب', ic: 'م', c: '#2f6b8f' },
+    { id: 'fit', name: 'مدرب اللياقة', ic: 'ل', c: '#2f7a55' },
+    { id: 'agent', name: 'الوكيل', ic: 'و', c: '#8a6a2a' },
+    { id: 'pr', name: 'المدير الإعلامي', ic: 'إ', c: '#5b4a8a' },
+    { id: 'club', name: 'النادي', ic: 'ن', c: '#8a4030' },
+    { id: 'press', name: 'الصحافة', ic: 'ص', c: '#3a5a7a' }
+  ];
+  function clockStr(mins) {
+    var h = Math.floor(mins / 60) % 24, m = Math.floor(mins % 60);
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+  function phonePush(th, who, text, replies) {
+    var P = phone();
+    P.t += 7 + Math.floor(Math.random() * 9);
+    var msg = { who: who, t: text, at: clockStr(P.t) };
+    if (replies && replies.length) msg.r = replies;
+    P.th[th].m.push(msg);
+    if (who === 'them') P.th[th].u = (P.th[th].u || 0) + 1;
+    if (P.th[th].m.length > 40) P.th[th].m.splice(0, P.th[th].m.length - 40);
+    save();
+    return msg;
+  }
+  function unread() {
+    var P = phone(), n = 0;
+    for (var k in P.th) n += (P.th[k].u || 0);
+    return n;
+  }
+  function openThread(id) { var P = phone(); if (P.th[id]) { P.th[id].u = 0; save(); } }
+  function phoneReply(th, idx) {
+    var P = phone();
+    var ms = P.th[th].m;
+    for (var i = ms.length - 1; i >= 0; i--) {
+      if (ms[i].who === 'them' && ms[i].r) {
+        var r = ms[i].r[idx];
+        if (!r) return null;
+        phonePush(th, 'me', r.say);
+        ms[i].r = null;
+        if (r.pop) addPop(r.pop);
+        if (r.mor) addMorale(r.mor);
+        var back = r.back || 'تمام، متفقين.';
+        phonePush(th, 'them', back);
+        save();
+        return r;
+      }
+    }
+    return null;
+  }
+  // keep the phone fed from real career state; each event fires once
+  function phoneSync() {
+    if (!C) return;
+    var P = phone(), sig = P.sig;
+    var lr = C.lastResult;
+    var msig = lr ? (lr.gf + '-' + lr.ga + '-' + (lr.goals || 0) + '-w' + C.week) : '';
+    if (msig && sig.match !== msig) {
+      sig.match = msig;
+      if (lr.gf > lr.ga) phonePush('coach', 'them', 'أداء يفرح يا ' + C.name + '. كمّل بنفس الروح.', [{ t: 'إن شاء الله يا كابتن', say: 'إن شاء الله يا كابتن', mor: 2, back: 'ده اللي عايزه.' }]);
+      else if (lr.gf < lr.ga) phonePush('coach', 'them', 'الخسارة دي مش مقبولة. عايز رد فعل في التدريب بكرة.', [{ t: 'أتحمل المسؤولية', say: 'أتحمل المسؤولية يا كابتن', mor: 2, back: 'كلام رجالة.' }, { t: 'الفريق كله كان واقف', say: 'الفريق كله كان واقف', mor: -3, back: 'مش عايز أعذار.' }]);
+      else phonePush('coach', 'them', 'تعادل مش هنبني عليه. فيه حاجات ناقصة.');
+      if ((lr.goals || 0) >= 2) phonePush('press', 'them', 'صحفيين بيسألوا عليك بعد الماتش. هنجهز المؤتمر.');
+    }
+    var osig = (C.offers && C.offers.length) ? (C.offers.length + ':' + C.offers[0].club.name + ':' + C.season) : '';
+    if (osig && sig.offer !== osig) {
+      sig.offer = osig;
+      phonePush('agent', 'them', 'فيه عرض رسمي من ' + C.offers[0].club.name + '. عايز نسمع التفاصيل؟', [
+        { t: 'قولي كل حاجة', say: 'قولي كل حاجة', back: 'الراتب ' + (C.offers[0].wage >= 1000 ? Math.round(C.offers[0].wage / 1000) + ' ألف' : C.offers[0].wage) + ' في الأسبوع، وعقد ' + C.offers[0].seasons + ' مواسم. القرار ليك، بس متفوتش الفرصة.' },
+        { t: 'مش مهتم دلوقتي', say: 'مش مهتم دلوقتي', mor: 1, back: 'تمام، بس العرض مش هيفضل للأبد.' }
+      ]);
+    }
+    var fsig = String(C.points || 0);
+    if ((C.points || 0) > 0 && sig.fit !== fsig) {
+      sig.fit = fsig;
+      phonePush('fit', 'them', 'عندك ' + C.points + ' نقطة تدريب متاحة. استخدمها قبل الماتش الجاي.');
+    }
+    var band = pop() >= 75 ? 'high' : pop() >= 60 ? 'mid' : pop() < 25 ? 'low' : 'base';
+    if (sig.pop !== band) {
+      sig.pop = band;
+      if (band === 'high') phonePush('press', 'them', 'الجماهير بتهتف باسمك. الصحافة عايزة تعرف سر الفورمة.');
+      if (band === 'low') phonePush('press', 'them', 'فيه كلام وحش في الجرايد عنك. محتاج ترد على الملعب.');
+      if (band === 'mid') phonePush('club', 'them', 'إدارة النادي فخورة بيك. كمّل.');
+    }
+    if (C.press && sig.press !== String(C.press.q)) {
+      sig.press = String(C.press.q);
+      phonePush('pr', 'them', 'المؤتمر الصحفي مستنيك. الصحافة عايزة تسمع منك.', [
+        { t: 'رايح دلوقتي', say: 'رايح دلوقتي', open: 'press' },
+        { t: 'بعد شوية', say: 'بعد شوية', back: 'متأخرش عليهم.' }
+      ]);
+    }
+    if (!C.press) sig.press = '';
+    save();
+  }
   // ---------- media: press, paper, fans ----------
   function pop() { return C ? clamp(C.pop == null ? 40 : C.pop, 0, 100) : 40; }
   function addPop(n) { C.pop = clamp(pop() + n, 0, 100); }
@@ -4261,6 +4410,8 @@ G.Career = (function () {
     morale: morale, moraleWord: moraleWord, pendingEvent: pendingEvent,
     pop: pop, addPop: addPop, popWord: popWord, queuePress: queuePress, answerPress: answerPress,
     paperHeadlines: paperHeadlines, inbox: inbox, addHeadline: addHeadline,
+    phone: phone, threads: function () { return THREADS; }, unread: unread, openThread: openThread,
+    phoneReply: phoneReply, phoneSync: phoneSync, clockStr: clockStr,
     setLook: function (l) { if (!C) return; C.look = { skin: l.skin, hair: l.hair }; save(); },
     setKit: function (k) { if (!C) return; C.club.colors = { shirt: k.shirt, shorts: k.shorts }; save(); },
     setName: function (n) { if (!C) return; C.name = n; save(); },
@@ -4329,7 +4480,7 @@ G.Screens = (function () {
   var HEAD_TITLE = {
     training: 'التدريب', club: 'الفريق', profile: 'ملفي', table: 'الجدول',
     settings: 'الإعدادات', offers: 'العروض', customize: 'تخصيص النجم',
-    howto: 'إزاي تلعب', ballondor: 'الكرة الذهبية', press: 'الصحافة والجمهور'
+    howto: 'إزاي تلعب', ballondor: 'الكرة الذهبية', press: 'الصحافة والجمهور', phone: 'الموبايل'
   };
   function headFor(name) {
     var t = HEAD_TITLE[name];
@@ -4481,6 +4632,7 @@ G.Screens = (function () {
   function hub() {
     var C = G.Career.C;
     if (!C) { menu(); return; }
+    G.Career.phoneSync();
     if (C.retired) { endCareer(); return; }
     var fx = G.Career.nextFixture();
     var opp = fx ? G.Career.clubOf(C.leagueIdx, fx.opp) : null;
@@ -4517,7 +4669,7 @@ G.Screens = (function () {
         '<button class="btn" id="btnPlay">العب الماتش</button></div>';
     }
 
-    var pressBlock = C.press ? '<button class="btn cta" id="btnPressNow">🎙️ المؤتمر الصحفي بعد الماتش</button>' : '';
+    var pressBlock = C.press ? '<button class="btn cta" id="btnPressNow">المؤتمر الصحفي بعد الماتش</button>' : '';
     var ev = G.Career.pendingEvent();
     var evBlock = '';
     if (ev) {
@@ -4541,7 +4693,7 @@ G.Screens = (function () {
       '<button class="btn ghost sm" id="btnLook">تخصيص النجم</button>' +
       '<button class="btn ghost sm" id="btnProfile">ملفي</button>' +
       '<button class="btn ghost sm" id="btnClub">الفريق</button>' +
-      '<button class="btn ghost sm" id="btnMedia">الصحافة' + (C.press ? ' • مؤتمر' : '') + '</button>' +
+      '<button class="btn ghost sm" id="btnPhone">الموبايل' + (G.Career.unread() ? '<i class="ndot"></i>' + G.Career.unread() : '') + '</button>' +
       '<button class="btn ghost sm" id="btnSettings">الإعدادات</button>' +
       '<button class="btn ghost sm" id="btnBD">🏆 الكرة الذهبية' + (C.ballonDor ? ' — ' + C.ballonDor.rank : '') + '</button>' +
       '</div>' +
@@ -4566,11 +4718,88 @@ G.Screens = (function () {
     $('#btnProfile').onclick = profile;
     $('#btnClub').onclick = clubScreen;
     $('#btnSettings').onclick = settingsScreen;
-    $('#btnMedia').onclick = function () { G.Audio.click(); mediaScreen(); };
+    $('#btnPhone').onclick = function () { G.Audio.click(); phoneScreen(); };
+    if ($('#btnMedia')) $('#btnMedia').onclick = function () { G.Audio.click(); mediaScreen(); };
     if ($('#btnPressNow')) $('#btnPressNow').onclick = function () { G.Audio.click(); pressScreen(); };
     $('#btnBD').onclick = ballondor;
   }
 
+
+
+  // ---------------- in-game phone ----------------
+  function pStatus(P) {
+    var t = G.Career.clockStr(P.t);
+    return '<div class="pstatus"><span class="ptime">' + t + '</span>' +
+      '<span class="pnotch"></span>' +
+      '<span class="psig"><i>▮▮▮</i><i>◗</i><i>82%</i></span></div>';
+  }
+  function phoneFrame(inner) {
+    var P = G.Career.phone();
+    return '<div class="phone">' + pStatus(P) + inner + '<div class="phome"></div></div>';
+  }
+  function phoneScreen() {
+    var C = G.Career.C;
+    if (!C) { menu(); return; }
+    G.Career.phoneSync();
+    var P = G.Career.phone();
+    var ths = G.Career.threads();
+    var rows = ths.map(function (t) {
+      var th = P.th[t.id] || { m: [], u: 0 };
+      var last = th.m.length ? th.m[th.m.length - 1] : null;
+      var prev = last ? (last.who === 'me' ? 'إنت: ' : '') + last.t : 'مفيش رسايل';
+      return '<button class="prow" data-th="' + t.id + '">' +
+        '<span class="pic" style="background:' + t.c + '">' + t.ic + '</span>' +
+        '<span class="ptxt"><b>' + t.name + '</b><em>' + prev + '</em></span>' +
+        '<span class="pmeta"><i class="mini">' + (last ? last.at : '') + '</i>' +
+        (th.u ? '<u class="pbadge">' + th.u + '</u>' : '') + '</span></button>';
+    }).join('');
+    var inner =
+      '<div class="phead"><b>موبايلي</b><span>' + C.club.short + ' • موسم ' + (C.season || 1) + '</span></div>' +
+      '<div class="plist">' + rows + '</div>' +
+      '<div class="papps">' +
+        '<button class="papp" id="pPress">المؤتمر الصحفي' + (C.press ? '<u class="pbadge">!</u>' : '') + '</button>' +
+        '<button class="papp" id="pPaper">الجريدة</button>' +
+      '</div>';
+    G.UI.setScreen(phoneFrame(inner), 'phone');
+    $$('#screenRoot [data-th]').forEach(function (b) {
+      b.onclick = function () { G.Audio.click(); threadScreen(b.getAttribute('data-th')); };
+    });
+    $('#pPress').onclick = pressScreen;
+    $('#pPaper').onclick = mediaScreen;
+  }
+  function threadScreen(id) {
+    var C = G.Career.C;
+    if (!C) { menu(); return; }
+    G.Career.openThread(id);
+    var P = G.Career.phone();
+    var ths = G.Career.threads(), meta = null;
+    for (var i = 0; i < ths.length; i++) if (ths[i].id === id) meta = ths[i];
+    var th = P.th[id] || { m: [] };
+    var bubbles = th.m.map(function (m) {
+      return '<div class="bub ' + (m.who === 'me' ? 'me' : 'them') + '"><span>' + m.t + '</span><i>' + m.at + '</i></div>';
+    }).join('') || '<div class="mini" style="text-align:center;padding:18px">مفيش رسايل لسه</div>';
+    var lastThem = null;
+    for (var k = th.m.length - 1; k >= 0; k--) if (th.m[k].who === 'them' && th.m[k].r) { lastThem = th.m[k]; break; }
+    var replies = lastThem ? '<div class="preply">' + lastThem.r.map(function (r, i) {
+      return '<button class="btn ghost sm" data-r="' + i + '">' + r.t + '</button>';
+    }).join('') + '</div>' : '';
+    var inner =
+      '<div class="phead pback"><button id="pBack">→</button><b>' + (meta ? meta.name : '') + '</b>' +
+        '<span class="pic" style="background:' + (meta ? meta.c : '#24384f') + '">' + (meta ? meta.ic : '') + '</span></div>' +
+      '<div class="pchat">' + bubbles + '</div>' + replies;
+    G.UI.setScreen(phoneFrame(inner), 'phone');
+    $('#pBack').onclick = phoneScreen;
+    $$('#screenRoot [data-r]').forEach(function (b) {
+      b.onclick = function () {
+        var r = G.Career.phoneReply(id, parseInt(b.getAttribute('data-r'), 10));
+        G.Audio.click();
+        if (r && r.open === 'press') { pressScreen(); return; }
+        threadScreen(id);
+      };
+    });
+    var box = document.querySelector('.pchat');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
 
   // ---------------- press + paper + fans ----------------
   function popBar() {
@@ -5158,7 +5387,7 @@ G.Screens = (function () {
       '<div><b class="hl">+' + (rating >= 7.5 ? 2 : 1) + '</b><span>نقاط تدريب</span></div>' +
       '</div></div>' +
       '<div class="card" style="margin:10px 12px"><h3>أحداثك</h3>' + evHtml + '</div>' +
-      (C && C.press ? '<button class="btn" id="ovPress" style="margin:0 12px 10px">🎙️ روح المؤتمر الصحفي</button>' : '') +
+      (C && C.press ? '<button class="btn" id="ovPress" style="margin:0 12px 10px">روح المؤتمر الصحفي</button>' : '') +
       '<button class="btn cta" id="ovNext">كمّل</button></div>'
     );
     $('#ovNext').onclick = function () { G.UI.closeOverlay(); hub(); };
