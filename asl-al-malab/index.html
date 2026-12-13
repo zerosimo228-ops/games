@@ -63,8 +63,15 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
   border-radius:8px 8px 13px 13px;font-size:11px;font-weight:900;line-height:1;letter-spacing:-.3px;
   border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 -6px 10px rgba(0,0,0,.18);
   vertical-align:middle}
-.crest.lg{min-width:48px;height:56px;font-size:16px;border-radius:12px 12px 22px 22px;border-width:3px}
-.crest.sm{min-width:19px;height:22px;font-size:9px;border-width:1.5px;border-radius:5px 5px 9px 9px}
+.crest svg{width:66%;height:66%;display:block}
+.crest.s1{border-radius:50%}
+.crest.s2{border-radius:11px}
+.crest.lg{min-width:48px;height:56px;border-radius:12px 12px 22px 22px;border-width:3px}
+.crest.lg.s1{border-radius:50%}
+.crest.lg.s2{border-radius:14px}
+.crest.sm{min-width:19px;height:22px;border-width:1.5px;border-radius:5px 5px 9px 9px}
+.crest.sm.s1{border-radius:50%}
+.crest.sm.s2{border-radius:6px}
 .kit{width:26px;height:26px;border-radius:7px;display:inline-block;border:2px solid rgba(255,255,255,.7)}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
 .tbl th,.tbl td{padding:7px 4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.06)}
@@ -180,7 +187,7 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
   <div id="joyzone"><div id="joybase"></div><div id="joyknob"></div></div>
   <div id="actions">
     <button class="abtn" data-a="pass">تمرير</button>
-    <button class="abtn" data-a="through">بينية</button>
+    <button class="abtn" data-a="through">خلف الدفاع</button>
     <button class="abtn shoot" data-a="shoot">تسديد</button>
     <button class="abtn" data-a="cross">عرضية</button>
     <button class="abtn small" data-a="switch">تبديل</button>
@@ -665,39 +672,58 @@ G.Scene = (function () {
     return tex;
   }
 
-  function crowdTexture() {
-    var W = 320, H = 160;
+  function crowdTexture(seed, warm) {
+    var W = 1024, H = 256;
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var g = c.getContext('2d');
-    g.fillStyle = '#10151c'; g.fillRect(0, 0, W, H);
-    var pal = ['#c9ccd1', '#a63c3c', '#3c5a8a', '#b09a3c', '#4a7a52', '#6b5b7a', '#8a8f96', '#d0d4da'];
-    var tiers = 11, th = H / tiers;
-    for (var t = 0; t < tiers; t++) {
+    g.fillStyle = '#0c1118'; g.fillRect(0, 0, W, H);
+    var pal = warm
+      ? ['#d8d2c6', '#b8452f', '#3f5f96', '#c9a44a', '#4f7d57', '#7b6076', '#9aa0a8', '#e2e6ea']
+      : ['#c9ccd1', '#a63c3c', '#3c5a8a', '#b09a3c', '#4a7a52', '#6b5b7a', '#8a8f96', '#d0d4da'];
+    var rows = 13, th = H / rows;
+    var rnd = seed || 1;
+    function r() { rnd = (rnd * 9301 + 49297) % 233280; return rnd / 233280; }
+    // aisles: vertical gaps every ~128px, slightly darker
+    for (var t = 0; t < rows; t++) {
       var y0 = t * th;
-      // concrete tier
-      g.fillStyle = t % 2 ? '#182029' : '#151c24';
+      g.fillStyle = t % 2 ? '#1b242f' : '#161e28';
       g.fillRect(0, y0, W, th);
-      // seated crowd row, small and muted
-      for (var x = 0; x < W; x += 4) {
-        if (Math.random() < 0.16) continue;
-        g.fillStyle = pal[(Math.random() * pal.length) | 0];
-        g.globalAlpha = 0.30 + Math.random() * 0.34;
-        var ph = th * (0.34 + Math.random() * 0.16);
-        g.fillRect(x + Math.random() * 1.5, y0 + th - ph - th * 0.12, 2.4, ph);
+      // seat backs
+      g.fillStyle = 'rgba(255,255,255,0.045)';
+      g.fillRect(0, y0 + th * 0.18, W, th * 0.12);
+      // people: denser in the middle rows, patchy at the ends
+      for (var x = 0; x < W; x += 5) {
+        var aisle = (x % 128) < 7;
+        if (aisle) continue;
+        var edge = Math.min(x, W - x) / W;                 // fade the ends out
+        if (r() > 0.34 + edge * 0.55) continue;
+        g.fillStyle = pal[(r() * pal.length) | 0];
+        g.globalAlpha = 0.52 + r() * 0.40;
+        var ph = th * (0.38 + r() * 0.18);
+        g.fillRect(x + r() * 2, y0 + th - ph - th * 0.1, 2.6 + r() * 1.4, ph);
       }
       g.globalAlpha = 1;
-      // tier shadow line
-      g.fillStyle = 'rgba(0,0,0,0.45)';
-      g.fillRect(0, y0 + th - th * 0.10, W, th * 0.10);
+      g.fillStyle = 'rgba(0,0,0,0.42)';
+      g.fillRect(0, y0 + th - th * 0.09, W, th * 0.09);
     }
-    // distance falloff: darker toward the top of the stand
+    // aisles
+    g.fillStyle = 'rgba(6,10,15,0.75)';
+    for (var ax = 0; ax < W; ax += 128) g.fillRect(ax, 0, 7, H);
+    // depth: darker at the back of the stand, lighter at the front
     var grd = g.createLinearGradient(0, 0, 0, H);
-    grd.addColorStop(0, 'rgba(4,7,11,0.60)');
-    grd.addColorStop(0.55, 'rgba(4,7,11,0.22)');
-    grd.addColorStop(1, 'rgba(4,7,11,0.04)');
+    grd.addColorStop(0, 'rgba(3,6,10,0.42)');
+    grd.addColorStop(0.45, 'rgba(3,6,10,0.14)');
+    grd.addColorStop(1, 'rgba(3,6,10,0.06)');
     g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    // no hard edges at the sides
+    var side = g.createLinearGradient(0, 0, W, 0);
+    side.addColorStop(0, 'rgba(4,7,11,0.85)');
+    side.addColorStop(0.12, 'rgba(4,7,11,0)');
+    side.addColorStop(0.88, 'rgba(4,7,11,0)');
+    side.addColorStop(1, 'rgba(4,7,11,0.85)');
+    g.fillStyle = side; g.fillRect(0, 0, W, H);
     var tex = new THREE.CanvasTexture(c);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }
@@ -763,11 +789,37 @@ G.Scene = (function () {
     return m;
   }
 
+  function shirtTexture(colorHex, num) {
+    var W = 128, H = 64;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var hex = '#' + ('000000' + colorHex.toString(16)).slice(-6);
+    g.fillStyle = hex; g.fillRect(0, 0, W, H);
+    var sh = g.createLinearGradient(0, 0, W, 0);
+    sh.addColorStop(0, 'rgba(0,0,0,0.22)');
+    sh.addColorStop(0.2, 'rgba(0,0,0,0)');
+    sh.addColorStop(0.8, 'rgba(0,0,0,0)');
+    sh.addColorStop(1, 'rgba(0,0,0,0.22)');
+    g.fillStyle = sh; g.fillRect(0, 0, W, H);
+    var r = (colorHex >> 16 & 255), gg = (colorHex >> 8 & 255), bb = colorHex & 255;
+    var lumv = (0.299 * r + 0.587 * gg + 0.114 * bb) / 255;
+    g.fillStyle = lumv > 0.6 ? '#141b22' : '#ffffff';
+    g.font = 'bold 34px sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (num != null) {
+      g.fillText(String(num), W * 0.25, H * 0.54);
+      g.fillText(String(num), W * 0.75, H * 0.54);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
   function makePlayerMesh(colors, opts) {
     opts = opts || {};
     var grp = new THREE.Group();
     var skin = new THREE.MeshLambertMaterial({ color: opts.skin || 0xd8a071 });
-    var shirt = new THREE.MeshLambertMaterial({ color: colors.shirt });
+    var shirt = new THREE.MeshLambertMaterial({ map: shirtTexture(colors.shirt, opts.num) });
     var shortsM = new THREE.MeshLambertMaterial({ color: colors.shorts });
     var sockM = new THREE.MeshLambertMaterial({ color: colors.shorts });
     var hairM = new THREE.MeshLambertMaterial({ color: opts.hair || 0x3a2a1e });
@@ -893,26 +945,41 @@ G.Scene = (function () {
     var goalL = makeGoal(0); goalL.position.set(-PITCH.L / 2, 0, 0); world.add(goalL);
     var goalR = makeGoal(1); goalR.position.set(PITCH.L / 2, 0, 0); world.add(goalR);
 
-    // stands
-    var crowd = crowdTexture();
-    var standMat = new THREE.MeshLambertMaterial({ map: crowd });
-    function stand(w, d, x, z, rotY, tilt) {
-      var m = new THREE.Mesh(new THREE.BoxGeometry(w, 14, d), standMat);
-      m.position.set(x, 7, z);
-      m.rotation.y = rotY;
-      m.rotation.z = tilt || 0;
-      world.add(m);
-      // roof strip
-      var roof = new THREE.Mesh(new THREE.BoxGeometry(w, 0.6, d + 2),
+    // stands: three stepped tiers per side, so the profile reads as a real stand
+    var crowd = crowdTexture(7, false);
+    var crowd2 = crowdTexture(23, true);
+    var matA = new THREE.MeshLambertMaterial({ map: crowd });
+    var matB = new THREE.MeshLambertMaterial({ map: crowd2 });
+    var parapetMat = new THREE.MeshLambertMaterial({ color: 0x0b1219 });
+    function stand(sx, sz, cx, cz, ox, oz) {
+      var tiers = 3, h = 4.6;
+      var span = ox !== 0 ? sz : sx;              // how wide the stand is
+      var depth = (ox !== 0 ? sx : sz) * 0.30;    // depth per tier
+      for (var i = 0; i < tiers; i++) {
+        var dx = ox !== 0 ? depth : span;
+        var dz = oz !== 0 ? depth : span;
+        var m = new THREE.Mesh(new THREE.BoxGeometry(dx, h, dz), i === 1 ? matB : matA);
+        var step = depth * 0.82;
+        m.position.set(cx + ox * i * step, 2.2 + i * h * 0.94, cz + oz * i * step);
+        world.add(m);
+      }
+      // front parapet hides the join with the apron
+      var pw = ox !== 0 ? 0.5 : span + 1, pd = oz !== 0 ? 0.5 : span + 1;
+      var par = new THREE.Mesh(new THREE.BoxGeometry(pw, 2.4, pd), parapetMat);
+      par.position.set(cx - ox * depth * 0.4, 1.2, cz - oz * depth * 0.4);
+      world.add(par);
+      // roof over the back tier
+      var rw = ox !== 0 ? depth * 1.1 : span + 2, rd = oz !== 0 ? depth * 1.1 : span + 2;
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(rw, 0.6, rd),
         new THREE.MeshLambertMaterial({ color: 0x0e1a24 }));
-      roof.position.set(x, 14.6, z); roof.rotation.y = rotY;
+      roof.position.set(cx + ox * depth * 1.7, 2.2 + 3 * h * 0.94 + 0.4, cz + oz * depth * 1.7);
       world.add(roof);
     }
-    var offX = PITCH.L / 2 + 14, offZ = PITCH.W / 2 + 13;
-    stand(PITCH.L + 20, 12, 0, -offZ, 0, 0);
-    stand(PITCH.L + 20, 12, 0, offZ, 0, 0);
-    stand(PITCH.W + 16, 12, -offX, 0, Math.PI / 2, 0);
-    stand(PITCH.W + 16, 12, offX, 0, Math.PI / 2, 0);
+    var offX = PITCH.L / 2 + 13, offZ = PITCH.W / 2 + 12;
+    stand(PITCH.L + 22, 15, 0, -offZ, 0, -1);
+    stand(PITCH.L + 22, 15, 0, offZ, 0, 1);
+    stand(15, PITCH.W + 18, -offX, 0, -1, 0);
+    stand(15, PITCH.W + 18, offX, 0, 1, 0);
 
     // ad boards
     var adMat = new THREE.MeshLambertMaterial({ map: adTexture('أسطورة الملعب') });
@@ -1096,8 +1163,8 @@ G.Match = (function () {
       goalReplayT: 0
     };
     M.teams.forEach(function (t) {
-      t.players.forEach(function (p) {
-        p.mesh = G.Scene.makePlayerMesh(t.colors, { skin: choice([0xd8a071, 0xa9744f, 0x8a5a38, 0xe6b98f]) });
+      t.players.forEach(function (p, pi) {
+        p.mesh = G.Scene.makePlayerMesh(t.colors, { skin: choice([0xd8a071, 0xa9744f, 0x8a5a38, 0xe6b98f]), num: pi + 1 });
         p.mesh.position.set(p.pos.x, 0, p.pos.z);
         group.add(p.mesh);
         M.players.push(p);
@@ -2961,16 +3028,34 @@ G.Screens = (function () {
 
   function hex6(h) { return ('000000' + (h >>> 0).toString(16)).slice(-6); }
   function lum(h) { var r = (h >> 16) & 255, g = (h >> 8) & 255, b = h & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
+  // ---- club badge generator: shaped shield, club colours, simple emblem ----
+  var EMBLEMS = [
+    'M20 9l3.4 7.4 8 .9-6 5.4 1.7 8-7.1-4.1-7.1 4.1 1.7-8-6-5.4 8-.9z',
+    'M20 8c4 5 7 9 7 14a7 7 0 11-14 0c0-5 3-9 7-14z',
+    'M9 31l7-16 4 9 3-5 8 12z',
+    'M20 8l10 6v12l-10 8-10-8V14z',
+    'M20 7l4.7 8.6L34 18l-7 6.4 1.7 9.6-8.7-4.8-8.7 4.8L13 24.4 6 18l9.3-2.4z',
+    'M20 8a12 12 0 100 24 12 12 0 000-24zm0 4a8 8 0 110 16 8 8 0 010-16z',
+    'M11 10h7l2 9 2-9h7l-6 12 6 11h-7l-2-9-2 9h-7l6-11z'
+  ];
+  function nameHash(nm) {
+    var h = 0;
+    for (var i = 0; i < nm.length; i++) h = (h * 31 + nm.charCodeAt(i)) % 100000;
+    return h;
+  }
   function crest(name, colors, size) {
     var bg = colors && colors.shirt != null ? colors.shirt : 0x22374f;
     var alt = colors && colors.shorts != null ? colors.shorts : 0x111111;
     if (lum(bg) > 0.70) bg = lum(alt) > 0.70 ? 0x1b2634 : alt;
     var nm = (name || '').trim();
-    var parts = nm.split(/\s+/);
-    var ini = parts.length > 1 ? parts[0].charAt(0) + parts[1].charAt(0) : nm.slice(0, 2);
-    var dark = lum(bg) > 0.62;
-    return '<span class="crest' + (size ? ' ' + size : '') + '" style="background:#' + hex6(bg) +
-      ';color:' + (dark ? '#101820' : '#ffffff') + '">' + ini + '</span>';
+    var h = nameHash(nm);
+    var band = Math.abs(lum(bg) - lum(alt)) > 0.12 ? alt : (lum(bg) > 0.5 ? 0x1b2634 : 0xffffff);
+    var ink = lum(bg) > 0.55 ? '#0f1720' : '#ffffff';
+    var shape = 's' + (h % 3);
+    var em = EMBLEMS[h % EMBLEMS.length];
+    return '<span class="crest ' + shape + (size ? ' ' + size : '') + '" style="background:linear-gradient(160deg,#' +
+      hex6(bg) + ' 0 50%,#' + hex6(band) + ' 50% 68%,#' + hex6(bg) + ' 68% 100%)">' +
+      '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="' + em + '" fill="' + ink + '" opacity=".9"/></svg></span>';
   }
   function posName(p) { for (var i = 0; i < POSITIONS.length; i++) if (POSITIONS[i][0] === p) return POSITIONS[i][1]; return p; }
   function money(n) {
@@ -3095,12 +3180,12 @@ G.Screens = (function () {
     var opp = fx ? G.Career.clubOf(C.leagueIdx, fx.opp) : null;
     var st = G.Career.sortedTable();
     var rows = '';
-    st.slice(0, 5).forEach(function (r, i) {
+    st.slice(0, 4).forEach(function (r, i) {
       rows += '<tr class="' + (r.club === C.clubSlot ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="nm">' + r.name + '</td><td>' + r.p + '</td><td>' + r.pts + '</td></tr>';
     });
     var myRow = -1;
     for (var i = 0; i < st.length; i++) if (st[i].club === C.clubSlot) myRow = i;
-    if (myRow > 4) {
+    if (myRow > 3) {
       var r = st[myRow];
       rows += '<tr><td class="dim">…</td><td class="dim">…</td><td></td><td></td></tr>';
       rows += '<tr class="me"><td>' + (myRow + 1) + '</td><td class="nm">' + r.name + '</td><td>' + r.p + '</td><td>' + r.pts + '</td></tr>';
@@ -3398,12 +3483,12 @@ G.Screens = (function () {
       '<div class="card"><h3>التحكم</h3><div class="news">' +
       '• <b>العصاية</b> (شمال الشاشة): تحرك اللاعب.<br>' +
       '• <b>تمرير</b>: تمريرة لأقرب زميل قدامك. لو مش معاك الكورة، الزر بيعمل تدخل.<br>' +
-      '• <b>بينية</b>: كرة في المساحة قدام المهاجم.<br>' +
+      '• <b>خلف الدفاع</b>: كرة في المساحة ورا الظهير.<br>' +
       '• <b>تسديد</b>: اضغط وافضل ضاغط لحد ما القوة توصل اللي عايزه، وبعدين سيب.<br>' +
       '• <b>عرضية</b>: كرة عالية على منطقة الجزاء.<br>' +
       '• <b>تبديل</b>: تغير اللاعب اللي بتتحكم فيه.<br>' +
       '• <b>الكاميرا</b> (فوق يمين) بتغير زاوية الكاميرا، وزر الإيقاف فوق شمال.<br>' +
-      '• على الكمبيوتر: الأسهم أو WASD للحركة، J تمرير، K بينية، L عرضية، مسافة تسديد.</div></div>' +
+      '• على الكمبيوتر: الأسهم أو WASD للحركة، J تمرير، K خلف الدفاع، L عرضية، مسافة تسديد.</div></div>' +
       '<div class="card"><h3>المسيرة</h3><div class="news">' +
       'بتلعب ماتشات فريقك في الدوري، ٢٢ ماتش في الموسم. تقييمك في كل ماتش بيحدد العروض اللي توصلك. ' +
       'أول فريقين بيصعدوا لدوري أعلى، وآخر فريقين بيهبطوا. ' +
