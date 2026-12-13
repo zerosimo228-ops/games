@@ -1257,6 +1257,7 @@ G.Match = (function () {
     group.add(M.ring);
     M.ballMesh.position.set(0, BALL_R, 0);
     kickoff(userTeam === 0 ? 0 : 1, true);
+    if (G.Cam && G.Cam.snap) G.Cam.snap();
     return M;
   }
 
@@ -1893,7 +1894,7 @@ G.MatchAI = (function () {
 
 G.Cam = (function () {
   var pos = new THREE.Vector3(0, 12, -30), tgt = new THREE.Vector3(0, 0, 0);
-  var mode = 'behind', fwd = { x: 0, z: 1 }, yaw = 0;
+  var mode = 'behind', fwd = { x: 0, z: 1 }, yaw = 0, snapNext = true;
   function setMode(m) { mode = m; }
   function getMode() { return mode; }
   function update(dt, M) {
@@ -1925,9 +1926,10 @@ G.Cam = (function () {
     }
     want.x = clamp(want.x, -PITCH.L / 2 - 16, PITCH.L / 2 + 16);
     want.z = clamp(want.z, -PITCH.W / 2 - 16, PITCH.W / 2 + 16);
-    var k = 1 - Math.exp(-(mode === 'broadcast' ? 4 : 7) * dt);
+    var k = snapNext ? 1 : 1 - Math.exp(-(mode === 'broadcast' ? 4 : 7) * dt);
     pos.lerp(want, k);
-    tgt.lerp(look, 1 - Math.exp(-9 * dt));
+    tgt.lerp(look, snapNext ? 1 : 1 - Math.exp(-9 * dt));
+    snapNext = false;
     cam.position.copy(pos);
     if (M.goalFlash > 0) {
       var sh = M.goalFlash * 0.55;
@@ -1942,7 +1944,8 @@ G.Cam = (function () {
     update: update, setMode: setMode, getMode: getMode,
     yaw: function () { return yaw; },
     fwd: function () { return fwd; },
-    reset: function () { pos.set(0, 12, -30); }
+    reset: function () { pos.set(0, 12, -30); snapNext = true; },
+    snap: function () { snapNext = true; }
   };
 })();
 
