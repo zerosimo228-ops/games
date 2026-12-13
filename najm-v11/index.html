@@ -113,6 +113,10 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 #actions .abtn[data-a="shoot"]{grid-area:2/1}
 #actions .abtn[data-a="pass"]{grid-area:2/2}
 #actions .abtn[data-a="cross"]{grid-area:2/3}
+#actions .abtn[data-a="skill"]{grid-area:1/3}
+.abtn.skill{background:rgba(94,58,158,.8);border-color:rgba(190,160,255,.45)}
+.abtn.skill:active,.abtn.skill.down{background:rgba(150,110,235,.95)}
+.abtn.cd{opacity:.42}
 /* left-handed: mirror the two thumb zones */
 #matchui.lefty #actions{right:auto;left:calc(14px + env(safe-area-inset-left));justify-items:start}
 #matchui.lefty #joyzone{left:auto;right:calc(18px + env(safe-area-inset-right))}
@@ -238,6 +242,7 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
     <button class="abtn shoot" data-a="shoot">تسديد</button>
     <button class="abtn" data-a="pass">تمرير</button>
     <button class="abtn" data-a="cross">عرضية</button>
+    <button class="abtn skill" data-a="skill">مهارة</button>
   </div>
 </div>
 
@@ -1300,6 +1305,7 @@ G.Match = (function () {
       phase: 'kickoff',
       phaseTimer: 1.6,
       banner: null,
+      skills: [0, 0],
       bannerTimer: 0,
       stats: { shots: [0, 0], onTarget: [0, 0], goals: [0, 0], passes: [0, 0], passesOk: [0, 0], tackles: 0, saves: [0, 0], possession: [0, 0], distance: 0 },
       userPlayer: null,
@@ -1307,6 +1313,8 @@ G.Match = (function () {
       userStats: { goals: 0, assists: 0, shots: 0, passes: 0, passesOk: 0, tackles: 0, distance: 0 },
       events: [],
       goalFlash: 0,
+      celebrateT: 0,
+      celebrator: null,
       lastGoalScorer: null,
       ended: false,
       onEnd: opts.onEnd || function () {},
@@ -1446,6 +1454,8 @@ G.Match = (function () {
     M.phaseTimer = 2.6;
     M.goalFlash = 1;
     M.lastGoalScorer = scorer || null;
+    M.celebrateT = 2.6;
+    M.celebrator = scorer || null;
     setBanner(team === M.userTeam ? 'جووووول!' : 'هدف عليك', 2400);
     G.Audio.goal();
     buzz(60);
@@ -2047,7 +2057,7 @@ G.Cam = (function () {
 })();
 
 G.Control = (function () {
-  var charge = 0, charging = false, tackleT = 0, switchCd = 0;
+  var charge = 0, charging = false, tackleT = 0, switchCd = 0, skillCd = 0;
 
   function camWorld(jx, jy) {
     // screen right for a camera looking along f is (-f.z, f.x); the old (+f.z, -f.x) mirrored the stick
@@ -2065,6 +2075,7 @@ G.Control = (function () {
     if (mag > 0.08) {
       var w = camWorld(jx, jy);
       var spd = G.MatchAI.speedOf(p) * (M.ball.owner === p ? 0.92 : 1.0);
+      if (p.sprintT > 0) spd *= 1.35;
       var ax = w[0] * spd - p.vel.x, az = w[1] * spd - p.vel.z;
       var maxA = 30 * dt, al = len2(ax, az);
       if (al > maxA) { ax *= maxA / al; az *= maxA / al; }
@@ -2083,6 +2094,7 @@ G.Control = (function () {
         G.Audio.tackle(); buzz(25);
       }
     }
+    if (p.sprintT > 0) p.sprintT = Math.max(0, p.sprintT - dt);
     p.pos.x += p.vel.x * dt; p.pos.z += p.vel.z * dt;
     p.pos.x = clamp(p.pos.x, -PITCH.L / 2 + 0.8, PITCH.L / 2 - 0.8);
     p.pos.z = clamp(p.pos.z, -PITCH.W / 2 + 0.8, PITCH.W / 2 - 0.8);
@@ -2124,6 +2136,40 @@ G.Control = (function () {
     // tackle / press
     if (!b.owner || b.owner.team !== p.team) {
       if (tackleT <= 0) { tackleT = 0.3; G.Audio.tackle(); buzz(20); }
+    }
+  }
+
+  // a quick feint that pushes the ball past the nearest defender and gives a short burst
+  function doSkill(M) {
+    var p = M.ctrl, b = M.ball;
+    if (!p || skillCd > 0) return;
+    if (b.owner !== p) { buzz(6); return; }
+    var best = null, bd = 9;
+    for (var i = 0; i < M.players.length; i++) {
+      var q = M.players[i];
+      if (q.team === p.team) continue;
+      var d = dist(p.pos.x, p.pos.z, q.pos.x, q.pos.z);
+      if (d < bd) { bd = d; best = q; }
+    }
+    var fx = Math.sin(p.facing), fz = Math.cos(p.facing);
+    if (best && bd < 3.4) {
+      // knock it past him and go around
+      var tx = best.pos.x + fx * 2.2, tz = best.pos.z + fz * 2.2;
+      G.Match.kick(b, p, tx - p.pos.x, tz - p.pos.z, 11, 0.2);
+      p.sprintT = 0.42;
+      best.kickCd = Math.max(best.kickCd || 0, 0.55);
+      best.skillT = 0.5;
+      skillCd = 2.2;
+      M.userStats.skills = (M.userStats.skills || 0) + 1;
+      if (M.stats.skills) M.stats.skills[p.team]++;
+      buzz(14);
+      G.Audio.click();
+    } else {
+      // no one to beat: a small step-over, cheap and quick
+      G.Match.kick(b, p, fx, fz, 7.5, 0.1);
+      p.sprintT = 0.22;
+      skillCd = 1.0;
+      buzz(8);
     }
   }
 
@@ -2169,6 +2215,10 @@ G.Control = (function () {
     if (inp.pressed.pass) { doPass(M, false); inp.pressed.pass = false; }
     if (inp.pressed.through) { doPass(M, true); inp.pressed.through = false; }
     if (inp.pressed.cross) { doCross(M); inp.pressed.cross = false; }
+    if (inp.pressed.skill) { inp.pressed.skill = false; doSkill(M); }
+    skillCd = Math.max(0, skillCd - dt);
+    var skBtn = document.querySelector('.abtn.skill');
+    if (skBtn) skBtn.classList.toggle('cd', skillCd > 0);
     if (inp.pressed.switch) {
       inp.pressed.switch = false;
       if (switchCd <= 0) {
@@ -2204,6 +2254,14 @@ G.Loop = (function () {
       var sp = len2(p.vel.x, p.vel.z);
       p.anim += dt * (2 + sp * 2.2);
       var u = p.mesh.userData;
+      if (M.celebrateT > 0 && M.celebrator === p) {
+        p.mesh.rotation.z = 0;
+        p.mesh.position.y = Math.abs(Math.sin(p.anim * 3)) * 0.18;
+        if (u.armL) { u.armL.rotation.x = 0; u.armL.rotation.z = -2.4; u.armR.rotation.x = 0; u.armR.rotation.z = 2.4; }
+        if (u.kneeL) { u.kneeL.rotation.x = 0.1; u.kneeR.rotation.x = 0.1; }
+        if (u.legL) { u.legL.rotation.x = 0; u.legR.rotation.x = 0; }
+        continue;
+      }
       if (p.dive > 0) {
         p.mesh.rotation.z = p.diveDir * -1.15 * Math.min(1, p.dive * 1.4);
         p.mesh.position.y = p.diveLow ? 0.15 : 0.35;
@@ -2288,6 +2346,7 @@ G.Loop = (function () {
     M.elapsed += dt;
     if (G.UI && G.UI.updateHud) G.UI.updateHud(M);
     M.bannerTimer = Math.max(0, M.bannerTimer - dt);
+    if (M.celebrateT > 0) M.celebrateT = Math.max(0, M.celebrateT - dt);
     M.goalFlash = Math.max(0, M.goalFlash - dt * 0.6);
   }
 
