@@ -174,9 +174,10 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .vs .x{color:var(--dim);font-size:12px}
 .news{font-size:13px;line-height:1.7;color:#cfe0f2}
 .news b{color:var(--gold)}
-#overlay{position:fixed;inset:0;z-index:50;background:rgba(4,9,15,.88);display:flex;align-items:center;justify-content:center;
-  padding:18px;backdrop-filter:blur(6px)}
-#overlay .card{max-width:420px;width:100%;margin:0}
+#overlay{position:fixed;inset:0;z-index:50;background:rgba(4,9,15,.88);display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:18px 18px calc(22px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+#overlay .card{max-width:420px;width:100%;margin:auto 0;flex:0 0 auto}
 .big-score{display:flex;align-items:center;justify-content:center;gap:16px;font-size:40px;font-weight:900;margin:6px 0 10px}
 .big-score span{color:var(--gold)}
 .stars{color:var(--gold);letter-spacing:2px}
@@ -275,8 +276,9 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
   font-size:11px;font-weight:900;color:#1a1206;background:linear-gradient(180deg,#ffe9a8,#e0a92a)}
 .step span{font-size:13.5px;font-weight:800;color:#fff}
 .step i{flex:1;height:1px;background:linear-gradient(90deg,rgba(247,201,72,.45),rgba(247,201,72,0))}
-.stickybar{position:sticky;bottom:0;margin-top:14px;padding:10px 0 calc(4px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(7,13,22,0),rgba(7,13,22,.94) 45%)}
+.stickybar{margin-top:18px;padding:0 0 calc(6px + env(safe-area-inset-bottom))}
+/* the action bar sits after the content, so it can never cover a row */
+#screens.has-bar{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .stickybar .btn{margin-top:0}
 .stickybar .btn+.btn{margin-top:8px}
 
@@ -2745,7 +2747,9 @@ G.UI = (function () {
     var root = $('#screenRoot');
     root.innerHTML = html;
     root.style.display = '';
-    $('#screens').scrollTop = 0;
+    var sc = $('#screens');
+    sc.classList.toggle('has-bar', !!root.querySelector('.stickybar'));
+    sc.scrollTop = 0;
     $('#screens').classList.remove('game-on');
   }
 
