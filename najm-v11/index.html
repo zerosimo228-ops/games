@@ -2720,14 +2720,16 @@ G.Cam = (function () {
     var dir = G.Match.dirOf(ctrl.team);
     var want = new THREE.Vector3(), look = new THREE.Vector3();
     if (mode === 'behind') {
+      // low and close, straight behind the player, looking at the goal he attacks
       var bd = norm2(b.x - ctrl.pos.x, b.z - ctrl.pos.z);
-      var fx = dir * 0.78 + bd[0] * 0.34, fz = bd[1] * 0.34;
+      var fx = dir * 0.9 + bd[0] * 0.12, fz = bd[1] * 0.12;
       var l = len2(fx, fz) || 1; fx /= l; fz /= l;
-      want.set(ctrl.pos.x - fx * 14, 10.2, ctrl.pos.z - fz * 14);
+      var back = 9.6, high = 5.0;
+      want.set(ctrl.pos.x - fx * back, high, ctrl.pos.z - fz * back);
       var dxb = b.x - ctrl.pos.x, dzb = b.z - ctrl.pos.z;
       var along = dxb * fx + dzb * fz;
       var perpX = dxb - fx * along, perpZ = dzb - fz * along;
-      look.set(ctrl.pos.x + fx * 8 + perpX * 0.38, 0.4, ctrl.pos.z + fz * 8 + perpZ * 0.38);
+      look.set(ctrl.pos.x + fx * 11 + perpX * 0.30, 0.9, ctrl.pos.z + fz * 11 + perpZ * 0.30);
       fwd = { x: fx, z: fz };
     } else if (mode === 'far') {
       var fx2 = dir;
@@ -2741,7 +2743,7 @@ G.Cam = (function () {
     }
     want.x = clamp(want.x, -PITCH.L / 2 - 16, PITCH.L / 2 + 16);
     want.z = clamp(want.z, -PITCH.W / 2 - 16, PITCH.W / 2 + 16);
-    var k = snapNext ? 1 : 1 - Math.exp(-(mode === 'broadcast' ? 4 : 7) * dt);
+    var k = snapNext ? 1 : 1 - Math.exp(-(mode === 'broadcast' ? 4 : 9) * dt);
     pos.lerp(want, k);
     tgt.lerp(look, snapNext ? 1 : 1 - Math.exp(-9 * dt));
     snapNext = false;
@@ -3235,10 +3237,10 @@ G.UI = (function () {
     $('#btnPause').addEventListener('click', function () { G.Career.togglePause(); });
     $('#btnCam').addEventListener('click', function () {
       var m = G.Cam.getMode();
-      var next = m === 'behind' ? 'far' : (m === 'far' ? 'broadcast' : 'behind');
+      var next = m === 'behind' ? 'broadcast' : 'behind';
       G.Cam.setMode(next);
-      var names = { behind: 'كاميرا خلفية', far: 'كاميرا بعيدة', broadcast: 'كاميرا التلفزيون' };
-      G.toast(names[next]);
+      if (G.Career && G.Career.setSettings) G.Career.setSettings({ cam: next === 'behind' ? 'player' : 'broadcast' });
+      G.toast(next === 'behind' ? 'كاميرا خلف اللاعب' : 'كاميرا التلفزيون');
     });
   }
 
@@ -3329,7 +3331,7 @@ G.UI = (function () {
 G.Career = (function () {
   var SAVE_KEY = 'asl_al_malab_save_v1';
   var C = null;
-  var settings = { matchMinutes: 4, controlMode: 'team', sound: true, difficulty: 1, quality: 'auto', lefty: false };
+  var settings = { matchMinutes: 4, controlMode: 'team', sound: true, difficulty: 1, quality: 'auto', lefty: false, cam: 'player' };
 
   var TIER_BONUS = [0, 15, 40, 80, 140, 200, 240, 280, 320];
 
@@ -5218,6 +5220,10 @@ G.Screens = (function () {
       '</div><h3 style="margin-top:14px">التحكم</h3><div class="grid2" id="modePick">' +
       '<div class="chip ' + (s.controlMode === 'team' ? 'on' : '') + '" data-c="team">الفريق كله</div>' +
       '<div class="chip ' + (s.controlMode === 'player' ? 'on' : '') + '" data-c="player">لاعب واحد</div></div>' +
+      '<h3 style="margin-top:14px">الكاميرا</h3><div class="grid2" id="camPick">' +
+      '<div class="chip ' + ((s.cam || 'player') === 'player' ? 'on' : '') + '" data-cam="player">خلف اللاعب</div>' +
+      '<div class="chip ' + (s.cam === 'broadcast' ? 'on' : '') + '" data-cam="broadcast">بث تليفزيوني</div></div>' +
+      '<div class="mini" style="margin-top:6px">خلف اللاعب: كاميرا قريبة ومنخفضة ورا اللاعب اللي بتتحكم فيه، وبتشوف المرمى اللي بتهجم عليه. البث: من فوق بتشوف الملعب كله وتشوف شكل الفريقين.</div>' +
       '<h3 style="margin-top:14px">الصعوبة</h3><div class="grid3" id="diffPick">' +
       '<div class="chip ' + (s.difficulty === 0 ? 'on' : '') + '" data-d="0">سهل</div>' +
       '<div class="chip ' + (s.difficulty === 1 ? 'on' : '') + '" data-d="1">عادي</div>' +
@@ -5249,6 +5255,14 @@ G.Screens = (function () {
     });
     $$('#modePick .chip').forEach(function (c) {
       c.onclick = function () { G.Career.setSettings({ controlMode: c.getAttribute('data-c') }); settingsScreen(); };
+    });
+    $$('#camPick .chip').forEach(function (c) {
+      c.onclick = function () {
+        var v = c.getAttribute('data-cam');
+        G.Career.setSettings({ cam: v });
+        if (G.Cam) G.Cam.setMode(v === 'broadcast' ? 'broadcast' : 'behind');
+        settingsScreen();
+      };
     });
     $$('#diffPick .chip').forEach(function (c) {
       c.onclick = function () { G.Career.setSettings({ difficulty: parseInt(c.getAttribute('data-d'), 10) }); settingsScreen(); };
@@ -5568,7 +5582,7 @@ G.Screens = (function () {
     if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
 
     G.Audio.setEnabled(s.sound !== false);
-    G.Cam.setMode('behind');
+    G.Cam.setMode((G.Career.settings && G.Career.settings.cam === 'broadcast') ? 'broadcast' : 'behind');
 
     var resumeAudio = function () {
       G.Audio.resume();
