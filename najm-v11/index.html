@@ -697,6 +697,7 @@ G.Audio = (function () {
     click: function () { tone(660, 0.06, 0.06, 'square'); },
     buy: function () { tone(520, 0.1, 0.1, 'triangle', 780); },
     setEnabled: function (v) { enabled = !!v; if (crowdGain) setCrowd(v ? 0.09 : 0); },
+    crowd: function (v) { setCrowd(0.07 + 0.30 * Math.max(0, Math.min(1, v || 0))); },
     isEnabled: function () { return enabled; }
   };
 })();
@@ -1415,6 +1416,7 @@ G.Scene = (function () {
     var crowd2 = crowdTexture(23, true);
     var matA = new THREE.MeshLambertMaterial({ map: crowd });
     var matB = new THREE.MeshLambertMaterial({ map: crowd2 });
+    S._crowdMats = [matA, matB];
     var parapetMat = new THREE.MeshLambertMaterial({ color: 0x0b1219 });
     function stand(sx, sz, cx, cz, ox, oz) {
       var tiers = 3, h = 4.6;
@@ -1525,6 +1527,19 @@ G.Scene = (function () {
     S.matchGroup = new THREE.Group();
     scene.add(S.matchGroup);
     return S.matchGroup;
+  };
+
+  // the stands come alive with the game: brightness follows excitement, and a goal sets off flashes
+  S.crowdExcite = function (v) {
+    v = v == null ? 0 : Math.max(0, Math.min(1, v));
+    var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    var flash = S._flashUntil && now < S._flashUntil ? 0.45 : 0;
+    var b = 0.62 + v * 0.62 + flash;
+    if (S._crowdMats) for (var i = 0; i < S._crowdMats.length; i++) S._crowdMats[i].color.setScalar(b);
+  };
+  S.crowdFlash = function (ms) {
+    var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    S._flashUntil = now + (ms || 420);
   };
 
   return S;
@@ -2151,15 +2166,41 @@ G.Match = (function () {
   function checkGoal() {
     var b = M.ball;
     if (Math.abs(b.z) < PITCH.GOAL_W / 2 - BALL_R * 0.3 && b.y < PITCH.GOAL_H - BALL_R * 0.2) {
-      if (b.x > halfL() - BALL_R * 0.5) { goalScored(0, b.lastTouch); return true; }
-      if (b.x < -halfL() + BALL_R * 0.5) { goalScored(1, b.lastTouch); return true; }
+      if (b.x > halfL() - BALL_R * 0.5) { bump(1); goalScored(0, b.lastTouch); return true; }
+      if (b.x < -halfL() + BALL_R * 0.5) { bump(1); goalScored(1, b.lastTouch); return true; }
     }
     return false;
+  }
+
+  // ---------- crowd excitement ----------
+  // Rises when the ball is near a goal and spikes on shots, saves and goals.
+  function crowdStep(dt) {
+    var b = M.ball, t = 0.05;
+    if (b.owner) {
+      var dir = dirOf(b.owner.team);
+      var d = Math.abs(dir * PITCH.L / 2 - b.x);
+      if (d < 32) t = 0.05 + (1 - d / 32) * 0.34;
+    } else if (Math.abs(b.x) > PITCH.L / 2 - 32) {
+      t = 0.22;
+    }
+    M.excite = (M.excite || 0) + (t - (M.excite || 0)) * Math.min(1, dt * 2.4);
+    if (M.excite < 0.001) M.excite = 0;
+    if (G.Scene && G.Scene.crowdExcite) G.Scene.crowdExcite(M.excite);
+    var slot = Math.floor(M.elapsed * 2);
+    if (slot !== M._crowdSlot) {
+      M._crowdSlot = slot;
+      if (G.Audio && G.Audio.crowd) G.Audio.crowd(M.excite);
+    }
+  }
+  function bump(v) {
+    M.excite = Math.min(1, (M.excite || 0) + v);
+    if (v >= 0.8 && G.Scene && G.Scene.crowdFlash) G.Scene.crowdFlash(500);
   }
 
   // ---------- ball physics ----------
   function stepBall(dt) {
     var b = M.ball;
+    crowdStep(dt);
     if (b.owner) {
       var p = b.owner;
       var fx = Math.sin(p.facing), fz = Math.cos(p.facing);
@@ -2264,7 +2305,8 @@ G.Match = (function () {
     nearestToBall: nearestToBall, goalX: goalX, setBanner: setBanner,
     kickoff: kickoff, restart: restart, doRestart: doRestart, stepBall: stepBall,
     placeBallMesh: placeBallMesh, kick: kick, pickup: pickup, checkGoal: checkGoal,
-    outOfPlay: outOfPlay, gameMinute: gameMinute, BALL_R: BALL_R, GRAV: GRAV
+    outOfPlay: outOfPlay, gameMinute: gameMinute, BALL_R: BALL_R, GRAV: GRAV,
+    bump: bump, crowdStep: crowdStep
   };
 })();
 
@@ -2361,6 +2403,7 @@ G.MatchAI = (function () {
     var lift = d > 20 ? rand(2.5, 5.5) : rand(0.9, 2.6);
     G.Match.kick(M.ball, p, dx, dz, power, lift);
     M.stats.shots[p.team]++;
+    if (M.excite != null) M.excite = Math.min(1, M.excite + 0.35);
     if (p.isUserPlayer) M.userStats.shots++;
   }
 
@@ -2477,6 +2520,7 @@ G.MatchAI = (function () {
         b.owner = null;
         M.stats.saves[p.team]++;
         G.Audio.save();
+        if (G.Match && G.Match.bump) G.Match.bump(0.45);
         if (p.isGK) p.dive = Math.max(p.dive, 0.8);
       }
     }
@@ -2501,7 +2545,7 @@ G.MatchAI = (function () {
         var ownHalf = (p.pos.x * dir) < 0;
         var clear = !opp.p || opp.d > 2.6;
         var shootNow = dGoal < 16 && clear;
-        if (dGoal < 26 && Math.abs(p.pos.z) < 19 && (shootNow || Math.random() < (ownHalf ? 0.012 : 0.16) * F.acc)) {
+        if (dGoal < 28 && Math.abs(p.pos.z) < 20 && (shootNow || Math.random() < (ownHalf ? 0.012 : 0.20) * F.acc)) {
           shootAt(p, M, clamp(18 + (26 - dGoal) * 0.5, 17, 30), p.attr.shooting / 100);
           return;
         }
