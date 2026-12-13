@@ -693,6 +693,66 @@ var ACHIEVEMENTS = [
   { id: 'ironman', name: 'الحديدي', desc: 'لعبت ٥٠ ماتش متتالي' }
 ];
 
+// Real footballers used for the world around your career: top scorers, the Ballon d'Or shortlist
+// and the star names in the top divisions. Names only; no likenesses or club crests.
+var REAL_PLAYERS = [
+  { n: 'محمد صلاح', p: 'FW', c: 'ليفربول', r: 89 },
+  { n: 'كيليان مبابي', p: 'FW', c: 'ريال مدريد', r: 91 },
+  { n: 'فينيسيوس جونيور', p: 'FW', c: 'ريال مدريد', r: 90 },
+  { n: 'إيرلينج هالاند', p: 'FW', c: 'مانشستر سيتي', r: 91 },
+  { n: 'لامين يامال', p: 'FW', c: 'برشلونة', r: 88 },
+  { n: 'رافينيا', p: 'FW', c: 'برشلونة', r: 87 },
+  { n: 'جود بيلينجهام', p: 'MF', c: 'ريال مدريد', r: 88 },
+  { n: 'رودري', p: 'MF', c: 'مانشستر سيتي', r: 89 },
+  { n: 'فيل فودين', p: 'MF', c: 'مانشستر سيتي', r: 86 },
+  { n: 'بوكايو ساكا', p: 'FW', c: 'أرسنال', r: 86 },
+  { n: 'ديكلان رايس', p: 'MF', c: 'أرسنال', r: 86 },
+  { n: 'هاري كين', p: 'FW', c: 'بايرن ميونخ', r: 89 },
+  { n: 'جمال موسيالا', p: 'MF', c: 'بايرن ميونخ', r: 87 },
+  { n: 'عثمان ديمبيلي', p: 'FW', c: 'باريس سان جيرمان', r: 88 },
+  { n: 'فيتينيا', p: 'MF', c: 'باريس سان جيرمان', r: 85 },
+  { n: 'لاوتارو مارتينيز', p: 'FW', c: 'إنتر', r: 86 },
+  { n: 'نيكولو باريلا', p: 'MF', c: 'إنتر', r: 85 },
+  { n: 'رافاييل لياو', p: 'FW', c: 'ميلان', r: 85 },
+  { n: 'دوشان فلاهوفيتش', p: 'FW', c: 'يوفنتوس', r: 84 },
+  { n: 'أنطوان جريزمان', p: 'FW', c: 'أتلتيكو', r: 85 },
+  { n: 'بيدري', p: 'MF', c: 'برشلونة', r: 86 },
+  { n: 'أليكسيس ماك أليستر', p: 'MF', c: 'ليفربول', r: 84 },
+  { n: 'فلوريان فيرتز', p: 'MF', c: 'ليفربول', r: 86 },
+  { n: 'فيكتور أوسيمين', p: 'FW', c: 'غلطة سراي', r: 85 },
+  { n: 'أشرف حكيمي', p: 'DF', c: 'باريس سان جيرمان', r: 85 },
+  { n: 'محمد النني', p: 'MF', c: 'الأهلي', r: 78, eg: 1 },
+  { n: 'محمد الشناوي', p: 'GK', c: 'الأهلي', r: 79, eg: 1 },
+  { n: 'حسين الشحات', p: 'FW', c: 'الأهلي', r: 80, eg: 1 },
+  { n: 'أفشة', p: 'MF', c: 'الأهلي', r: 79, eg: 1 },
+  { n: 'إمام عاشور', p: 'MF', c: 'الأهلي', r: 80, eg: 1 },
+  { n: 'محمد عبد المنعم', p: 'DF', c: 'الأهلي', r: 79, eg: 1 },
+  { n: 'شيكابالا', p: 'MF', c: 'الزمالك', r: 78, eg: 1 },
+  { n: 'أحمد سيد زيزو', p: 'MF', c: 'الزمالك', r: 81, eg: 1 },
+  { n: 'عمر جابر', p: 'DF', c: 'الزمالك', r: 78, eg: 1 },
+  { n: 'ناصر ماهر', p: 'MF', c: 'الزمالك', r: 79, eg: 1 },
+  { n: 'محمد صبحي', p: 'GK', c: 'الزمالك', r: 78, eg: 1 },
+  { n: 'مصطفى شلبي', p: 'FW', c: 'الزمالك', r: 78, eg: 1 },
+  { n: 'مروان عطية', p: 'MF', c: 'الأهلي', r: 78, eg: 1 },
+  { n: 'محمد هاني', p: 'DF', c: 'الأهلي', r: 77, eg: 1 },
+  { n: 'حمدي فتحي', p: 'MF', c: 'الوكرة', r: 77 },
+  { n: 'مصطفى محمد', p: 'FW', c: 'نانت', r: 79 },
+  { n: 'عمر مرموش', p: 'FW', c: 'مانشستر سيتي', r: 84 },
+  { n: 'إبراهيم عادل', p: 'FW', c: 'بيراميدز', r: 78, eg: 1 },
+  { n: 'فيستون ماييلي', p: 'FW', c: 'بيراميدز', r: 79, eg: 1 },
+  { n: 'أحمد الشناوي', p: 'GK', c: 'بيراميدز', r: 77, eg: 1 },
+  { n: 'بلال سعيد', p: 'DF', c: 'بيراميدز', r: 75, eg: 1 },
+  { n: 'أسامة جلال', p: 'DF', c: 'بيراميدز', r: 74, eg: 1 },
+  { n: 'كريم حافظ', p: 'FW', c: 'سيراميكا', r: 76, eg: 1 },
+  { n: 'صلاح محسن', p: 'FW', c: 'المصري', r: 75, eg: 1 },
+  { n: 'مروان حمدي', p: 'FW', c: 'سموحة', r: 75, eg: 1 },
+  { n: 'أحمد رفعت', p: 'MF', c: 'إنبي', r: 74, eg: 1 },
+  { n: 'محمد شريف', p: 'FW', c: 'البنك الأهلي', r: 76, eg: 1 },
+  { n: 'حسام حسن', p: 'FW', c: 'الاتحاد', r: 75, eg: 1 },
+  { n: 'عمرو وردة', p: 'MF', c: 'الاتحاد', r: 74, eg: 1 },
+  { n: 'أحمد ياسر ريان', p: 'FW', c: 'سيراميكا', r: 74, eg: 1 }
+];
+
 
 /* ===== 30-scene.js ===== */
 /* ============ أسطورة الملعب - three.js scene, pitch, stadium, meshes ============ */
@@ -2642,7 +2702,12 @@ G.Career = (function () {
     league.clubs.forEach(function (c, i) {
       if (i === slot) return;
       var n = randInt(0, 2);
-      for (var k = 0; k < n; k++) list.push({ name: choice(FIRST_NAMES) + ' ' + choice(LAST_NAMES), club: c[0], goals: 0, me: false });
+      for (var k = 0; k < n; k++) {
+        // Egyptian leagues are peopled with real Egyptian players; world stars live in the Ballon d'Or race
+        var pool = REAL_PLAYERS.filter(function (x) { return x.eg; });
+        var rp = pool[(i * 3 + k * 7 + league.clubs.length) % pool.length];
+        list.push({ name: rp.n, club: c[0], goals: 0, me: false, real: true });
+      }
     });
     return list;
   }
@@ -3023,6 +3088,17 @@ G.Career = (function () {
   // ---------- match ----------
   var matchCtx = null;
 
+  // the real player you would be facing from this club, picked by club strength
+  function oppStar(club) {
+    if (typeof REAL_PLAYERS === 'undefined') return null;
+    var band = club.strength >= 70 ? 82 : (club.strength >= 60 ? 79 : 76);
+    var pool = REAL_PLAYERS.filter(function (x) { return x.eg && Math.abs(x.r - band) <= 5; });
+    if (!pool.length) pool = REAL_PLAYERS;
+    var seed = 0;
+    for (var i = 0; i < club.name.length; i++) seed = (seed * 31 + club.name.charCodeAt(i)) % 99991;
+    return pool[seed % pool.length];
+  }
+
   function playMatch() {
     var fx = nextFixture();
     if (!fx) { endSeason(); return; }
@@ -3057,7 +3133,9 @@ G.Career = (function () {
       onEnd: onMatchEnd
     });
     G.UI.showMatchUI(true);
-    G.UI.hint(myLeague().name + ' • الجولة ' + (C.week + 1) + ' من ' + C.fixtures.length + ' • ' + (home ? 'على أرضك' : 'بره الأرض'));
+    var star = oppStar(opp);
+    G.UI.hint(myLeague().name + ' • الجولة ' + (C.week + 1) + ' من ' + C.fixtures.length + ' • ' + (home ? 'على أرضك' : 'بره الأرض') +
+      (star ? ' • قدامك: ' + star.n : ''));
     G.Audio.resume();
     G.Loop.start();
   }
@@ -3419,7 +3497,8 @@ G.Career = (function () {
     var list = [];
     for (var i = 0; i < 5; i++) {
       var c = bigClubs[randInt(0, bigClubs.length - 1)];
-      list.push({ name: choice(FIRST_NAMES) + ' ' + choice(LAST_NAMES), club: c[0], score: Math.round(base + rand(-32, 42)) });
+      var rp2 = REAL_PLAYERS[randInt(0, REAL_PLAYERS.length - 1)];
+      list.push({ name: rp2.n, club: rp2.c, score: Math.round(base + rand(-32, 42)), real: true });
     }
     list.push({ name: C.name, club: C.club.name, score: mine, me: true });
     list.sort(function (a, b) { return b.score - a.score; });
@@ -3496,7 +3575,7 @@ G.Career = (function () {
     ballonDorScore: ballonDorScore, togglePause: togglePause, endSeason: endSeason,
     clubOf: clubOf, leagueByIdx: leagueByIdx, emptyUserStats: emptyUserStats,
     formAvg: formAvg, seasonAvg: seasonAvg, simulateMatch: simulateMatch,
-    canRetire: canRetire, retire: retire,
+    canRetire: canRetire, retire: retire, oppStar: oppStar,
     morale: morale, moraleWord: moraleWord, pendingEvent: pendingEvent,
     setLook: function (l) { if (!C) return; C.look = { skin: l.skin, hair: l.hair }; save(); },
     setKit: function (k) { if (!C) return; C.club.colors = { shirt: k.shirt, shorts: k.shorts }; save(); },
