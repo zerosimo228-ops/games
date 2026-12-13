@@ -1084,6 +1084,9 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 
 .trw{font-size:11.5px;font-weight:800;white-space:nowrap}
 .trbar{margin-top:5px;height:5px}
+
+/* the design layer forces .bar i to the accent colour, so the manager's bar needs its own */
+.bar.bad i{background:#e05a5a !important}
 </style>
 </head>
 <body>
@@ -5667,7 +5670,7 @@ G.Screens = (function () {
       '<div class="row"><span class="k">قيمتك السوقية</span><span class="v hl">' + money(C.value) + '</span></div>' +
       (C.form.length ? '<div class="row"><span class="k">آخر ماتشات</span><span class="v">' + formDots(C.form) + '</span></div>' : '') +
       '<div class="row"><span class="k">المدرب</span><span class="v" style="color:' + (G.Career.willStart() ? '#c8ff3d' : '#e05a5a') + '">' + G.Career.trustWord() +
-      '<div class="bar" style="margin-top:4px"><i style="width:' + Math.round(G.Career.trust()) + '%;background:' + (G.Career.willStart() ? '#c8ff3d' : '#e05a5a') + '"></i></div></span></div>' +
+      '<div class="bar' + (G.Career.willStart() ? '' : ' bad') + '" style="margin-top:4px"><i style="width:' + Math.round(G.Career.trust()) + '%"></i></div></span></div>' +
       '<div class="row"><span class="k">المعنويات</span><span class="v">' + G.Career.moraleWord() + ' • ' + Math.round(G.Career.morale()) +
       '<div class="bar" style="margin-top:4px"><i style="width:' + Math.round(G.Career.morale()) + '%;background:' + (G.Career.morale() >= 60 ? '#43c07a' : (G.Career.morale() >= 35 ? '#e0b24a' : '#e05a5a')) + '"></i></div></span></div>' +
       (C.injury > 0 ? '<div class="row"><span class="k">الإصابة</span><span class="v" style="color:#e05a5a">غايب ' + C.injury + ' ماتش</span></div>' : '') +
@@ -5811,8 +5814,8 @@ G.Screens = (function () {
       '</i></div>' +
       '<div class="piprow"><span>المدرب</span><span class="trw" style="color:' +
       (G.Career.willStart() ? '#c8ff3d' : '#e05a5a') + '">' + G.Career.trustWord() + '</span></div>' +
-      '<div class="bar trbar"><i style="width:' + Math.round(G.Career.trust()) + '%;background:' +
-      (G.Career.willStart() ? '#c8ff3d' : '#e05a5a') + '"></i></div>' +
+      '<div class="bar trbar' + (G.Career.willStart() ? '' : ' bad') + '"><i style="width:' +
+      Math.round(G.Career.trust()) + '%"></i></div>' +
       '<button class="cta2" id="btnWeek">' + (wk > 0 ? 'قرر قرارات الأسبوع' : 'شوف أسبوعك') + '</button></div>';
     var more = '<div class="moreh" id="hMore">المزيد</div><div class="grid2">' +
       '<button class="btn ghost sm" id="btnFixtures" style="margin-top:0">ماتشات الموسم</button>' +
