@@ -712,6 +712,14 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 .trow.dn .tpos{color:#ff9b8a}
 .row .v{color:var(--txt) !important;font-weight:800;font-variant-numeric:tabular-nums}
 .row .v.hl{color:var(--acc) !important}
+
+/* ---- v41: phone screen on the system ---- */
+.crest.lg{border-radius:0 !important;border-width:0 !important}
+.pic{border-radius:12px !important;border-color:var(--hair) !important;background:#122b45 !important}
+.papp{background:#0d1e30 !important;border:1px solid var(--hair) !important;color:var(--txt) !important}
+.phead{border-bottom:1px solid var(--hair) !important}
+.prow{border-color:var(--hair) !important}
+.phone{border:1px solid var(--hair) !important;background:#0b1a2b !important}
 </style>
 </head>
 <body>
@@ -5612,7 +5620,7 @@ G.Screens = (function () {
       '<div class="row"><span class="k">ماتشات</span><span class="v">' + C.seasonStats.apps + '</span></div>' +
       '<div class="row"><span class="k">أهداف</span><span class="v">' + C.seasonStats.goals + '</span></div>' +
       '<div class="row"><span class="k">صناعة</span><span class="v">' + C.seasonStats.assists + '</span></div>' +
-      '<div class="row"><span class="k">متوسط التقييم</span><span class="v hl">' + (G.Career.seasonAvg() || '—') + '</span></div>' +
+      '<div class="row"><span class="k">متوسط التقييم</span><span class="v' + (G.Career.seasonAvg() ? ' hl' : '') + '">' + (G.Career.seasonAvg() || '—') + '</span></div>' +
       '<div class="row"><span class="k">آخر ماتشات</span><span class="v">' + formDots(C.form) + '</span></div></div>' +
       '<div class="card"><h3>المسيرة كلها</h3>' +
       '<div class="row"><span class="k">ماتشات</span><span class="v">' + cs.apps + '</span></div>' +
