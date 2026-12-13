@@ -33,12 +33,15 @@ window.HARA = window.HARA || {};
       '<h1>من الحارة<br><span>للملاعب</span></h1>'+
       '<div class="tag">عندك ١٤ سنة. كورة على الأسفلت، وحلم واحد.<br>كل قرار هتاخده النهارده هيرجع لك بعد سنتين.</div>'+
       '<div class="pitch-art">'+
-        '<svg class="lines" viewBox="0 0 340 150" preserveAspectRatio="none" aria-hidden="true">'+
-          '<rect x="6" y="6" width="328" height="138" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>'+
-          '<circle cx="170" cy="75" r="26" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>'+
-          '<line x1="170" y1="6" x2="170" y2="144" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>'+
-          '<rect x="6" y="45" width="26" height="60" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>'+
-          '<rect x="308" y="45" width="26" height="60" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>'+
+        '<svg class="lines" viewBox="0 0 340 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
+          '<rect x="7" y="7" width="326" height="186" rx="12" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.42)" stroke-width="2"/>'+
+          '<line x1="170" y1="7" x2="170" y2="193" stroke="rgba(255,255,255,.34)" stroke-width="2"/>'+
+          '<circle cx="170" cy="100" r="34" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="2"/>'+
+          '<circle cx="170" cy="100" r="3.5" fill="rgba(255,255,255,.55)"/>'+
+          '<rect x="7" y="58" width="38" height="84" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="2"/>'+
+          '<rect x="295" y="58" width="38" height="84" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="2"/>'+
+          '<rect x="7" y="82" width="16" height="36" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>'+
+          '<rect x="317" y="82" width="16" height="36" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>'+
         '</svg>'+
         '<div class="ball"></div>'+
       '</div>'+
@@ -379,8 +382,10 @@ window.HARA = window.HARA || {};
       Array.prototype.slice.call(stage.children).forEach(function(k){ if(k!==tb) body.appendChild(k); });
       stage.appendChild(body);
     }
-    railEl.innerHTML = (A.st && A.screen!=='cover' && A.screen!=='create') ? U.rail(A.st) : '';
-    railEl.setAttribute('aria-hidden', (A.st && A.screen!=='cover' && A.screen!=='create')?'false':'true');
+    var hasRail = !!(A.st && A.screen!=='cover' && A.screen!=='create');
+    railEl.innerHTML = hasRail ? U.rail(A.st) : '';
+    railEl.setAttribute('aria-hidden', hasRail?'false':'true');
+    document.getElementById('app').classList.toggle('no-rail', !hasRail);
     window.scrollTo(0,0);
     if(A.screen==='card') bindSwipe();
     if(A.screen==='match') mountMatch();
