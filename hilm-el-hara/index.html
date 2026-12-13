@@ -204,6 +204,18 @@ body.match #toast{bottom:calc(env(safe-area-inset-bottom) + 206px)}
 .sc{display:inline-flex;flex-direction:row;direction:ltr;align-items:center;gap:5px;justify-content:center}
 .sc b{font-weight:900}
 .sc i{font-style:normal;opacity:.8}
+
+/* start screen: what the game is and what this session is for */
+#start .goal{margin:14px auto 4px;max-width:330px;font-size:12.5px;line-height:1.75;color:#cfdcd3;
+  background:rgba(12,20,16,.55);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:11px 13px;text-align:right}
+#start .goal b{color:#f0d79b}
+.ph-card.cup{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;border-color:rgba(233,194,106,.35)}
+.ph-card.cup b{font-size:12.5px;color:#f0d79b}
+.ph-card.cup span{font-size:11px;color:#9fb0a6;line-height:1.6}
+
+.sw.pre{flex-wrap:wrap;gap:6px}
+.sw.pre .pre{border-radius:9px;border:1px solid rgba(255,255,255,.18);font-family:inherit;font-weight:800;
+  font-size:11px;padding:6px 9px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -228,18 +240,20 @@ body.match #toast{bottom:calc(env(safe-area-inset-bottom) + 206px)}
 <div class="screen open" id="start">
   <div class="start-inner">
     <div class="logo">حلم <em>الحارة</em></div>
-    <div class="tag">كرة قدم في حارة مصرية · 3D</div>
+    <div class="tag">حارة كاملة · شوارع وجامع وسوق · كرة قدم 3D</div>
+    <div class="goal"><b>مهمتك:</b> اكسب بطولة الحارة — ٣ ماتشات في شارع الحارة، والنهائي في الآخر. اتكلم مع أهل الحارة، ابدأ من لوحة الحارة، والموبايل فيه كل حاجة.</div>
     <div class="btns">
       <button class="big" id="btnPlay">ابدأ اللعب</button>
       <button class="ghost" id="btnCustomStart">تخصيص اللاعب</button>
       <button class="ghost" id="btnSettingsStart">الإعدادات</button>
     </div>
-    <div class="foot">نسخة تجريبية · حارة واحدة ولاعب واحد</div>
+    <div class="foot">شغّالة أوفلاين · من غير نت · على الموبايل بالعصاية</div>
   </div>
 </div>
 <div class="screen" id="custom">
   <div class="sheet">
     <h3>تخصيص اللاعب <span id="customClose" style="font-weight:400;color:#9db0a6">إغلاق</span></h3>
+    <div class="row"><span>طقم كامل</span><div class="sw pre" id="swPreset"></div></div>
     <div class="row"><span>لون القميص</span><div class="sw" id="swKit"></div></div>
     <div class="row"><span>لون الشورت</span><div class="sw" id="swShorts"></div></div>
     <div class="row"><span>لون البشرة</span><div class="sw" id="swSkin"></div></div>
@@ -288,6 +302,7 @@ body.match #toast{bottom:calc(env(safe-area-inset-bottom) + 206px)}
         <button class="ph-app" data-go="matches"><span>⚽</span>الماتشات</button>
         <button class="ph-app" data-go="settings"><span>⚙</span>الإعدادات</button>
       </div>
+      <div class="ph-card cup" id="phCup"><b>بطولة الحارة</b><span>٣ ماتشات · ابدأ من لوحة الحارة</span></div>
       <div class="ph-card"><div class="lbl" id="phNextLbl">الماتش الجاي</div><div class="val" id="phNextVal">الحارة × شارع المدرسة</div>
         <div class="lbl" id="phNextSub" style="margin:6px 0 0">النهاردة 6:30 م · ملعب الحارة</div></div>
     </div>
@@ -829,15 +844,19 @@ var road=new THREE.Mesh(new THREE.PlaneGeometry(ROAD*2+0.4,104),
 road.rotation.x=-Math.PI/2;road.receiveShadow=true;scene.add(road);
 
 [-1,1].forEach(function(s){
-  var wt=tex(walkTex(),1,34);
-  var walk=new THREE.Mesh(new THREE.BoxGeometry(WALK,0.18,104),
-    new THREE.MeshStandardMaterial({map:wt,roughness:0.95}));
-  walk.position.set(s*(ROAD+WALK/2),0.09,0);
-  walk.receiveShadow=true;walk.castShadow=true;scene.add(walk);
-  var kerb=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.3,104),
-    new THREE.MeshStandardMaterial({color:0xcfc3ac,roughness:0.9}));
-  kerb.position.set(s*(ROAD+0.11),0.15,0);
-  kerb.receiveShadow=true;kerb.castShadow=true;scene.add(kerb);
+  /* the pavement is split at the junction so the cross street can open into the alley */
+  [-1,1].forEach(function(dir){
+    var len=48.8,cz=dir*(3.2+len/2);
+    var wt=tex(walkTex(),1,len/3);
+    var walk=new THREE.Mesh(new THREE.BoxGeometry(WALK,0.18,len),
+      new THREE.MeshStandardMaterial({map:wt,roughness:0.95}));
+    walk.position.set(s*(ROAD+WALK/2),0.09,cz);
+    walk.receiveShadow=true;walk.castShadow=true;scene.add(walk);
+    var kerb=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.3,len),
+      new THREE.MeshStandardMaterial({color:0xcfc3ac,roughness:0.9}));
+    kerb.position.set(s*(ROAD+0.11),0.15,cz);
+    kerb.receiveShadow=true;kerb.castShadow=true;scene.add(kerb);
+  });
 });
 /* manhole + gutter line */
 var man=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.03,16),MAT.iron);
@@ -940,13 +959,15 @@ while(z<42){
   var w=rr(5.2,8.4);
   var h=3.05*ri(2,5);
   var depth=rr(6.0,8.0);
-  [-1,1].forEach(function(side){
-    var shop=false;
-    for(var i=0;i<shopSpots.length;i++){
-      if(shopSpots[i].side===side&&Math.abs(shopSpots[i].z-z)<w*0.5){shop=true}
-    }
-    building(side,z+w/2,w,h,depth,shop);
-  });
+  if(Math.abs(z+w/2)>5.4){    /* leave the junction open */
+    [-1,1].forEach(function(side){
+      var shop=false;
+      for(var i=0;i<shopSpots.length;i++){
+        if(shopSpots[i].side===side&&Math.abs(shopSpots[i].z-z)<w*0.5){shop=true}
+      }
+      building(side,z+w/2,w,h,depth,shop);
+    });
+  }
   z+=w+rr(0.08,0.2);
 }
 
@@ -1403,6 +1424,319 @@ var ball=new THREE.Mesh(new THREE.SphereGeometry(0.108,20,16),
   new THREE.MeshStandardMaterial({map:ballTexMap,roughness:0.55,metalness:0.02}));
 ball.castShadow=true;ball.position.set(1.15,0.108,15.6);scene.add(ball);
 var bv=new THREE.Vector3();
+/* ================= the neighbourhood: a crossroads, a mosque square and a souk ================= */
+var XROAD=34;          /* half length of the cross street */
+var CWALK=1.6, CFACE=4.65;
+
+/* walkable ground: main alley + cross street + the two end squares */
+function inWalk(x,z){
+  if(Math.abs(x)<=4.35&&z>=-39.5&&z<=39.5)return true;      /* the alley, pavements included */
+  if(Math.abs(z)<=4.35&&x>=-XROAD+0.6&&x<=XROAD-0.6)return true; /* the cross street */
+  if(x<=-33.2&&x>=-44&&Math.abs(z)<=6.2)return true;       /* mosque square */
+  if(x>=33.2&&x<=45&&Math.abs(z)<=6.2)return true;         /* souk square */
+  return false;
+}
+window.__inWalk=inWalk;
+
+/* ---------- cross street shell ---------- */
+(function(){
+  var asph2=tex(asphaltTex(),18,2);
+  var road=new THREE.Mesh(new THREE.PlaneGeometry(XROAD*2+6,6.1),
+    new THREE.MeshStandardMaterial({map:asph2,roughness:0.97,metalness:0.03}));
+  road.rotation.x=-Math.PI/2;road.position.set(0,0.014,0);road.receiveShadow=true;scene.add(road);
+
+  [-1,1].forEach(function(sd){
+    /* sidewalk in two pieces, so the junction mouth stays open */
+    [1,-1].forEach(function(dir){
+      var len=XROAD-4.65, cx=dir*(4.65+len/2);
+      var wt=tex(walkTex(),1,len/3);
+      var walk=new THREE.Mesh(new THREE.BoxGeometry(len,0.18,CWALK),
+        new THREE.MeshStandardMaterial({map:wt,roughness:0.95}));
+      walk.position.set(cx,0.09,sd*(3.05+CWALK/2));
+      walk.receiveShadow=true;walk.castShadow=true;scene.add(walk);
+      var kerb=new THREE.Mesh(new THREE.BoxGeometry(len,0.3,0.2),
+        new THREE.MeshStandardMaterial({color:0xcfc3ac,roughness:0.9}));
+      kerb.position.set(cx,0.15,sd*3.16);
+      kerb.receiveShadow=true;kerb.castShadow=true;scene.add(kerb);
+    });
+  });
+
+  /* the two end squares */
+  var plaza=new THREE.MeshStandardMaterial({map:tex(walkTex(),4,4),roughness:0.95});
+  var p1=new THREE.Mesh(new THREE.PlaneGeometry(13,13),plaza);
+  p1.rotation.x=-Math.PI/2;p1.position.set(-38.5,0.02,0);p1.receiveShadow=true;scene.add(p1);
+  var p2=new THREE.Mesh(new THREE.PlaneGeometry(13,13),plaza);
+  p2.rotation.x=-Math.PI/2;p2.position.set(39.5,0.02,0);p2.receiveShadow=true;scene.add(p2);
+})();
+
+/* ---------- a building that faces the cross street ---------- */
+function buildingX(side,x0,w,h,depth,shop){
+  var faceZ=side*CFACE;
+  var st={base:pick(baseCols),band:pick(bandCols),shutter:pick(shutterCols),door:pick(doorCols),shop:shop};
+  var fm=makeFacade(w,h,st);
+  var sideM=new THREE.MeshStandardMaterial({map:tex(plasterTex(st.base),2,2),roughness:0.96});
+  var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,depth),sideM);
+  b.position.set(x0,h/2,faceZ+side*depth/2);
+  b.castShadow=true;b.receiveShadow=true;scene.add(b);
+  var face=new THREE.Mesh(new THREE.PlaneGeometry(w,h),fm);
+  face.position.set(x0,h/2,faceZ-side*0.012);
+  face.rotation.y=side>0?Math.PI:0;
+  face.receiveShadow=true;scene.add(face);
+  var dir=side>0?-1:1;
+  (makeFacade.lastWins||[]).forEach(function(win){
+    var wx=x0+dir*(win.u-0.5)*w, wy=win.v*h-win.hm/2-0.035;
+    box('plinth',win.wm+0.12,0.055,0.085,wx,wy,faceZ-side*0.032);
+  });
+  box('concrete',w+0.16,0.42,depth+0.16,x0,h+0.19,faceZ+side*depth/2);
+  for(var t=0;t<ri(1,2);t++){
+    var tx=x0+rr(-w/2+1.2,w/2-1.2),tz=faceZ+side*rr(1.2,depth-1.2),ty=h+0.5;
+    cyl('metal',0.52,0.52,1.0,12,tx,ty,tz);
+    cyl('metal',0.54,0.54,0.08,12,tx,ty+0.54,tz);
+  }
+  return b;
+}
+
+/* rows along the cross street, both sides, leaving the junction mouth clear */
+[1,-1].forEach(function(side){
+  [[-30,-6],[6,30]].forEach(function(seg){
+    var x=seg[0];
+    while(x<seg[1]){
+      var w=Math.min(rr(5.4,8.2),seg[1]-x);
+      if(w<3.4)break;
+      var h=3.05*ri(2,4);
+      var depth=rr(6.0,7.6);
+      var shop=(x>18&&side>0&&w>5)||(x<-18&&side<0&&w>5);
+      buildingX(side,x+w/2,w,h,depth,shop);
+      x+=w+rr(0.08,0.2);
+    }
+  });
+});
+
+/* ---------- the mosque at the west end ---------- */
+function mosqueTex(){
+  var c=document.createElement('canvas');c.width=512;c.height=320;
+  var x=c.getContext('2d');
+  x.fillStyle='#e9e1cb';x.fillRect(0,0,512,320);
+  for(var i=0;i<900;i++){x.fillStyle='rgba(0,0,0,'+(0.01+Math.random()*0.03)+')';x.fillRect(Math.random()*512,Math.random()*320,2+Math.random()*8,1+Math.random()*3);}
+  x.fillStyle='#d8cba8';x.fillRect(0,236,512,18);
+  x.fillStyle='#cfc09b';x.fillRect(0,20,512,10);
+  /* three tall arched windows */
+  [96,256,416].forEach(function(cx){
+    x.fillStyle='#2a2620';
+    x.beginPath();x.moveTo(cx-26,214);x.lineTo(cx-26,110);x.quadraticCurveTo(cx,60,cx+26,110);x.lineTo(cx+26,214);x.closePath();x.fill();
+    x.strokeStyle='#7a6a4c';x.lineWidth=3;x.stroke();
+    x.strokeStyle='rgba(200,180,140,0.35)';x.lineWidth=2;
+    for(var k=-2;k<=2;k++){x.beginPath();x.moveTo(cx+k*9,200);x.lineTo(cx+k*9,96);x.stroke();}
+    x.beginPath();x.moveTo(cx-24,150);x.lineTo(cx+24,150);x.stroke();
+    x.beginPath();x.moveTo(cx-24,180);x.lineTo(cx+24,180);x.stroke();
+  });
+  /* band of small arches near the top */
+  for(var a=0;a<11;a++){
+    var ax=26+a*46;
+    x.fillStyle='rgba(120,100,70,0.55)';
+    x.beginPath();x.moveTo(ax,58);x.quadraticCurveTo(ax+14,36,ax+28,58);x.lineTo(ax+28,70);x.lineTo(ax,70);x.closePath();x.fill();
+  }
+  var t=tex(c,1,1);t.anisotropy=4;
+  return t;
+}
+(function(){
+  var mx=-40.5,mz=0;
+  var wall=new THREE.MeshStandardMaterial({map:mosqueTex(),roughness:0.95});
+  var plaster=new THREE.MeshStandardMaterial({map:tex(plasterTex('#e9e1cb'),2,2),roughness:0.96});
+  var body=new THREE.Mesh(new THREE.BoxGeometry(10,7.2,12),[wall,plaster,plaster,plaster,plaster,plaster]);
+  body.position.set(mx,3.6,mz);body.castShadow=true;body.receiveShadow=true;scene.add(body);
+  box('plinth',10.6,0.5,12.6,mx,0.25,mz);
+  /* dome on a drum, sitting on the roof */
+  cyl('stone',3.5,3.5,1.4,18,mx,7.9,mz);
+  pushGeo('stone',new THREE.SphereGeometry(3.55,18,12,0,6.283,0,1.32),mat4(mx,8.6,mz));
+  cyl('stone',0.34,0.5,1.1,10,mx,12.0,mz);
+  pushGeo('stone',new THREE.ConeGeometry(0.26,0.8,10),mat4(mx,12.9,mz));
+  /* two minarets on the street face */
+  [-1,1].forEach(function(s){
+    var tz=mz+s*5.6;
+    cyl('stone',0.62,0.86,14,10,mx+4.2,7.0,tz);
+    cyl('stone',0.74,0.74,0.55,10,mx+4.2,14.1,tz);
+    pushGeo('stone',new THREE.ConeGeometry(0.82,2.8,10),mat4(mx+4.2,15.7,tz));
+    pushGeo('stone',new THREE.SphereGeometry(0.17,8,6),mat4(mx+4.2,17.2,tz));
+  });
+  /* steps up to the door */
+  box('plinth',1.3,0.18,6.0,mx+5.55,0.09,mz);
+  box('plinth',0.85,0.18,4.8,mx+6.1,0.27,mz);
+  /* fountain in the square */
+  cyl('stone',1.6,1.7,0.7,16,-35.2,0.35,0);
+  cyl('stone',1.42,1.42,0.12,16,-35.2,0.74,0);
+  cyl('stone',0.16,0.2,1.2,8,-35.2,1.15,0);
+  pushGeo('white',new THREE.SphereGeometry(0.2,10,8),mat4(-35.2,1.8,0));
+  /* arcade along the square's north edge */
+  for(var i=0;i<4;i++){
+    var ax=-43.5+i*2.4;
+    box('stone',0.45,3.0,0.45,ax,1.5,-6.1);
+    box('stone',0.45,3.0,0.45,ax,1.5,-9.2);
+    box('concrete',2.4,0.28,3.4,ax+1.2,3.15,-7.65);
+  }
+  /* low walls so the square reads as a place, not open ground */
+  [-1,1].forEach(function(sd){
+    box('plinth',11.6,1.5,0.4,-39.4,0.75,sd*6.7);
+  });
+  box('plinth',0.4,2.6,13.8,-45.3,1.3,0);
+})();
+
+/* ---------- the souk at the east end ---------- */
+(function(){
+  var sx=41.2;
+  /* a kiosk with a real awning */
+  box('woodBlue',3.2,2.4,2.6,sx,1.2,0);
+  box('concrete',3.7,0.16,3.1,sx,2.5,0);
+  box('white',3.3,0.5,0.14,sx,1.9,-1.34);
+  box('iron',0.1,0.9,0.1,sx-1.5,2.95,-1.2);
+  box('iron',0.1,0.9,0.1,sx+1.5,2.95,-1.2);
+  box('fabric1',3.6,0.08,1.9,sx,3.45,-2.1,0,0.22,0);
+  /* three stalls with awnings and crates, facing the street */
+  [-1,0,1].forEach(function(k){
+    var zz=k*4.2, xx=sx-3.4;
+    box('wood',1.4,0.9,2.2,xx,0.45,zz);
+    box('sack',1.1,0.22,1.9,xx,0.95,zz);
+    [-1,1].forEach(function(s){
+      box('iron',0.07,2.1,0.07,xx-0.6,1.05,zz+s*1.0);
+      box('iron',0.07,2.1,0.07,xx+0.6,1.05,zz+s*1.0);
+    });
+    var fk=['fabric1','fabric3','fabric4'][k+1];
+    box(fk,2.9,0.08,2.5,xx,2.3,zz,0,0,-0.24);
+    box('sack',0.5,0.4,0.5,xx-1.3,0.2,zz+1.2);
+    cyl('terracotta',0.3,0.24,0.5,10,xx-1.3,0.25,zz-1.2);
+    cyl('terracotta',0.26,0.2,0.42,10,xx-1.5,0.21,zz+0.2);
+  });
+  /* a cart and a bench */
+  box('wood',2.2,0.18,1.5,37.6,0.62,3.8);
+  cyl('rubber',0.42,0.42,0.12,12,36.7,0.42,3.8,0,0,Math.PI/2);
+  cyl('rubber',0.42,0.42,0.12,12,38.5,0.42,3.8,0,0,Math.PI/2);
+  box('iron',0.08,0.7,0.08,36.7,0.35,3.1);
+  box('iron',0.08,0.7,0.08,36.7,0.35,4.5);
+  box('wood',1.8,0.1,0.5,35.2,0.45,-4.6);
+  box('iron',0.08,0.45,0.4,34.5,0.22,-4.6);
+  box('iron',0.08,0.45,0.4,35.9,0.22,-4.6);
+  /* walls with a gate arch at the far end */
+  [-1,1].forEach(function(sd){
+    box('plinth',11.6,1.6,0.4,39.4,0.8,sd*6.7);
+  });
+  box('plinth',0.4,3.4,13.8,45.4,1.7,0);
+  box('plinth',1.2,1.2,13.8,45.0,3.9,0);
+})();
+
+/* ---------- lamps along the cross street ---------- */
+(function(){
+  [-24,-12,12,24].forEach(function(lx){
+    [-1,1].forEach(function(sd){
+      cyl('iron',0.09,0.12,4.2,10,lx,2.1,sd*4.2);
+      cyl('iron',0.3,0.46,0.2,10,lx,4.28,sd*4.2);
+      pushGeo('white',new THREE.SphereGeometry(0.23,10,8),mat4(lx,4.12,sd*4.2));
+    });
+  });
+})();
+
+/* ---------- junction dressing ---------- */
+(function(){
+  /* lamp post on the corner */
+  cyl('iron',0.1,0.13,4.6,10,3.6,2.3,3.9);
+  cyl('iron',0.34,0.5,0.22,10,3.6,4.62,3.9);
+  pushGeo('white',new THREE.SphereGeometry(0.26,10,8),mat4(3.6,4.44,3.9));
+  /* a tree and a bench at the junction */
+  cyl('wood',0.22,0.3,2.2,8,-3.9,1.1,-3.8);
+  pushGeo('leaf',new THREE.SphereGeometry(1.5,12,10),mat4(-3.9,3.0,-3.8));
+  pushGeo('leaf',new THREE.SphereGeometry(1.1,12,10),mat4(-3.0,2.5,-3.4));
+  box('wood',1.7,0.1,0.5,-3.2,0.45,3.7);
+  box('iron',0.08,0.45,0.4,-3.9,0.22,3.7);
+  box('iron',0.08,0.45,0.4,-2.5,0.22,3.7);
+  /* a rubbish skip and a handcart */
+  box('metal',1.6,0.8,1.0,3.2,0.4,-3.9);
+  box('metal',1.7,0.08,1.1,3.2,0.84,-3.9);
+  /* street signs on the corner */
+  cyl('iron',0.05,0.05,2.6,8,-3.7,1.3,4.0);
+  box('white',0.9,0.34,0.05,-3.7,2.35,4.0);
+  box('white',0.9,0.34,0.05,-3.7,1.95,4.0,0.5);
+  /* chalk lines for the street pitch, so the match area reads as a pitch */
+  var chalk=new THREE.MeshBasicMaterial({color:0xf2efe6,transparent:true,opacity:0.32});
+  function line(w,d,x,z){
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),chalk);
+    m.rotation.x=-Math.PI/2;m.position.set(x,0.03,z);scene.add(m);
+  }
+  line(5.6,0.1,0,2.0);line(5.6,0.1,0,21.0);
+  line(0.1,19.1,-2.75,11.5);line(0.1,19.1,2.75,11.5);
+  line(5.6,0.1,0,11.5);
+})();
+
+flushBatches();
+/* ================= people who actually walk about ================= */
+window.__frames=window.__frames||[];
+var WALKERS=[];
+function addWalker(cfg,route,speed){
+  var h=buildHuman(cfg);
+  h.root.position.set(route[0].x,0,route[0].z);
+  scene.add(h.root);
+  WALKERS.push({h:h,route:route,i:1,wait:0,phase:Math.random()*6.28,speed:speed||1.15});
+}
+(function(){
+  var kits=[
+    {kit:0x2b4f7a,trim:0xd8cfbb,shorts:0x3b3a34,skin:0x9a6a42},
+    {kit:0x7d3a34,trim:0xd9c9b0,shorts:0x2b3138,skin:0xa8734a},
+    {kit:0x4a5d3a,trim:0xe8e2d2,shorts:0x2f2f2f,skin:0x8a5a34},
+    {kit:0xd9d2c2,trim:0x8a8577,shorts:0x3a3730,skin:0x7d4a2b},
+    {kit:0x5d574a,trim:0xcfc6b0,shorts:0x24282c,skin:0x8d5c38},
+    {kit:0x2f6b5a,trim:0xf1eee2,shorts:0x1b1f26,skin:0xa9714a},
+    {kit:0x8a5a2b,trim:0xd8cfbb,shorts:0x2b3138,skin:0x6f4426},
+    {kit:0x1e4fa3,trim:0xf0e9d6,shorts:0x1b1f26,skin:0x7d4a2b}
+  ];
+  var routes=[
+    [{x:-26,z:3.1},{x:26,z:3.1}],
+    [{x:24,z:-3.1},{x:-24,z:-3.1}],
+    [{x:-3.2,z:30},{x:-3.2,z:-30}],
+    [{x:3.2,z:-26},{x:3.2,z:26}],
+    [{x:-36,z:3.0},{x:-43,z:3.0},{x:-43,z:-3.0},{x:-36,z:-3.0}],
+    [{x:36,z:4.0},{x:43,z:4.0},{x:43,z:-4.0},{x:36,z:-4.0}],
+    [{x:0,z:12},{x:0,z:-12}],
+    [{x:-18,z:0},{x:18,z:0}]
+  ];
+  for(var i=0;i<routes.length;i++){
+    var k=kits[i%kits.length];
+    addWalker({kit:k.kit,trim:k.trim,shorts:k.shorts,skin:k.skin,hair:0x1b1b1b,num:''},routes[i],i%3===0?1.45:1.05);
+  }
+})();
+
+function updateWalkers(dt){
+  for(var i=0;i<WALKERS.length;i++){
+    var w=WALKERS[i],p=w.h.root.position;
+    if(w.wait>0){
+      w.wait-=dt;
+      var b=Math.sin(t0*2.2+i)*0.02;
+      w.h.hips.position.y=0.9+b;
+      w.h.hpL.rotation.x*=0.9;w.h.hpR.rotation.x*=0.9;
+      w.h.knL.rotation.x*=0.9;w.h.knR.rotation.x*=0.9;
+      w.h.shL.rotation.x*=0.9;w.h.shR.rotation.x*=0.9;
+      continue;
+    }
+    var t=w.route[w.i],dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz);
+    if(d<0.2){w.i=(w.i+1)%w.route.length;w.wait=0.8+Math.random()*2.4;continue;}
+    var nx=p.x+dx/d*w.speed*dt,nz=p.z+dz/d*w.speed*dt;
+    if(!inWalk(nx,nz)){w.i=(w.i+1)%w.route.length;w.wait=0.5;continue;}
+    p.x=nx;p.z=nz;
+    var yaw=Math.atan2(dx,dz);
+    var dy=((yaw-w.h.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+    w.h.root.rotation.y+=dy*Math.min(1,8*dt);
+    w.phase+=dt*(5.2+w.speed*1.6);
+    var sw=0.44;
+    w.h.hpL.rotation.x=-Math.sin(w.phase)*sw;
+    w.h.hpR.rotation.x=Math.sin(w.phase)*sw;
+    w.h.knL.rotation.x=Math.max(0,Math.sin(w.phase-0.9))*0.85;
+    w.h.knR.rotation.x=Math.max(0,Math.sin(w.phase-0.9+Math.PI))*0.85;
+    w.h.shL.rotation.x=Math.sin(w.phase)*sw*0.8;
+    w.h.shR.rotation.x=-Math.sin(w.phase)*sw*0.8;
+    w.h.elL.rotation.x=-0.2;
+    w.h.elR.rotation.x=-0.2;
+    w.h.hips.position.y=0.9;
+  }
+}
+window.__frames.push(updateWalkers);
+window.__WALKERS=WALKERS;
 /* ---------- input ---------- */
 var input={sx:0,sy:0,run:false};
 var stickEl=$('#stick'),knobEl=$('#knob'),runEl=$('#run'),lookEl=$('#look');
@@ -1489,9 +1823,14 @@ function step(dt){
   var walk=2.9,runSpd=6.4;
   var target=mv.clone().multiplyScalar(mag>0.14?(input.run?runSpd:walk)*Math.min(1,mag):0);
   vel.lerp(target,1-Math.exp(-10*dt));
+  var ox=player.position.x,oz=player.position.z;
   player.position.addScaledVector(vel,dt);
-  player.position.x=clamp(player.position.x,-2.75,2.75);
-  player.position.z=clamp(player.position.z,-40,40);
+  /* walkable ground is the alley, the cross street and the two squares: slide along the edges */
+  if(!inWalk(player.position.x,player.position.z)){
+    if(inWalk(player.position.x,oz)){player.position.z=oz;vel.z*=0.2;}
+    else if(inWalk(ox,player.position.z)){player.position.x=ox;vel.x*=0.2;}
+    else {player.position.x=ox;player.position.z=oz;vel.multiplyScalar(0.2);}
+  }
   var spd=vel.length();
   if(spd>0.35){
     var want=Math.atan2(vel.x,vel.z);
@@ -1549,8 +1888,13 @@ function step(dt){
   ball.position.y+=ball.userData.vy*dt;
   if(ball.position.y<0.115){ball.position.y=0.115;ball.userData.vy=Math.max(0,-ball.userData.vy*0.34);}
   bv.multiplyScalar(Math.exp(-1.9*dt));
-  ball.position.x=clamp(ball.position.x+bv.x*dt,-3.6,3.6);
-  ball.position.z=clamp(ball.position.z+bv.z*dt,-56,56);
+  var bx0=ball.position.x,bz0=ball.position.z;
+  ball.position.x+=bv.x*dt;ball.position.z+=bv.z*dt;
+  if(!inWalk(ball.position.x,ball.position.z)){
+    if(inWalk(ball.position.x,bz0)){ball.position.z=bz0;bv.z*=-0.55;}
+    else if(inWalk(bx0,ball.position.z)){ball.position.x=bx0;bv.x*=-0.55;}
+    else {ball.position.x=bx0;ball.position.z=bz0;bv.x*=-0.55;bv.z*=-0.55;}
+  }
   ballSpin+=bv.length()*dt*4.2;
   ball.rotation.x=ballSpin*0.5;ball.rotation.z=-bv.x*dt*3;
   /* neighbours: turn to the player when he is close, and wave when he greets them */
@@ -1596,6 +1940,7 @@ function step(dt){
   playerShadow.position.set(player.position.x,0.02,player.position.z);
   if(window.__matchTick)window.__matchTick(dt);
   if(!ready){ready=true;var l=$('#loading');l.style.opacity='0';l.style.transition='opacity .4s';setTimeout(function(){l.remove()},450)}
+  if(window.__frames)for(var fi=0;fi<window.__frames.length;fi++)window.__frames[fi](dt);
 }
 function tick(){step(Math.min(0.05,clock.getDelta()));renderer.render(scene,camera);}
 renderer.setAnimationLoop(tick);
@@ -1839,8 +2184,27 @@ function buildSw(id,key){
     host.appendChild(b);
   });
 }
+var presets=[{n:'الحارة',kit:'#0d6b4f',shorts:'#0d1319'},
+             {n:'المدرسة',kit:'#1e4fa3',shorts:'#efe9dc'},
+             {n:'المخضر',kit:'#b5342f',shorts:'#0d1319'},
+             {n:'الليل',kit:'#2b2f36',shorts:'#efe9dc'},
+             {n:'الرمل',kit:'#e0a92b',shorts:'#2f6b3a'}];
+function buildPresets(){
+  var host=$('#swPreset');if(!host)return;host.innerHTML='';
+  presets.forEach(function(p){
+    var b=document.createElement('button');
+    b.className='pre';b.textContent=p.n;
+    b.style.background=p.kit;b.style.color=(p.kit==='#efe9dc'||p.kit==='#e0a92b')?'#1a1a1a':'#f6f2e7';
+    b.addEventListener('click',function(){
+      custom.kit=p.kit;custom.shorts=p.shorts;
+      buildSw('#swKit','kit');buildSw('#swShorts','shorts');
+      g.applyLook({kit:custom.kit,shorts:custom.shorts});
+    });
+    host.appendChild(b);
+  });
+}
 function buildAll(){buildSw('#swKit','kit');buildSw('#swShorts','shorts');buildSw('#swSkin','skin');buildSw('#swHair','hair');
-  $('#numVal').textContent=custom.num;}
+  buildPresets();$('#numVal').textContent=custom.num;}
 buildAll();
 function setNum(v){custom.num=Math.max(1,Math.min(99,v));$('#numVal').textContent=custom.num;g.applyLook({num:custom.num});}
 $('#numUp').addEventListener('click',function(){setNum(custom.num+1)});
@@ -1871,13 +2235,13 @@ if(!g)return;
 
 /* ================= saved state ================= */
 var KEY='hilm.save.v2';
-var state={met:{},rel:{},last:{},flags:{},matches:[],wins:0,losses:0,draws:0,settings:{sound:true}};
+var state={met:{},rel:{},last:{},flags:{},matches:[],wins:0,losses:0,draws:0,cup:{round:0,done:false},settings:{sound:true}};
 window.__state=state;
 function saveState(){
   try{
     localStorage.setItem(KEY,JSON.stringify({
       met:state.met,rel:state.rel,last:state.last,flags:state.flags,matches:state.matches.slice(0,30),
-      wins:state.wins,losses:state.losses,draws:state.draws,
+      wins:state.wins,losses:state.losses,draws:state.draws,cup:state.cup,
       custom:window.__custom||null,settings:state.settings||null
     }));
   }catch(e){}
@@ -1888,6 +2252,7 @@ function loadState(){
     var o=JSON.parse(raw);if(!o||typeof o!=='object')return;
     ['met','rel','last','flags'].forEach(function(k){if(o[k]&&typeof o[k]==='object')state[k]=o[k];});
     if(Array.isArray(o.matches))state.matches=o.matches;
+    if(o.cup&&typeof o.cup==='object')state.cup=o.cup;
     ['wins','losses','draws'].forEach(function(k){if(typeof o[k]==='number')state[k]=o[k];});
     if(o.settings&&typeof o.settings==='object')state.settings=o.settings;
     if(o.custom&&window.__custom){
@@ -1983,6 +2348,7 @@ var DB={
   board:{name:'لوحة الحارة',role:'ملعب الحارة',initial:'⚽',greet:'لوحة ملعب الحارة. النهاردة فيه ماتش، وانت تختار فريقك.',choices:[
     {t:'ألعب مع فريق الحارة',r:'تمام، فريق الحارة. يلا انزل الملعب.',rel:0,msg:'فريق الحارة × شارع المدرسة',match:{opp:'شارع المدرسة',side:'الحارة'}},
     {t:'ألعب مع شارع المدرسة',r:'اتفقنا، هتلعب معاهم النهاردة.',rel:0,msg:'شارع المدرسة × الحارة',match:{opp:'الحارة',side:'شارع المدرسة'}},
+    {t:'بطولة الحارة (٣ ماتشات)',r:'بطولة الحارة! تلات ماتشات ورا بعض، والنهائي في الآخر. جاهز؟',rel:0,msg:'بطولة الحارة · تلات ماتشات',match:{cup:true,dur:75}},
     {t:'مش دلوقتي',r:'زي ما تحب، اللوحة هنا.',rel:0,msg:'اللوحة هنا'}
   ]}
 };
@@ -2110,6 +2476,13 @@ function renderPhone(){
       mlist.appendChild(it);
     });
   }
+  var cp=$('#phCup');
+  if(cp){
+    var c=state.cup||{round:0,done:false};
+    if(c.done)cp.innerHTML='<b>🏆 كسبت بطولة الحارة</b><span>ثلاث ماتشات · الحارة بقت بطل</span>';
+    else if(c.round>0)cp.innerHTML='<b>بطولة الحارة</b><span>كسبت '+c.round+' من ٣ · الدور الجاي: '+['شارع المدرسة','فريق الموقف','فريق السوق'][Math.min(c.round,2)]+'</span>';
+    else cp.innerHTML='<b>بطولة الحارة</b><span>٣ ماتشات · ابدأ من لوحة الحارة</span>';
+  }
   var nl=$('#phNextLbl'),nv=$('#phNextVal'),ns=$('#phNextSub');
   if(nv&&state.matches.length){
     var lm=state.matches[0];
@@ -2198,6 +2571,12 @@ var GOAL_OPP=2.0,GOAL_OUR=21.0,GOAL_HALF=1.75,GOAL_H=1.95;
 
 var M={active:false,t:60,dur:60,us:0,them:0,opp:'شارع المدرسة',side:'الحارة',
        cool:0,kickCool:0,prevZ:null,lastCfg:null};
+/* the neighbourhood cup: three matches, the last one is the final */
+var CUP={teams:['شارع المدرسة','فريق الموقف','فريق السوق'],round:0,done:false};
+window.__cup=CUP;
+CUP.round=((st.cup&&st.cup.round)||0);CUP.done=!!(st.cup&&st.cup.done);
+function cupSave(){st.cup={round:CUP.round,done:CUP.done};if(window.__save)window.__save();if(window.__phone)window.__phone.render();}
+CUP.reset=function(){CUP.round=0;CUP.done=false;cupSave();return true;};
 window.__match=M;
 M.start=start;M.stop=stop;
 
@@ -2284,7 +2663,10 @@ function start(cfg){
   cfg=cfg||{};
   M.active=true;M.lastCfg=cfg;
   M.us=0;M.them=0;M.dur=cfg.dur||60;M.t=M.dur;M.cool=1.1;
-  M.side=cfg.side||'الحارة';M.opp=cfg.opp||'شارع المدرسة';
+  M.cup=!!cfg.cup;
+  if(M.cup&&CUP.done){CUP.round=0;CUP.done=false;cupSave();}
+  M.side=cfg.side||'الحارة';
+  M.opp=M.cup?CUP.teams[Math.min(CUP.round,CUP.teams.length-1)]:(cfg.opp||'شارع المدرسة');
   buildGoals().visible=true;
   var o=makeOpponent();o.root.visible=true;
   var us=$('#mhUs'),them=$('#mhThem');
@@ -2296,7 +2678,7 @@ function start(cfg){
   var ph=$('#phone');if(ph)ph.classList.remove('open');
   var se=$('#settings');if(se)se.classList.remove('open');
   sfx.whistle();
-  if(window.__toast)window.__toast('الماتش بدأ · '+M.side+' × '+M.opp);
+  if(window.__toast)window.__toast(M.cup?('بطولة الحارة · الدور '+['الأول','التاني','النهائي'][Math.min(CUP.round,2)]+' من ٣'):('الماتش بدأ · '+M.side+' × '+M.opp));
   return true;
 }
 function stop(){
@@ -2326,9 +2708,19 @@ function finish(){
   var res=recordResult();
   var s=$('#meScore'),t=$('#meText'),sub=$('#meSub');
   setScore(s,M.us,M.them);
-  if(t)t.textContent=res==='win'?'كسبت الماتش':(res==='lose'?'خسرت الماتش':'تعادل');
+  var head=res==='win'?'كسبت الماتش':(res==='lose'?'خسرت الماتش':'تعادل');
+  var tail=M.side+' × '+M.opp;
+  if(M.cup){
+    if(res==='win'){
+      CUP.round++;
+      if(CUP.round>=CUP.teams.length){CUP.done=true;head='كسبت بطولة الحارة 🏆';tail='ثلاث ماتشات · الحارة بقت بطل';}
+      else{head='كسبت الدور · فاضل '+(CUP.teams.length-CUP.round);tail='الدور الجاي: '+CUP.teams[CUP.round];}
+    }else{head='خسرت الدور · جرّب تاني';tail='الدور: '+CUP.teams[Math.min(CUP.round,2)];}
+    cupSave();
+  }
+  if(t)t.textContent=head;
   if(t)t.style.color=res==='win'?'#59d3a0':(res==='lose'?'#e08078':'#f2d79b');
-  if(sub)sub.textContent=M.side+' × '+M.opp;
+  if(sub)sub.textContent=tail;
   var p=$('#matchEnd');if(p)p.classList.add('open');
   if(res==='win')sfx.win();else if(res==='lose')sfx.lose();else sfx.whistle();
 }
