@@ -1002,6 +1002,30 @@ input[type=text],select{width:100%;margin-top:6px;padding:13px;border-radius:12p
 @media (min-aspect-ratio: 1/1){
   .signside .signsum,.signside .signpick{width:100%;box-sizing:border-box}
 }
+
+/* ===== v47: how-to laid out wide, and the signing watermark no longer bleeds ===== */
+.signside{position:relative;z-index:1}
+.signpick{background:#0d1e30 !important}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot[data-screen="howto"]{grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+  #screenRoot[data-screen="howto"] > .shead{grid-column:1/-1}
+  #screenRoot[data-screen="howto"] > .card{height:100%;margin:0;max-width:none}
+  #screenRoot[data-screen="howto"] > .card h3{margin-top:0}
+  #screenRoot[data-screen="howto"] > #btnBack{grid-column:1/-1;justify-self:start;margin-top:2px}
+}
+@media (min-aspect-ratio: 1/1){
+  #screenRoot[data-screen="howto"] > .shead{grid-column:1/-1;align-self:start;min-height:0;height:auto;
+    padding:2px 4px 6px;margin:0;background:transparent !important;border:0 !important}
+  #screenRoot[data-screen="howto"] > .shead .shead-txt b{font-size:22px}
+  #screenRoot[data-screen="howto"] > .shead .shead-txt span{font-size:11.5px}
+  #screenRoot[data-screen="howto"] > .card{padding:12px 14px}
+  #screenRoot[data-screen="howto"] > .card h3{font-size:13.5px;margin:0 0 4px}
+  #screenRoot[data-screen="howto"] .row.kv{padding:5px 0}
+  #screenRoot[data-screen="howto"] .row.kv .k{font-size:11.5px}
+  #screenRoot[data-screen="howto"] .row.kv .v{font-size:12px}
+}
+/* the watermark on the signing screen bled through the translucent panels below the paper */
+.signstage .wm{display:none !important}
 </style>
 </head>
 <body>
@@ -6292,9 +6316,15 @@ G.Screens = (function () {
   function howto() {
     function row(k, v) { return '<div class="row kv"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
     G.UI.setScreen(
+      '<div class="shead"><div class="shead-txt"><b>إزاي تلعب</b>' +
+      '<span>التحكم في الماتش، وإزاي المسيرة ماشية</span></div></div>' +
       '<div class="card"><h3>الحركة</h3>' +
       row('العصاية (شمال)', 'بتنقل اللاعب في أي اتجاه') +
       row('الكاميرا (فوق يمين)', 'خلف اللاعب أو بعيدة') +
+      '</div>' +
+      '<div class="card"><h3>وانت من غير الكورة</h3>' +
+      row('تمرير', 'بيعمل تدخل على اللي معاه الكورة') +
+      row('تبديل', 'تنقل التحكم لأقرب لاعب للكورة') +
       '</div>' +
       '<div class="card"><h3>وانت معاك الكورة</h3>' +
       row('تسديد', 'اضغط واستمر لحد ما القوة توصل اللي عايزه') +
@@ -6302,10 +6332,6 @@ G.Screens = (function () {
       row('عرضية', 'كرة عالية على منطقة الجزاء') +
       row('خلف الدفاع', 'كرة في المساحة ورا الظهير') +
       row('مهارة', 'تعدية سريعة، ليها وقت تهدئة') +
-      '</div>' +
-      '<div class="card"><h3>وانت من غير الكورة</h3>' +
-      row('تمرير', 'بيعمل تدخل على اللي معاه الكورة') +
-      row('تبديل', 'تنقل التحكم لأقرب لاعب للكورة') +
       '</div>' +
       '<div class="card"><h3>على الكمبيوتر</h3>' +
       row('الحركة', 'الأسهم أو WASD') +
